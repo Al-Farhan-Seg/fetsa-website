@@ -1,0 +1,17 @@
+#!/bin/sh
+# Strips AI attribution from every commit message, whoever or whatever wrote it.
+# Removes "Co-Authored-By: ... Claude/Anthropic ..." trailers and "Generated with Claude Code" lines.
+# Wired up by `npm run prepare` (git config core.hooksPath .githooks).
+
+msg_file="$1"
+
+sed -i -E \
+  -e '/^[[:space:]]*Co-authored-by:.*(claude|anthropic)/Id' \
+  -e '/Generated with .*Claude/Id' \
+  -e '/^[[:space:]]*Claude-Session:/Id' \
+  "$msg_file"
+
+# Drop trailing blank lines left behind by a removed trailer.
+sed -i -e :a -e '/^[[:space:]]*$/{$d;N;ba' -e '}' "$msg_file"
+
+exit 0

@@ -13,7 +13,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "check:tokens": "node scripts/check-motion-tokens.mjs"
+    "check:tokens": "node scripts/check-motion-tokens.mjs",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "clsx": "^2.1.1",
