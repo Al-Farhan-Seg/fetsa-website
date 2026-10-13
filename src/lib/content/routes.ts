@@ -11,3 +11,8 @@ export function getRoute(id: RouteId): RouteEntry {
   if (!entry) throw new Error(`Unknown route id: ${id}`)
   return entry
 }
+
+/** Routes that can be linked to as they are: no URL parameters and not the catch-all. */
+export function getLinkableRoutes(): readonly RouteEntry[] {
+  return routes.filter((route) => !route.path.includes(':') && route.path !== '*')
+}

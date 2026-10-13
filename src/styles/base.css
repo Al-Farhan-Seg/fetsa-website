@@ -18,6 +18,17 @@
     outline-offset: 3px;
   }
 
+  /* rust-600 is 2.2:1 on obsidian, so dark surfaces use ember (5.3:1) for the ring. */
+  [data-surface='dark'] :focus-visible {
+    outline-color: var(--color-ember);
+  }
+
+  /* Browser surfaces that would otherwise ship with the platform default. */
+  ::selection {
+    background-color: var(--color-ember);
+    color: var(--color-obsidian);
+  }
+
   /* The skip-link target <main> receives focus programmatically; it needs no ring. */
   main:focus {
     outline: none;
