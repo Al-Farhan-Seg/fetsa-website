@@ -68,3 +68,119 @@ Answer: _ *"C:\Users\ASUS ROG\Desktop\FOSSA_WEB"*
 - Alternative: you supply the vector files.
 
 Answer: _ *REcommended*
+
+---
+
+## Phase 1 — Assets: plan — 2026-10-13
+
+**Status: awaiting answers** (decisions 1 to 7 below; building starts after you answer or say "go with the recommendations").
+
+Branch: `phase/1-assets`, cut from `main`. First commit `a539302` untracks and gitignores `.claude/` (your request). `.claude/settings.json` was one of the three layers that switch AI attribution off. It still works locally, and the `commit-msg` and `pre-push` hooks still enforce the rule. `CLAUDE.md` and the PRD still say "enforced three ways"; I will correct that wording at phase close.
+
+### Start-of-phase report
+
+- **impeccable:** `npx impeccable update` worked this time. The installed skill is now **v4.5.2** (it was 4.1.3; this file named 4.3.1 as the target). Its context check reports no `PRODUCT.md`, and `shape` normally wants `init` first. The approved plan runs `/impeccable init` at the start of Phase 2, so I have not run it now. Phase 1's design calls are narrow (logo derivatives, crop rules) and are bounded by the PRD's logo rules, which is why the brief below is written as a plan and not as a new visual direction.
+- **superpowers: not installed.** Only the `frontend-design` plugin is. Per the PRD I follow its written procedure by hand: divergence is the options in each decision below, one written plan is this entry, a verification pass against the exit criteria closes the phase, and root-cause debugging comes before any fix. To install: `/plugin marketplace add obra/superpowers-marketplace`, then `/plugin install superpowers@superpowers-marketplace`.
+- **Git correction:** "nothing is pushed" is out of date. `origin` is private and already holds `main`, `phase/0-foundations` and `chore/branch-rule`, and `origin/main` equals local `main` (`56d76a2`). The Phase 0 status line above is stale on this point.
+
+### What I found (inspected, not assumed)
+
+| Finding | Detail |
+| --- | --- |
+| Photo count | `FOSSA_WEB/images` has 54 JPGs, but **12 are 0 bytes** (`DSC_1913` through `DSC_2060`, a truncated copy in the legacy repo). **42 are real**: 11–15MB each, 6000×4000 (one is 4000×6000), Nikon D3500. |
+| One event only | EXIF puts all 42 on **2025-04-12**. The banner visible in frame reads "…FOSSA ICT FEST" and "creativity in ICT". The site's only photography is one event. Freshers' Gala and FETSA Dinner have none, so Phases 7 to 9 need designed no-photo states for them. |
+| Old branding | FOSSA yellow/black/green balloons, banner and hi-vis vests with the old cap logo dominate some frames; green and yellow curtains are in most. |
+| Consent | Almost every frame has identifiable faces (panel, speakers, audience close-ups, a selfie). No consent record exists. PRD and `CLAUDE.md`: unclear consent stays out of the repo. |
+| Other legacy assets | `logo/fossalogo.png` (1.3MB, FOSA branding), `favicon.svg`, `whatsapp.svg`. All old branding; none ship. |
+| Logo | Only `fetsa-logo.jpg`: 640×640 JPEG with a shaded gear and ribbon and curved text. The design file (`FETSA Conduit - Standalone.html`) has **no** vector seal, knockout or lockup (one inline `<svg>`, no embedded images), so there is nothing to reuse. |
+| Design file notes | "The real seal appears twice only: footer and OG images" (the header uses the lockup). Favicon note: a flat rust disc with an ember filament bar. That conflicts with the PRD's favicon rule (gear ring plus bulb, no text); see decision 5. |
+| Tooling here | Python 3.13 with Pillow 11.3 (WebP on), Node 24. No ImageMagick, no `sharp`. Playwright is already a devDependency, so it can rasterise SVG to PNG. |
+| Fonts | Self-hosted in Phase 0 (Archivo preloaded). The criterion is re-checked at close; the real-Android check stays with Phase 10. |
+
+### Provisional triage (from contact sheets, to be confirmed in decision 2)
+
+Rules applied: prefer wide or candid frames over close portraits; avoid dominant FOSSA branding; one frame per near-duplicate burst; drop poor frames. File names are `DSC_xxxx.JPG`; the prefix is omitted below.
+
+| Class | Count | Files | Why |
+| --- | --- | --- | --- |
+| **Keep (candidates)** | 14 | `0004` (panel and trophies, hero candidate), `0018`, `0021` (wide award scenes), `0023` (certificate handover), `0027` (trophy handover), `0103` (medal), `1756` (wide audience), `1738`, `1764` (audience), `1786` (competition floor), `1834`, `1847`, `1867`, `1880` (students working at laptops) | On-brand for a computing association (laptops, competition floor, awards); strongest composition per burst. |
+| **Archive** (Our Story only) | 5 | `0007`, `0008`, `0009`, `0013`, `0014` | FOSSA banner, balloons and vests dominate; a historical record, not current identity. |
+| **Drop** | 23 | `0002`, `0003`, `0005`, `0006`, `0015`, `0016`, `0017`, `0019`, `0020`, `0022`, `0024`, `0026`, `0029`, `0102`, `1743`, `1744`, `1751`, `1765`, `1766`, `1810`, `1845`, `1848`, `1912` | Near-duplicates of a kept frame, tight identifiable portraits, `1912` out of focus, `0006` weak. |
+| 0-byte files | 12 | `1913` to `2060` | Empty on disk. They can be re-exported from the camera or card if wanted; I cannot recover them. |
+
+14 keep + 5 archive + 23 drop = 42. Almost every kept frame still contains identifiable people, so none ships without decision 1. This triage is from thumbnails only; I will re-check each kept frame at full size before conversion.
+
+### Scope and tasks (one commit each, pushed at the end of each task)
+
+| # | Task | Commit |
+| --- | --- | --- |
+| 1.0 | Untrack and ignore `.claude/` | `chore:` done, `a539302` |
+| 1.1 | This plan | `docs:` |
+| 1.2 | `scripts/images/manifest.json` (per photo: source file, slug, class, `consent`, alt, focal point, hero flag) and `.photo-staging/` in `.gitignore` | `chore:` |
+| 1.3 | `npm run images`: Python/Pillow converter that reads the manifest and writes the WebP ladder (`sm` 640 q78, `md` 1280 q80, `lg` 1920 q80, `blur` 24px q40 as base64). It honours EXIF orientation, drops all EXIF (no GPS or camera serial ships), lowers quality stepwise to meet the size cap and fails if it cannot, and prints a before/after report. `consent: cleared` writes to `src/assets/images/photos/`; anything else writes to gitignored `.photo-staging/`. It emits a generated `manifest.json` (slug, widths, heights, bytes, blur, alt). That file is build output for Phase 5 to consume, not a data-model change. | `feat:` |
+| 1.4 | `npm run check:images`: fails on any shipped image over 250KB (hero 400KB), any non-WebP, missing width/height/alt, or any original or large JPG/PNG tracked in git. Wired into `build` beside `check:tokens`, so `verify` runs it. | `feat:` |
+| 1.5 | Convert and commit the cleared set | `feat:` (gated on decision 1) |
+| 1.6 | Logo: trace the seal, then derive full colour, white knockout, mono rust, favicon mark and horizontal lockup into `src/assets/logo/` | `feat:` |
+| 1.7 | Favicon set in `public/` (SVG, ICO, 180px touch icon, 192 and 512 PNG), rendered via Playwright; replace the `data:,` placeholder in `index.html` | `feat:` |
+| 1.8 | Close: update `CLAUDE.md` (commands, attribution wording) and PLAN.md status; run `npm run verify` and `npm run shot`, run the impeccable detector once over the changed UI, report | `docs:` |
+
+### Design brief for the logo derivatives (impeccable `shape`; no code until approved)
+
+- **Job:** the mark must hold from a 16px tab to a roughly 400px OG seal. Brand assets, Persuade mode.
+- **Fidelity rule (PRD):** the seal is traced, not redrawn. I trace the 640px source in colour layers with a local tracing tool and clean only stray nodes, then check by side-by-side overlay at 640px and at 48px. The lettering stays as the source's glyph shapes; I do not retype it. The source is small, so edges on the curved text will be softer than a true vector. The real fix is the original vector file if one exists (raised again at review).
+- **Derivatives:**
+  - *Full colour:* the traced seal as is.
+  - *White knockout:* rust areas become solid white, the source's white becomes transparent, and the ribbon tails drop to 45% white so depth survives. For rust and dark surfaces.
+  - *Mono rust:* the same construction in `rust-700`, for one-colour print.
+  - *Favicon mark:* gear ring plus bulb, no text (PRD), simplified from the traced paths and tested at 16, 32 and 48px. It sits on a `bone` plate so it reads on both light and dark browser tabs; `rust-700` alone on a dark tab is too dim.
+  - *Horizontal lockup:* seal plus "FETSA" in Archivo 800, tight tracking, outlined to paths so it needs no font. `rust-700` on light and a white version for dark. Clear space is 25% of the seal diameter; minimum seal size 48px.
+- **Anti-goals:** no recolouring of the full-colour seal; no new palette colours (all derivatives use `rust-700`, white and `bone`); no cogs-and-blueprint ornament.
+- **Photo rules for later phases:** crops are deliberate and per layout (decision 7); photos are never squashed by `object-fit` alone. The yellow and green FOSSA decor will fight the rust palette, so any grading (for example a rust duotone) is a Phase 2 and 7 design call and is not baked into the WebP files.
+
+### Exit criteria and how each is checked
+
+| PRD criterion | Check |
+| --- | --- |
+| Curated images in repo, all under 250KB (hero 400KB) | `npm run check:images` inside `verify`; the before/after report from `npm run images`. Met in full only for photos cleared in decision 1. |
+| Originals gitignored | `.gitignore` plus `check:images` scanning tracked files; a `git ls-files` size audit |
+| Logo SVG variants | Five SVGs present; a proof sheet rendered through Playwright at 16, 32, 48, 128 and 512px on light, rust and dark surfaces, and viewed |
+| Fonts load with no layout shift | `npm run verify` route checks (CLS ≤ 0.001 at 360, 768 and 1440px) |
+| Added by me | lint and typecheck clean; no new npm dependency; `npm run shot -- / --widths 360,1440` to confirm the favicon and title render with no console errors |
+
+Not checkable here: fonts on a real mid-range Android phone, and 60fps (nothing is animated yet). The Android font check stays with Phase 10.
+
+### Decisions
+
+**1. Photo consent (blocking for "images in repo").** No consent record exists for anyone in these photos.
+- Recommended: I build the whole pipeline now and convert the shortlist into gitignored `.photo-staging/`, so design work in Phases 2 to 7 can use real frames locally. A photo moves into the repo only when you set its `consent` to `cleared` in the manifest, which means you vouch for a basis (for example: public event, attendees told photos would be published, the photographer's permission). Until then Phase 1's "images in repo" is met by the pipeline and the budget gate, with zero shipped photos.
+- Alternative: commit the shortlist to the private repo now. Private is not public, but `CLAUDE.md` says unclear-consent photos are never committed, and git history is permanent. Not recommended.
+- Also needed: do you know who took the photos and who attended? Can a FETSA officer sign off?
+
+Answer: _
+
+**2. Triage sign-off.** Approve, change or reorder the table above (14 keep, 5 archive, 23 drop). Also: do you want the 12 empty files re-exported from the original source?
+
+Answer: _
+
+**3. Event name and date for filenames and alt text.** I would use `ict-fest-2025-…` (banner text plus EXIF 2025-04-12) and alt text that describes only what is visible, with no names. I will not state any fact about the event in the site's copy. Confirm the event name, or give the correct one.
+
+Answer: _
+
+**4. Tooling.** (a) Converter in Python/Pillow, which the PRD names and which is installed here, adds no npm dependency. Contributors need Python 3 and Pillow to re-run `npm run images`; the budget gate itself is Node. Alternative: `sharp` as a devDependency (all-Node, but a new dependency with a native binary). (b) Tracing the seal needs a local tracer (`vtracer`, installed with `pip` into a throwaway venv outside the repo and never added to `package.json`).
+- Recommended: Python/Pillow for the converter, local `vtracer` for tracing.
+
+Answer: _
+
+**5. Favicon: PRD or CONDUIT?** PRD: gear ring plus bulb from the seal, no text. CONDUIT: a flat rust disc with an ember filament bar (a UI motif, not the seal). The PRD wins where they disagree.
+- Recommended: the PRD version, from the traced seal on a `bone` plate. The CONDUIT disc stays as an in-page motif for loading states and the year rail.
+- Alternative: use the CONDUIT disc as the favicon. That is a new mark, not the seal.
+
+Answer: _
+
+**6. Horizontal lockup.** The design step did not produce it. Recommended: seal plus "FETSA" in Archivo 800, outlined, no tagline, with a light and a dark version, as in the brief above. Alternative: you supply the lockup.
+
+Answer: _
+
+**7. Photo crops.** Recommended: Phase 1 produces the native 3:2 ladder plus a focal point per photo in the manifest. The converter can emit named crops (16:9 hero, 1:1 card) from the manifest, but I define them only when a page layout needs one (Phase 7), so no crop is guessed now. Alternative: cut 16:9 and 1:1 for all kept photos now (more files and bytes, layouts not yet known).
+
+Answer: _
