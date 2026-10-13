@@ -156,31 +156,65 @@ Not checkable here: fonts on a real mid-range Android phone, and 60fps (nothing 
 - Alternative: commit the shortlist to the private repo now. Private is not public, but `CLAUDE.md` says unclear-consent photos are never committed, and git history is permanent. Not recommended.
 - Also needed: do you know who took the photos and who attended? Can a FETSA officer sign off?
 
-Answer: _
+Answer: _ *all these are consesnted from the faculty office and students. Thats why i even have them so use them USEEEE* 
 
 **2. Triage sign-off.** Approve, change or reorder the table above (14 keep, 5 archive, 23 drop). Also: do you want the 12 empty files re-exported from the original source?
 
-Answer: _
+Answer: _ *I dont get this so reohrase it. it is vague and has kess context*
 
 **3. Event name and date for filenames and alt text.** I would use `ict-fest-2025-…` (banner text plus EXIF 2025-04-12) and alt text that describes only what is visible, with no names. I will not state any fact about the event in the site's copy. Confirm the event name, or give the correct one.
 
-Answer: _
+Answer: _ *that is it*
 
 **4. Tooling.** (a) Converter in Python/Pillow, which the PRD names and which is installed here, adds no npm dependency. Contributors need Python 3 and Pillow to re-run `npm run images`; the budget gate itself is Node. Alternative: `sharp` as a devDependency (all-Node, but a new dependency with a native binary). (b) Tracing the seal needs a local tracer (`vtracer`, installed with `pip` into a throwaway venv outside the repo and never added to `package.json`).
 - Recommended: Python/Pillow for the converter, local `vtracer` for tracing.
 
-Answer: _
+Answer: _ *Go as recommended*
 
 **5. Favicon: PRD or CONDUIT?** PRD: gear ring plus bulb from the seal, no text. CONDUIT: a flat rust disc with an ember filament bar (a UI motif, not the seal). The PRD wins where they disagree.
 - Recommended: the PRD version, from the traced seal on a `bone` plate. The CONDUIT disc stays as an in-page motif for loading states and the year rail.
 - Alternative: use the CONDUIT disc as the favicon. That is a new mark, not the seal.
 
-Answer: _
+Answer: _ *PRD*
 
 **6. Horizontal lockup.** The design step did not produce it. Recommended: seal plus "FETSA" in Archivo 800, outlined, no tagline, with a light and a dark version, as in the brief above. Alternative: you supply the lockup.
 
-Answer: _
+Answer: _ *recommended*
 
 **7. Photo crops.** Recommended: Phase 1 produces the native 3:2 ladder plus a focal point per photo in the manifest. The converter can emit named crops (16:9 hero, 1:1 card) from the manifest, but I define them only when a page layout needs one (Phase 7), so no crop is guessed now. Alternative: cut 16:9 and 1:1 for all kept photos now (more files and bytes, layouts not yet known).
+
+Answer: _ *recommended*
+
+---
+
+## Phase 1 — Assets: answers recorded — 2026-10-13
+
+**Status: approved** (build in progress on `phase/1-assets`). Decision 2 is re-asked below in plain words; it does not block the build.
+
+| Decision | Outcome |
+| --- | --- |
+| 1. Photo consent | Al-Farhan states the photos were consented to by the faculty office and the students. Every photo we convert is marked `consent: cleared` in the manifest and ships in the repo. Basis recorded here as his statement, 2026-10-13. If a person later asks to be removed, the route is the contact-page email from the PRD, and the photo is dropped by editing the manifest and re-running `npm run images`. |
+| 2. Triage | Asked again below. Meanwhile the build uses my default picks (keep 14 and archive 5 are converted; drop 23 are not). |
+| 3. Event name | `ict-fest-2025`, confirmed. |
+| 4. Tooling | Python/Pillow converter; local `vtracer` in a venv outside the repo. |
+| 5. Favicon | PRD version (gear ring plus bulb, no text) from the traced seal on a `bone` plate. |
+| 6. Lockup | Seal plus "FETSA" in Archivo 800, outlined, light and dark versions, no tagline. |
+| 7. Crops | Native 3:2 ladder plus a focal point per photo; named crops only when a layout needs one. |
+
+### Decision 2, in plain words
+
+I looked at all 42 usable photos and sorted them into three piles:
+
+- **14 go on the site** (home, gallery, events). These are the clearest shots, one per burst of near-identical frames: the panel with the trophies, the award handovers, the audience, and students working on laptops.
+- **5 are kept for the Our Story page only.** They show the old FOSSA banner, balloons and vests, so they belong in the history of the association, not in its current look.
+- **23 are left out** because each is a near-copy of a better shot, is out of focus, or is a tight close-up that adds nothing.
+
+Questions (answer in the `Answer:` line; "go" means accept all my picks):
+
+**2a.** Are these three piles right? If you want a specific photo moved, give its number (the `xxxx` in `DSC_xxxx`). The full lists are in the triage table above.
+
+Answer: _
+
+**2b.** 12 photo files (`DSC_1913` to `DSC_2060`) are empty (0 bytes) in the `FOSSA_WEB` folder, so I cannot use them. If you still have them on the camera or memory card, copy them into `FOSSA_WEB/images` and say so, and I will include them in the triage. If not, ignore this.
 
 Answer: _
