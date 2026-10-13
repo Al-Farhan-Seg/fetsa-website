@@ -1,0 +1,117 @@
+/*
+ * Design tokens. This is the only file in the project that contains raw hex values.
+ * Components resolve everything through the utilities these tokens generate.
+ *
+ * Palette: docs/PRD.md (Brand Foundation) + starterprompt.md (CONDUIT extraction).
+ * Motion:  docs/PRD.md (Motion & Animation Specification). Mirrored in src/lib/motion.ts;
+ *          `npm run check:tokens` fails the build if the two drift apart.
+ */
+
+/* `static` keeps every colour as a CSS variable even before a class uses it, so GSAP and SVG
+   motifs can read var(--color-*) at runtime. */
+@theme static {
+  /* Reset: no default Tailwind colours, so an off-palette colour cannot be used by accident. */
+  --color-*: initial;
+
+  /* Brand */
+  --color-rust-600: #882808;
+  --color-rust-700: #6b1d05;
+  --color-rust-900: #601800;
+  --color-ember: #e4572e;
+
+  /* Surfaces and text */
+  --color-ink: #000000;
+  --color-ink-900: #12100e;
+  --color-obsidian: #0f0b09;
+  --color-bark-700: #4a2e22;
+  --color-bark-800: #3a2218;
+  --color-graphite: #707070;
+  --color-stone-300: #d6ccc6;
+  --color-stone-500: #8e8078;
+  --color-bone: #faf7f5;
+  --color-paper: #ffffff;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Type families. Fallbacks are metric-matched in fonts.css so the swap does not shift layout. */
+  --font-display: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
+}
+
+/* Motion tokens. `static` keeps every variable in the output even before a utility uses it,
+   because GSAP and Motion read them from TypeScript, not from class names. */
+@theme static {
+  --dur-instant: 0.15s;
+  --dur-quick: 0.35s;
+  --dur-base: 0.6s;
+  --dur-slow: 0.9s;
+  --dur-epic: 1.4s;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ease.spring is a Motion spring, not a cubic-bezier, so it is two numbers. */
+  --spring-stiffness: 260;
+  --spring-damping: 28;
+
+  --stagger-tight: 0.04s;
+  --stagger-base: 0.08s;
+
+  --distance-rise: 40px;
+  --distance-drift: 120px;
+}
+
+/* Layering scale. Components use these names; numeric z-index values are banned by lint. */
+@theme static {
+  --layer-base: 0;
+  --layer-raised: 10;
+  --layer-sticky: 20;
+  --layer-header: 30;
+  --layer-overlay: 40;
+  --layer-modal: 50;
+  --layer-toast: 60;
+  --layer-cursor: 70;
+}
+
+@utility z-base {
+  z-index: var(--layer-base);
+}
+@utility z-raised {
+  z-index: var(--layer-raised);
+}
+@utility z-sticky {
+  z-index: var(--layer-sticky);
+}
+@utility z-header {
+  z-index: var(--layer-header);
+}
+@utility z-overlay {
+  z-index: var(--layer-overlay);
+}
+@utility z-modal {
+  z-index: var(--layer-modal);
+}
+@utility z-toast {
+  z-index: var(--layer-toast);
+}
+@utility z-cursor {
+  z-index: var(--layer-cursor);
+}
+
+/* Durations as utilities. `ease-out` and `ease-in-out` come from the --ease-* theme namespace. */
+@utility dur-instant {
+  transition-duration: var(--dur-instant);
+}
+@utility dur-quick {
+  transition-duration: var(--dur-quick);
+}
+@utility dur-base {
+  transition-duration: var(--dur-base);
+}
+@utility dur-slow {
+  transition-duration: var(--dur-slow);
+}
+@utility dur-epic {
+  transition-duration: var(--dur-epic);
+}

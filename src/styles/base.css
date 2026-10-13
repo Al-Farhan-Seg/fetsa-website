@@ -1,0 +1,25 @@
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Visible focus for every interactive element. Dark sections override the colour in the
+     design-system phase (rust-600 on obsidian is only 2.2:1). */
+  :focus-visible {
+    outline: 2px solid var(--color-rust-600);
+    outline-offset: 3px;
+  }
+
+  /* The skip-link target <main> receives focus programmatically; it needs no ring. */
+  main:focus {
+    outline: none;
+  }
+}
