@@ -105,7 +105,7 @@ Adding a colour outside the palette, adding a route not in the PRD's route table
 
 `PLAN.md` at the repo root holds every plan and every decision Claude needs from Al-Farhan. Whenever you present a plan or need a decision, write it there — not only in chat.
 
-- **Always append to the bottom.** Never rewrite or delete earlier entries; the file is a history. Record outcomes or changed status as a new entry.
+- **Append to the bottom.** Add new plans and decisions as new entries; do not rewrite earlier ones on your own. When Al-Farhan asks for a cleanup, prune resolved decisions and keep only status, carried-forward items, next steps and open questions. Outcomes live in this file, the PRD and git history.
 - Start each entry with a dated heading and a status line (`awaiting answers`, `approved`, `done`).
 - Put each decision as a numbered question with a recommendation, the alternative, and an empty `Answer: _` line for Al-Farhan to fill in.
 - Read the latest entries in `PLAN.md` at the start of a session, before acting.

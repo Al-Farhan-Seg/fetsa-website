@@ -418,7 +418,7 @@ Officer portraits and names, and student faces in gallery photography, are perso
 | Language | TypeScript (strict) | Typed content model is the backbone of this build |
 | UI | React 18+ | Your stack |
 | Routing | React Router | Your stack; client-side routing with data-driven params |
-| Styling | Tailwind CSS | Your stack; brand tokens defined in the Tailwind theme, never ad-hoc hex |
+| Styling | Tailwind CSS v4 | Your stack; brand tokens defined in the Tailwind theme, never ad-hoc hex. **Deviation (2026-10-13):** v4 is CSS-first, so tokens live in `src/styles/tokens.css` (`@theme`) instead of `tailwind.config`; "Tailwind token" elsewhere in this document means that file. |
 | Components | shadcn/ui, selectively | Use for dialog, sheet, tabs, accordion, form primitives — restyled to brand, not used as a look |
 | Scroll motion | GSAP + ScrollTrigger | Scroll-linked sequences, pinning, parallax |
 | Smooth scroll | Lenis | Drives GSAP; single scroll authority |
