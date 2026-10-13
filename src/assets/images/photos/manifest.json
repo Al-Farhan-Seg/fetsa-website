@@ -1,0 +1,688 @@
+{
+  "photos": [
+    {
+      "slug": "ict-fest-2025-panel-with-trophies",
+      "class": "keep",
+      "hero": true,
+      "alt": "Five people stand behind a black-draped table holding two gold trophies, medals and a glass plaque, in front of green, white and yellow curtains.",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-panel-with-trophies-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 43428,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-panel-with-trophies-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 130990,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-panel-with-trophies-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 225278,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAAAwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JZAC072oDZGi7Iozd+AbTfIAA/iM/VdEsVF6ycpp5pHAQXV/moS+Id+5iaxxK8Zct2PBenjyOunmrsYkq643qqXp+mGjB3F81ChH635J+biFAEo2rB7Yh615TyqhFmA2r6ssoRAyuTVJRhPXrB05vsvB1yd0ziaNHiHviw/ZmpIXVuE0YQioHflaLz8O6WYENr+9xf97pS7obFN1+ESilAAA="
+    },
+    {
+      "slug": "ict-fest-2025-certificates-at-trophy-table",
+      "class": "keep",
+      "hero": false,
+      "alt": "Two men stand at a table of trophies holding certificates while a man in a grey suit waits to receive an award.",
+      "focal": [
+        0.62,
+        0.45
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-certificates-at-trophy-table-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 30252,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-certificates-at-trophy-table-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 89468,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-certificates-at-trophy-table-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 158672,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAACQBACdASoYABAAPu1iqU2ppaOiMAgBMB2JYgC06B7HAyQw2gGksTHcNQD8oEAAzj6ckHhycBa+mmcnZKto0pXlBDvGgWoQ2jk5nK+jKZj5kJjAgm3INYeuPv8PmvyosKliCmcmz7J9/p6EXUI2b/1lZG6M2s/WsCCjIt2E9g+ER3818Cl7nBkAzizCvgT1S4eFEVpWp5oXFhRkItQAAA=="
+    },
+    {
+      "slug": "ict-fest-2025-award-handshake",
+      "class": "keep",
+      "hero": false,
+      "alt": "A man in a grey suit shakes hands with an official while receiving a glass award, with trophies and seated guests behind a black-draped table.",
+      "focal": [
+        0.62,
+        0.55
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-award-handshake-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 27838,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-award-handshake-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 83186,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-award-handshake-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 149682,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAABwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JYgCsICXgxBXPuBNahsHs35MOQADiL+muC5zd81EhOmwO5ZOatMK76lpoPH02K6YkgalGGEqE8c3cxO4aAbuqbK/8QnHA3DjpZJxyhrK6HkFyhTE+s86YtGeRLH+pPSx2hsJj9JKPyRtCmWLh1OLwckCXZxgjDdu40j9/9AmWzi9CC34lWKQ8AAA="
+    },
+    {
+      "slug": "ict-fest-2025-certificate-handover",
+      "class": "keep",
+      "hero": false,
+      "alt": "An official in a grey jacket hands a framed certificate to a man in a grey suit across a table of drinks and yellow flowers.",
+      "focal": [
+        0.68,
+        0.5
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-certificate-handover-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 24352,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-certificate-handover-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 72256,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-certificate-handover-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 125146,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBACdASoYABAAPu1iqU2ppaOiMAgBMB2JYgCw7BeHZZy7YW+tqsdHoAD+tR1mDjpvSL1wRXWqxL69u8V7+WTp9fLCCocueGKniadO9mU5f2XlFV/Vbko5qqcWeJQDX9bZPaeOq+XRahLm/63bVaG4wEeoDy5VjoypzM3Ry6qvXewKm37q32Uc/3vXAQ9bHIAAAA=="
+    },
+    {
+      "slug": "ict-fest-2025-plaque-handover",
+      "class": "keep",
+      "hero": false,
+      "alt": "A man in glasses hands a glass plaque to a young woman in a white headscarf and a hi-vis vest.",
+      "focal": [
+        0.45,
+        0.45
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-plaque-handover-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 26780,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-plaque-handover-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 75516,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-plaque-handover-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 130996,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAAAQBACdASoYABAAPu1kqU4ppaOiMAgBMB2JZAC/OBeODOFOXw60lWLHoAD+04P8JIaRKfWxhf6kYf9LkJuKWXFlEIP8+DJaJQsGTUe3T/NWlYv7MaNkwg7AzaINuUzaAI1E11kUvanvIquxna2OSxrX1LOsdn+jlyrzlvxd30LbOszqGHWSb1mtdLSZSWlks1zHKZD/HE3+JtE+U2W9Vm9L2YkLdaehYA8wAA=="
+    },
+    {
+      "slug": "ict-fest-2025-medal-ceremony",
+      "class": "keep",
+      "hero": false,
+      "alt": "A man in an olive jacket places a medal around the neck of a young man in a white polo shirt while another medallist stands beside him.",
+      "focal": [
+        0.7,
+        0.5
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-medal-ceremony-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 20656,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-medal-ceremony-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 52532,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-medal-ceremony-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 90674,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAABwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JQBYdhAsDd794EsA110/SjIbRAAD9AvS7ozfqMtqpOHv2ZHXWru9MYmM5WC8P1GZxJuj5r7jNjLvyVRobTnD99CTowkTqkERjfgn8caEs8CbjN8UNGFQQq1x2+Y39SVfzy5n9XCf7m3o3CTXuL7pFsNHX9mlRGP7Age3CafMcNmJBvxC7MfO0D9SNCxnbfMhJBUXsau+oAA=="
+    },
+    {
+      "slug": "ict-fest-2025-audience",
+      "class": "keep",
+      "hero": false,
+      "alt": "Rows of attendees, many in hijabs, sit on white plastic chairs and listen during the event.",
+      "focal": [
+        0.35,
+        0.65
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-audience-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 40352,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-audience-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 104916,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-audience-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 172874,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAACQBACdASoYABAAPu1iqU2ppaOiMAgBMB2JYgCdAYt822iHVce+IONNwZGkXAAA+/+ZJohNr6HbIBp3QYwfaUMLcSNqA10hILg8TIc6orHB+dCFFdi2hd/QQICjCHbVOeSRoHfyMTpkHuRa7Ykcn6vHeQAWBaozmAzI1Df+AD4zq6VDhWaqRW57QweyAKHLnAoxxv5VxYq3V5B9KlBzFB1t/PyfgvFbjq/090lnjtz6rO1/+5G5rE+LkWPcwgIaqHIdyugo1IKOAA=="
+    },
+    {
+      "slug": "ict-fest-2025-audience-closeup",
+      "class": "keep",
+      "hero": false,
+      "alt": "A young woman in a black hijab sits among other attendees on white plastic chairs, looking off to the side.",
+      "focal": [
+        0.6,
+        0.5
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-audience-closeup-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 19378,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-audience-closeup-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 49014,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-audience-closeup-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 86160,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAAAQBACdASoYABAAPu1iqU2ppaOiMAgBMB2JaACdABwwcYTfIPlBzqvqFAD+3ukPBDhq1kz7IUG8C2U3xtQCzeakuXdWfybA+/2fOzbWm5IigTXV1QO+LqmzfDZhnU27W19UKQdIZC1iQHPNICz7EhyDxn1Mj5lA+aXcnfzzf9UVEStBiwlDcyIbs8XnfqecXZMqrBU6A4Cy0t5CIrf5VeSTP4L+dXRClZJ6wt2bcAAPvwAA"
+    },
+    {
+      "slug": "ict-fest-2025-audience-laughing",
+      "class": "keep",
+      "hero": false,
+      "alt": "Three young men sit side by side in the audience; the one in the middle smiles and the one on the right covers his mouth.",
+      "focal": [
+        0.5,
+        0.4
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-audience-laughing-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 32574,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-audience-laughing-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 94582,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-audience-laughing-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 163610,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAABQBACdASoYABAAPu1iqU2ppaOiMAgBMB2JQBOiP/xa8x6xZW3f4x4aEtKgAP6ZhYtS6POF1rWwzveya8eSJQ69dR3dP2E2O23mGSrBW1TGnvcXP+O8NyiTJvRFqTIzIdkqvMZBFqctRTt2vVMfvX5UhN8PeRyHbTpMjeRSyNKwbOVKh5/uNLtq0lpDj2hFuXdPX37MG+5h6GPesQ5Z4kxtKLTWzRlpJ3T53yMQU5Y0AA=="
+    },
+    {
+      "slug": "ict-fest-2025-competitors-waiting",
+      "class": "keep",
+      "hero": false,
+      "alt": "Competitors wearing blue lanyards sit at wooden desks in a computer lab, some looking at phones, with monitors in the foreground.",
+      "focal": [
+        0.55,
+        0.35
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-competitors-waiting-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 25280,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-competitors-waiting-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 68718,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-competitors-waiting-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 119066,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAACQBACdASoYABAAPu1iqU2ppaOiMAgBMB2JQBOkGxQYQn059wX1Gz6U7WvUKgAA/szSLg+7k8prm80TjoZNnT4i4zQnKxupbqkF7D7irUb+8N4uXREv0RnOeGEvpuZP+hgJVrMpQ/fxDOXRXE+lFo+hA20Gfdx6pJQuvqmp/nJm2qr/x7rKG+s3dU0vK84/Ufbv1GWsysJZisoof/5Qt6JNVTiW8a7zofs5FKwzOs5es79jewAAAA=="
+    },
+    {
+      "slug": "ict-fest-2025-competitors-reading",
+      "class": "keep",
+      "hero": false,
+      "alt": "Two students at a desk read printed sheets beside a laptop during the competition.",
+      "focal": [
+        0.45,
+        0.6
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-competitors-reading-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 28288,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-competitors-reading-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 78678,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-competitors-reading-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 136514,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAACwAwCdASoYABAAPu1iqU2ppaOiMAgBMB2JbACsAAL9jDtRB+32oAD5bH2C1mHTYnmVL2VPva8KzodzDOaC7o/FEsUWJW48tttzYkZjd36OnuqGdb4SvrKxPLRS55jX7COSxf/63ffeJ6S1Sg0BBGdhYn6TxW46vNPYDBLnv9NqGNG2u0fXE6uUvIIjGVUj0qoCwtovnLCxk+0NpdWvy/++sAk/1cqf9WO8HfIt87xfjC40yuFT7yLijOyZh2+FHAA="
+    },
+    {
+      "slug": "ict-fest-2025-team-around-laptop",
+      "class": "keep",
+      "hero": false,
+      "alt": "A team of students in orange lanyards huddle around a laptop on a wooden desk while a volunteer in a hi-vis vest stands at the left.",
+      "focal": [
+        0.65,
+        0.6
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-team-around-laptop-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 31722,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-team-around-laptop-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 82840,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-team-around-laptop-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 137522,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JZgCdMoAlwQ98qfjQrAwjyaAA/QKNPdYnGZNIWwCKSNUBwXu71VFOlXuv2Ox/IWxoGRm75PgCHXQeKPFTYC/R0lhlU/5RLfaYX45htB8IEDaLmQnkuVZ+u/SmF24F7aWuj3MPeeP7lrr8jjYwY8XfsFG/5FQEK0K//w1sHbBBlEw/z+2nlEFvghTb++M0XBOP+74cHtND170EDbkx8fs2bu0EtY+11jMiTCW2AAA="
+    },
+    {
+      "slug": "ict-fest-2025-team-writing",
+      "class": "keep",
+      "hero": false,
+      "alt": "Four students in yellow lanyards share a desk and one laptop while one of them writes on paper.",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-team-writing-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 37114,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-team-writing-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 105240,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-team-writing-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 179060,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRtoAAABXRUJQVlA4IM4AAABwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JZgCdMoAlphOeFNDBXdNWKsjIoAD+5/Z7pAgWV3bAe9nk/tJfePlYpBSWV/TxoDdfv055OdRJmPfIBvdKE7yvb0E66uMMGLcVTuvsl8s2f/UZhO9BqrMix2zaPQ/AnFcKl+secNAAZ9zm82ZgpKPGPmVz9SNMhz6lTM0PXcJ0ho479RvdTTz3/pnFErr9T2uBKv+M7zsHMjDzKc+Ak3kI8XAneBaMoIXiJKAsu7aYMbvq/jSAAA=="
+    },
+    {
+      "slug": "ict-fest-2025-hardware-huddle",
+      "class": "keep",
+      "hero": false,
+      "alt": "A group of participants in orange lanyards lean over a desk to examine small computer hardware parts.",
+      "focal": [
+        0.55,
+        0.4
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-hardware-huddle-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 26222,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-hardware-huddle-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 69164,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-hardware-huddle-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 116454,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRuoAAABXRUJQVlA4IN4AAADwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JYgCdMoAlsBlvAJ8pjFYQfcGwawQI/+gA/mZbzEbU8CDQBr6IHifEtmltTmQ3H3sVhlGKnDeAqeqJZhWegBb+p0I2X2XZFg0t/zBZuvLMEAW8hY1V0asPmboJi9ivLGdJZHAjKXsffbiiNi5s+Wb4trrj/1rsWgwkJ1uJl9/8Lvrj1aovaGzyI3LVMiWz+NQqbkFpBPApn+Hoz1KtQSR7jFAnWZdYleMP+gIt73KGpUYBTbHF93JEkASmAF8918AVH7SlgAA="
+    },
+    {
+      "slug": "ict-fest-2025-banner-and-balloons-pair",
+      "class": "archive",
+      "hero": false,
+      "alt": "Two men pose in front of a projector screen, a black and yellow balloon arch and an association banner; one wears a hi-vis vest.",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-banner-and-balloons-pair-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 23002,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-banner-and-balloons-pair-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 59458,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-banner-and-balloons-pair-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 98686,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAAAwBACdASoYABAAPu1oqk6ppiQiMAgBMB2JYgC+SCG1UPNwxzIrCsrtYgAA/rYZ8mIdCmby1xTmYPdwPdRSI71UGCQgFpvtOsnZvlVRv9NOj1l1srDEpPpD8ljjma8mP+b4y1K3nNa0yyP8iamGZziwvct5n0Uj3ZVOrol5FxP4WeNTUVGeF0Aalu0m7yUKHWwVxI7nG70QYMXdVcmZPhXWJG8lg0pvaLDIlMAAAAA="
+    },
+    {
+      "slug": "ict-fest-2025-banner-and-balloons-pair-2",
+      "class": "archive",
+      "hero": false,
+      "alt": "A man in a grey suit stands beside a man in a hi-vis vest and head wrap in front of a projector screen and black and yellow balloons.",
+      "focal": [
+        0.55,
+        0.5
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-banner-and-balloons-pair-2-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 20346,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-banner-and-balloons-pair-2-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 53124,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-banner-and-balloons-pair-2-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 88304,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwAwCdASoYABAAPu1kqU2ppaOiMAgBMB2JZAAAW+u3jaILbBmA7A2AAPa9cttZdoaxyiIhuMg523I6w/rpQTVu7RFNMaHY1LmEgILN320JAU50ubRsCYZ6MJ1ZkX/Us+TVHBpe1O7oD/9QTG4Pye3sVEKn9ZAXDPG7+deyDJbKZTMUWlN3JSR6P4iMQjQfe3a7YDqGoE/XvaXrI//YQE19v3rUUDlCiUEt6k91yccEAA=="
+    },
+    {
+      "slug": "ict-fest-2025-group-at-banner",
+      "class": "archive",
+      "hero": false,
+      "alt": "Seven people, some in hi-vis vests and some in long abayas, stand in front of a balloon arch and an event banner.",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-group-at-banner-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 28676,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-group-at-banner-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 75834,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-group-at-banner-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 125630,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAABwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JZACnGagBtyHqBDAgv/FgKU+PYAD97+fd3Lj3xouWXUay3ZCcwweFUCZ6WzHtJrut8E7vocttZKQdu7J95973zB56YlU5ZgBeShy0vFWXYTq+lO6miZBiqfNdJ35RY0WpdVcCRyOmVkMsPOEHgEWaPJM3VCS77/zX75ZHgQXSDn1lGCW079zA7qvx28L+f6wOs83mu8Kp674369IIW+oAAAA="
+    },
+    {
+      "slug": "ict-fest-2025-group-wide",
+      "class": "archive",
+      "hero": false,
+      "alt": "A line of volunteers and officials pose together in front of a projector screen and a black and yellow balloon arch.",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-group-wide-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 33744,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-group-wide-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 96706,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-group-wide-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 167272,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAAAwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JQBYdhDwQWZ1Tx52YpCi10fAA+XSjgcSWsuKjRofJTzL3K9PUL7juMqdjK0qj3c2oSK1eBTYtMi9yMvjZ1hLqwYRDXf9lKOAPuJBQ1L0b8WllM7gkuXY/qu+wQCX9xn12Oueyw5tHhlrEtBrcmnztX/wz+iK0erOOLmJeqbDRlCncjoUORRQtus/zf0ild84+A/gSwAA="
+    },
+    {
+      "slug": "ict-fest-2025-group-wide-2",
+      "class": "archive",
+      "hero": false,
+      "alt": "Volunteers and officials stand in a row beside a balloon arch and a standing banner, one of them drinking from a bottle.",
+      "focal": [
+        0.5,
+        0.55
+      ],
+      "width": 1920,
+      "height": 1280,
+      "variants": {
+        "sm": {
+          "file": "ict-fest-2025-group-wide-2-sm.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 34182,
+          "quality": 78
+        },
+        "md": {
+          "file": "ict-fest-2025-group-wide-2-md.webp",
+          "width": 1280,
+          "height": 853,
+          "bytes": 89566,
+          "quality": 80
+        },
+        "lg": {
+          "file": "ict-fest-2025-group-wide-2-lg.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 152820,
+          "quality": 80
+        }
+      },
+      "blur": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAADwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JYgCsB2gDZgINz287YKbN190xcrvWugAAzj5v6XXocPKEv+Z0aersw1f3EvBxGHXavqXfVhD4xRDQO6zMb1jhJfVyRrBv4mrfigYv8RIeR1Z8Q07xU6ox4Z/V8XQDHxbB53FjqDX1eovcYxqjM+m76bGjU7N4rVRWMMCsph6iUsmN833YQazQlGEksxp3fL8mK8HB/3Z+YghACKQAAA=="
+    }
+  ]
+}
