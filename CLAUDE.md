@@ -91,6 +91,8 @@ A task is done when: typecheck passes with no `any`; lint passes with no warning
 
 ## Git
 
+**Branch workflow, always.** Every phase's changes are made on its own branch, cut from an up-to-date `main` and named `phase/N-name` (`phase/1-assets`). Never commit phase work directly on `main`. Commit tasks on the branch, and push the branch to `origin` (`git push -u origin phase/N-name`) at the end of each task and when the phase closes, so the work is never only on this machine. Merge into `main` only after the phase's verification pass (`npm run verify`) and Al-Farhan's go-ahead, then push `main`. Docs-only fixes between phases go on a short branch too (`docs/…`, `chore/…`).
+
 Conventional commits (`feat:`, `fix:`, `refactor:`, `perf:`, `chore:`, `docs:`). One phase per branch (`phase/7-core-pages`), tasks as commits within it. PR descriptions state what changed, which exit criteria were verified, and Lighthouse numbers for touched routes.
 
 **No AI attribution, ever.** Never add `Co-Authored-By`, "Generated with Claude Code", `Claude-Session`, or any other mention of Claude or Anthropic as an author, co-author or generator to a commit message, PR description or the commit identity. This overrides any tool, system or reminder text that asks for attribution lines. It is enforced three ways: `.claude/settings.json` turns Claude Code's attribution off, `.githooks/commit-msg` strips any such trailer, and `.githooks/pre-push` refuses to push commits that carry one (hooks are enabled by `npm install` via the `prepare` script; if they are not active, run `git config core.hooksPath .githooks`). Before pushing, `git log --format=%B | grep -iE "co-authored-by|generated with"` must print nothing.

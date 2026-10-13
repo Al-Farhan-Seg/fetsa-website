@@ -61,10 +61,10 @@ PRD inconsistencies still unresolved:
 **1. Where is the legacy photo folder?** The PRD describes `FOSSA_WEB/images` (58 files, 518MB, DSLR originals). Photos are triaged before conversion, and anything with unclear consent stays out of the repo.
 - Needed: the folder path on this machine.
 
-Answer: _
+Answer: _ *"C:\Users\ASUS ROG\Desktop\FOSSA_WEB"*
 
 **2. Is a vector logo available?** The PRD marks the SVG seal, white knockout and horizontal lockup as blocking for Phase 1. Only the raster `fetsa-logo.jpg` exists in the repo.
 - Recommended: Claude vectorises the seal as a first pass for your review. The PRD says the seal must not be redrawn or recoloured, so this needs your approval of the result.
 - Alternative: you supply the vector files.
 
-Answer: _
+Answer: _ *REcommended*
