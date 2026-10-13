@@ -107,3 +107,6 @@ playwright-report/
 test-results/
 .lighthouseci/
 lighthouse-report*
+
+# Browser screenshots from scripts/shot.mjs
+.shots/

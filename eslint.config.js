@@ -76,7 +76,7 @@ export default tseslint.config(
   {
     files: ['**/*.{js,mjs}'],
     ...tseslint.configs.disableTypeChecked,
-    languageOptions: { globals: globals.node },
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: {
       ...tseslint.configs.disableTypeChecked.rules,
       'no-restricted-exports': 'off',
