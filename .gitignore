@@ -110,3 +110,9 @@ lighthouse-report*
 
 # ─── Claude Code (whole directory is local-only) ─────────────
 .claude/
+
+# ─── Photo pipeline ──────────────────────────────────────────
+# Photos whose consent is not "cleared" in scripts/images/manifest.json are converted here, never shipped.
+.photo-staging/
+__pycache__/
+*.pyc

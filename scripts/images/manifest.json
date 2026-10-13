@@ -1,0 +1,201 @@
+{
+  "consentBasis": "Al-Farhan Seg, 2026-10-13 (PLAN.md, Phase 1 decision 1): the faculty office and the students consented to these photos. To remove someone, delete their entry (or set consent to \"pending\") and re-run `npm run images`.",
+  "photos": [
+    {
+      "source": "DSC_0004.JPG",
+      "slug": "ict-fest-2025-panel-with-trophies",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": true,
+      "focal": [0.5, 0.45],
+      "alt": "Five people stand behind a black-draped table holding two gold trophies, medals and a glass plaque, in front of green, white and yellow curtains."
+    },
+    {
+      "source": "DSC_0018.JPG",
+      "slug": "ict-fest-2025-certificates-at-trophy-table",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.62, 0.45],
+      "alt": "Two men stand at a table of trophies holding certificates while a man in a grey suit waits to receive an award."
+    },
+    {
+      "source": "DSC_0021.JPG",
+      "slug": "ict-fest-2025-award-handshake",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.62, 0.55],
+      "alt": "A man in a grey suit shakes hands with an official while receiving a glass award, with trophies and seated guests behind a black-draped table."
+    },
+    {
+      "source": "DSC_0023.JPG",
+      "slug": "ict-fest-2025-certificate-handover",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.68, 0.5],
+      "alt": "An official in a grey jacket hands a framed certificate to a man in a grey suit across a table of drinks and yellow flowers."
+    },
+    {
+      "source": "DSC_0027.JPG",
+      "slug": "ict-fest-2025-plaque-handover",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.45, 0.45],
+      "alt": "A man in glasses hands a glass plaque to a young woman in a white headscarf and a hi-vis vest."
+    },
+    {
+      "source": "DSC_0103.JPG",
+      "slug": "ict-fest-2025-medal-ceremony",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.7, 0.5],
+      "alt": "A man in an olive jacket places a medal around the neck of a young man in a white polo shirt while another medallist stands beside him."
+    },
+    {
+      "source": "DSC_1756.JPG",
+      "slug": "ict-fest-2025-audience",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.35, 0.65],
+      "alt": "Rows of attendees, many in hijabs, sit on white plastic chairs and listen during the event."
+    },
+    {
+      "source": "DSC_1738.JPG",
+      "slug": "ict-fest-2025-audience-closeup",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.6, 0.5],
+      "alt": "A young woman in a black hijab sits among other attendees on white plastic chairs, looking off to the side."
+    },
+    {
+      "source": "DSC_1764.JPG",
+      "slug": "ict-fest-2025-audience-laughing",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.5, 0.4],
+      "alt": "Three young men sit side by side in the audience; the one in the middle smiles and the one on the right covers his mouth."
+    },
+    {
+      "source": "DSC_1786.JPG",
+      "slug": "ict-fest-2025-competitors-waiting",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.55, 0.35],
+      "alt": "Competitors wearing blue lanyards sit at wooden desks in a computer lab, some looking at phones, with monitors in the foreground."
+    },
+    {
+      "source": "DSC_1834.JPG",
+      "slug": "ict-fest-2025-competitors-reading",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.45, 0.6],
+      "alt": "Two students at a desk read printed sheets beside a laptop during the competition."
+    },
+    {
+      "source": "DSC_1847.JPG",
+      "slug": "ict-fest-2025-team-around-laptop",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.65, 0.6],
+      "alt": "A team of students in orange lanyards huddle around a laptop on a wooden desk while a volunteer in a hi-vis vest stands at the left."
+    },
+    {
+      "source": "DSC_1867.JPG",
+      "slug": "ict-fest-2025-team-writing",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.5, 0.45],
+      "alt": "Four students in yellow lanyards share a desk and one laptop while one of them writes on paper."
+    },
+    {
+      "source": "DSC_1880.JPG",
+      "slug": "ict-fest-2025-hardware-huddle",
+      "class": "keep",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.55, 0.4],
+      "alt": "A group of participants in orange lanyards lean over a desk to examine small computer hardware parts."
+    },
+    {
+      "source": "DSC_0007.JPG",
+      "slug": "ict-fest-2025-banner-and-balloons-pair",
+      "class": "archive",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.5, 0.5],
+      "alt": "Two men pose in front of a projector screen, a black and yellow balloon arch and an association banner; one wears a hi-vis vest."
+    },
+    {
+      "source": "DSC_0008.JPG",
+      "slug": "ict-fest-2025-banner-and-balloons-pair-2",
+      "class": "archive",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.55, 0.5],
+      "alt": "A man in a grey suit stands beside a man in a hi-vis vest and head wrap in front of a projector screen and black and yellow balloons."
+    },
+    {
+      "source": "DSC_0009.JPG",
+      "slug": "ict-fest-2025-group-at-banner",
+      "class": "archive",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.5, 0.45],
+      "alt": "Seven people, some in hi-vis vests and some in long abayas, stand in front of a balloon arch and an event banner."
+    },
+    {
+      "source": "DSC_0013.JPG",
+      "slug": "ict-fest-2025-group-wide",
+      "class": "archive",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.5, 0.5],
+      "alt": "A line of volunteers and officials pose together in front of a projector screen and a black and yellow balloon arch."
+    },
+    {
+      "source": "DSC_0014.JPG",
+      "slug": "ict-fest-2025-group-wide-2",
+      "class": "archive",
+      "consent": "cleared",
+      "hero": false,
+      "focal": [0.5, 0.55],
+      "alt": "Volunteers and officials stand in a row beside a balloon arch and a standing banner, one of them drinking from a bottle."
+    }
+  ],
+  "dropped": [
+    { "source": "DSC_0002.JPG", "reason": "near-duplicate of DSC_0004" },
+    { "source": "DSC_0003.JPG", "reason": "speaker close-up, weak composition" },
+    { "source": "DSC_0005.JPG", "reason": "near-duplicate of DSC_0004" },
+    { "source": "DSC_0006.JPG", "reason": "weak composition, mostly empty stage" },
+    { "source": "DSC_0015.JPG", "reason": "speaker mid-sentence, old branding on vests" },
+    { "source": "DSC_0016.JPG", "reason": "speaker mid-sentence, old branding on vests" },
+    { "source": "DSC_0017.JPG", "reason": "speaker mid-sentence, old branding on vests" },
+    { "source": "DSC_0019.JPG", "reason": "near-duplicate of DSC_0023" },
+    { "source": "DSC_0020.JPG", "reason": "near-duplicate of DSC_0023" },
+    { "source": "DSC_0022.JPG", "reason": "near-duplicate of DSC_0023" },
+    { "source": "DSC_0024.JPG", "reason": "near-duplicate of DSC_0023" },
+    { "source": "DSC_0026.JPG", "reason": "near-duplicate of DSC_0027" },
+    { "source": "DSC_0029.JPG", "reason": "near-duplicate of DSC_0027" },
+    { "source": "DSC_0102.JPG", "reason": "near-duplicate of DSC_0103" },
+    { "source": "DSC_1743.JPG", "reason": "tight audience portrait, covered by DSC_1738 and DSC_1764" },
+    { "source": "DSC_1744.JPG", "reason": "tight audience portrait, covered by DSC_1738 and DSC_1764" },
+    { "source": "DSC_1751.JPG", "reason": "weak composition" },
+    { "source": "DSC_1765.JPG", "reason": "near-duplicate of DSC_1764" },
+    { "source": "DSC_1766.JPG", "reason": "tight portrait" },
+    { "source": "DSC_1810.JPG", "reason": "weak composition" },
+    { "source": "DSC_1845.JPG", "reason": "single seated portrait" },
+    { "source": "DSC_1848.JPG", "reason": "near-duplicate of DSC_1847" },
+    { "source": "DSC_1912.JPG", "reason": "out of focus" }
+  ]
+}
