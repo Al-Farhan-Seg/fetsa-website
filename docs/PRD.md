@@ -78,6 +78,19 @@ Sampled directly from the logo file. These are the canonical tokens; nothing out
 
 The palette is deliberately narrow. Two extensions are permitted and must be defined in the design step, not invented mid-build: a near-black surface for dark sections (suggest `#0F0B09`, warm-shifted rather than neutral black, so it sits under the rust) and a warm off-white (suggest `#FAF7F5`) for alternating light sections. A single accent outside the rust family may be introduced only if the design review proves the site cannot signal interactive states without it.
 
+#### Decisions recorded (2026-10-13)
+
+The design step (CONDUIT) and the Phase 0 build settled these. They are part of the canonical palette now.
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| `ember` | `#E4572E` | The single accent outside the rust family: CTAs, active states. Accepted because the design review showed interactive states need it. |
+| `bone` | `#FAF7F5` | The warm off-white extension. The PRD's `paper` stays `#FFFFFF`. |
+| `obsidian` | `#0F0B09` | The warm near-black extension for dark sections. |
+| `ink-900`, `bark-700`, `bark-800`, `stone-300`, `stone-500` | `#12100E`, `#4A2E22`, `#3A2218`, `#D6CCC6`, `#8E8078` | Supporting warm neutrals from the design output. |
+
+Contrast was computed, not eyeballed. `ember` fails body text on light surfaces (3.45–3.68:1) and white on `ember` is 3.68:1, so buttons on `ember` use black or `obsidian` text. `stone-500` fails body text on light surfaces (3.81:1). `rust-600` on `obsidian` is 2.2:1, so focus rings on dark sections use `ember`. These rules live in `CLAUDE.md` under "Brand tokens".
+
 ### Logo usage
 
 - The seal is the mark. Do not redraw, recolour, restretch or flatten it.
@@ -95,6 +108,8 @@ The seal's arced text is bold, tightly tracked, all-caps and technical. The type
 - **Accent / technical**: a monospace for metadata, year labels, counters and technical metadata — candidates: JetBrains Mono, Geist Mono. This carries the engineering flavour cheaply.
 - Self-host all fonts as WOFF2 with `font-display: swap`; no render-blocking third-party font requests. Maximum two families plus one mono.
 - Poppins is explicitly retired — it belongs to the FOSA-era site.
+
+**Decision (2026-10-13):** display **Archivo** (variable, 100–900), body **IBM Plex Sans** (variable, 100–700), mono **IBM Plex Mono** (400 and 500). Two families plus one mono, self-hosted as Latin-subset WOFF2 with metric-matched fallbacks so the swap causes no layout shift.
 
 ### Voice
 
@@ -348,7 +363,7 @@ Everything above is subject to these, without exception:
 ### Implementation patterns
 
 - Use `@gsap/react`'s `useGSAP()` hook for every GSAP animation; it handles `gsap.context()` scoping and cleanup automatically and prevents the leaked-ScrollTrigger class of bug across route changes.
-- Register plugins once, in a single `lib/gsap.ts` module, and import from there.
+- Register plugins only in a single `lib/gsap.ts` module, which exports one registration function per plugin. Each route chunk calls only the registrations it needs, which reconciles "registered once" with the performance budget's "per-route rather than globally".
 - Sync Lenis to GSAP's ticker; call `ScrollTrigger.refresh()` after route transitions, after fonts load, and after images with unknown dimensions settle.
 - Reusable motion wrappers live in `components/motion/` — `<Reveal>`, `<SplitHeading>`, `<Parallax>`, `<Counter>`, `<Marquee>`, `<MagneticButton>`, `<PageTransition>`. A page component should never contain raw timeline code; it composes wrappers.
 - Every wrapper reads the reduced-motion preference internally, so no page has to remember to handle it.
@@ -648,7 +663,15 @@ One task = one reviewable unit: a component with its states, or a page section w
 
 ### Using superpowers and impeccable
 
-Their use in the design step is specified in its own section above. In the build, they matter most where quality quietly decays — long agentic sequences. Suggested posture:
+Their use in the design step is specified in its own section above. In the build, they matter most where quality quietly decays — long agentic sequences.
+
+**Standing orders (binding, not suggestions).** Every decision in this build goes through these skills:
+
+- **impeccable** is used for every visual or UX decision: layout, typography, colour, motion, copy, new components, restyles, critiques, audits and polish. Use `shape` before building a new surface, `critique` or `audit` before accepting one, `polish` before shipping it, `animate` for motion work, and run its detector once when a UI change is finished.
+- **superpowers** is used at the points this document names: brainstorming to diverge before converging on a design, one written plan per phase, a verification pass closing every phase, and root-cause debugging before any fix. If superpowers is not installed in the session, the agent says so at the start of the phase and follows this document's written procedure by hand. It does not skip the step silently.
+- These skills never override this PRD. Where one suggests a colour, route, dependency or fact that needs a decision, it is escalated, not applied.
+
+Suggested posture for the rest:
 
 - Plan once per phase from the phase table, execute at task level. Planning per file wastes the capability; planning per project loses the thread.
 - Close every phase with a structured verification pass against that phase's exit criteria *and* the performance, accessibility and motion guardrails. A phase that has not been verified is not finished.
@@ -675,6 +698,7 @@ A task is done when all of these hold:
 - Conventional commits: `feat:`, `fix:`, `refactor:`, `perf:`, `chore:`, `docs:`, `style:`.
 - One phase per branch, e.g. `phase/5-core-pages`; tasks are commits within it.
 - PR description states what changed, which exit criteria were verified, and the Lighthouse numbers for touched routes.
+- **No AI attribution.** Commit messages and PR descriptions never carry `Co-Authored-By`, "Generated with Claude Code", or any mention of an AI tool as author or co-author. `.claude/settings.json` turns Claude Code's attribution off, a `commit-msg` hook strips trailers, and a `pre-push` hook blocks any push that contains one (`.githooks/`, enabled by `npm install`).
 - Never commit: originals, `.env` files, `node_modules`, build output, or any photo whose consent is unclear.
 
 ### What an agent must not decide alone

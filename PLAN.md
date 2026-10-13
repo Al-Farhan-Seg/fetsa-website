@@ -211,3 +211,48 @@ Answer: _ *Recommended*
 - Alternative: leave it unmerged until you have reviewed it.
 
 Answer: _ *Merge now*
+
+---
+
+## 2026-10-13 — Phase 0 follow-up: fixes, tooling and standing orders
+
+Status: **done, with two questions open**
+
+### Your answers, applied
+
+1. **Conduit file** committed under `docs/` (`docs/FETSA Conduit - Standalone.html`). `CLAUDE.md` now points there and warns not to read it whole.
+2. **Colour rules** written into `CLAUDE.md` (Brand tokens) and recorded in `docs/PRD.md` (Palette, "Decisions recorded").
+3. **GSAP registration:** `src/lib/gsap.ts` exports one registration function per plugin; each route calls only what it uses. Written into both documents.
+4. **Merge:** `phase/0-foundations` merged into `main` (fast-forward), so Phase 1 branches from it.
+
+### What the "bullshit" page was
+
+The dev server was fine. The page was the Phase 0 placeholder exactly as built: a white screen, a stray route path and one heading, with no way to reach any other route. It read as broken. The placeholder is now a dark, branded scaffold page with a plain status line, a data-driven index of all 12 linkable routes (current page marked), and the affiliation line. It uses tokens only and invents no FETSA facts. The design went through `impeccable` (`polish`), whose detector reported nothing. Checked in Chromium at 360, 768 and 1440px, and by keyboard.
+
+Defects found and fixed during that pass: a muddy pink gradient (a translucent colour composited over the white body), mid-word wrapping of "Announcements" at 360px, and a debug-looking `* no-such-page` line on the 404.
+
+### New tooling
+
+- **Playwright with Chromium** (dev dependency, approved by you). `npm run shot -- /about --widths 360,1440` saves screenshots to `.shots/` and reports console errors. `--tab N` checks focus rings, `--reduced` emulates reduced motion.
+- **`npm run verify`** runs lint, build, and loads every route from `src/data/routes.ts` at 360, 768 and 1440px on the production build: one `h1`, one `main`, no overflow, no console noise, no failed requests, layout shift 0. 51 of 51 checks pass.
+- **No AI attribution, enforced three ways:** `.claude/settings.json` turns Claude Code's attribution off; `.githooks/commit-msg` strips trailers; `.githooks/pre-push` blocks any push containing one. `npm install` activates the hooks. The seven earlier commits carried `Co-Authored-By` lines, so I rewrote their messages. Nothing had been pushed (the GitHub remote is empty), so no published history changed. The hashes of those commits changed. Rule added to `CLAUDE.md` (Git) and the PRD.
+- **Skills as standing orders** added to `CLAUDE.md` ("Skills") and the PRD ("Using superpowers and impeccable").
+
+### Superpowers is not installed in this environment
+
+`impeccable` is installed and used. The superpowers skills are not in this session's skill list, so I cannot invoke them. `CLAUDE.md` and the PRD now say that when they are missing I must say so at the start of the phase and follow the PRD's written procedure by hand. To install them, run these in an interactive Claude Code session (taken from the superpowers README; check it if they fail): `/plugin marketplace add obra/superpowers-marketplace`, then `/plugin install superpowers@superpowers-marketplace`.
+
+### Decisions needed from Al-Farhan
+
+**1. Update impeccable.** The installed skill is v4.1.3 and v4.3.1 is available.
+- Recommended: yes, between sessions. It runs `npx impeccable update`, which rewrites the skill files, so I will not run it mid-session.
+- Alternative: stay on v4.1.3.
+
+Answer: _
+
+**2. Run `/impeccable init` before Phase 2.**
+- It writes a `PRODUCT.md` (audience, tone, anti-references) that impeccable then reads on every design decision, and `document` can later derive a `DESIGN.md` from the shipped tokens. Without it, impeccable falls back to reading the code, as it did today.
+- Recommended: yes, at the start of Phase 2 (design system), with the PRD as the source for most answers.
+- Alternative: skip; rely on the PRD.
+
+Answer: _
