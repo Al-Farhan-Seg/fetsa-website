@@ -16,6 +16,7 @@
     "check:tokens": "node scripts/check-motion-tokens.mjs",
     "check:images": "node scripts/check-images.mjs",
     "images": "python scripts/images/convert.py",
+    "icons": "node scripts/build-icons.mjs",
     "prepare": "git config core.hooksPath .githooks",
     "shot": "node scripts/shot.mjs",
     "verify:routes": "node scripts/verify-routes.mjs",
