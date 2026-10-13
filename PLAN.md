@@ -138,3 +138,76 @@ Answer: _Phase 3
 - Say whether it stays or goes.
 
 Answer: _stays
+
+---
+
+## 2026-10-13 — Phase 0: Foundations, result and decisions
+
+Status: **built and verified; awaiting answers** (branch `phase/0-foundations`, 6 commits, not merged)
+
+### Exit criteria
+
+| Criterion | Result |
+| --- | --- |
+| `npm run typecheck` | Pass, strict, no `any` |
+| `npm run lint` (`--max-warnings 0`) | Pass. Probe files confirmed the rules fire on `any`, raw hex, `p-[13px]`, `z-50`, default exports and missing `alt`. |
+| `npm run build` | Pass. Initial JS 83KB gzipped (budget 180KB). CSS 3.6KB gzipped. |
+| Every route renders | Pass. 17 URLs (all 16 routes, plus `/leadership/2026`, `/events/x`, `/news/x`, `/leadership/`) at 360, 768 and 1440px, on the production build in Edge: one `h1`, one `main`, no horizontal overflow, no console errors, no failed requests. |
+| Tokens resolve in Tailwind | Pass. 24 utilities across every colour, duration, easing, font and layer token compile; motion variables present. `npm run check:tokens` (part of `build`) fails if CSS and TS motion values drift. |
+| Fonts load without shift | Pass on Windows Edge: CLS 0.0000 on all 51 loads. Display face preloaded (Vite rewrote the link to the hashed file). |
+
+Fixed on the way: `/news` overflowed at 360px because "Announcements" was wider than the viewport at the heading size.
+
+### What was not verified
+
+- Keyboard focus and reduced motion: no interactive elements or motion exist yet. The focus style is in place; the checks belong to Phase 2 and Phase 3.
+- Lighthouse was not run. There is nothing of substance to score yet.
+- Fonts on a real Android phone. The fallback fonts are metric-matched to Arial and Courier New, which Android does not ship, so the zero-shift result may not hold there. The Plex Sans fallback was not exercised at all, because no placeholder body text uses it.
+
+### Deviations from the PRD and CLAUDE.md
+
+1. **Tailwind v4, tokens in CSS** (`src/styles/tokens.css`) instead of `tailwind.config`. Approved.
+2. **No named spacing scale.** The plan promised one, but the design step supplied no spacing values and inventing them is off-limits. Tailwind's default scale stays; arbitrary values are banned by lint. A named scale should come from Phase 2.
+3. **ESLint 9, not 10.** `eslint-plugin-jsx-a11y` does not support ESLint 10 yet.
+4. **Two dev dependencies not on your list:** `@eslint/js` and `globals`. Both are lint tooling, with no effect on the bundle.
+5. **Favicon is a placeholder** (`data:,`) and the page title is static, until Phase 1 and Phase 10.
+6. **Fonts:** Archivo (display), IBM Plex Sans (body), IBM Plex Mono (mono), as recorded above. Plex Sans variable tops out at weight 700.
+
+### Contrast findings (WCAG AA needs 4.5:1 for body text)
+
+- `ember` on paper 3.68, on bone 3.45. **Fails for body text on light surfaces.**
+- White on `ember` 3.68. Passes only for large text (24px, or 18.66px bold).
+- `stone-500` on paper 3.81. **Fails for body text on light surfaces.**
+- `rust-600` on `obsidian` 2.20. **Fails**, including as a focus ring on dark sections.
+- Passing: `rust-700` on paper 11.65, white on `rust-700` 11.65, white on `rust-600` 8.92, `ember` on `obsidian` 5.32, black on `ember` 5.70, `graphite` on paper 4.95.
+
+### PRD conflicts found
+
+- Registering ScrollTrigger plugins: the performance section says "per-route rather than globally"; CLAUDE.md says "once, in `src/lib/gsap.ts`".
+- GSAP cleanup: the conventions say `useLayoutEffect` with `gsap.context()`; the implementation patterns and CLAUDE.md say `useGSAP()`. `useGSAP()` wraps the former, so these are compatible.
+
+### Decisions needed from Al-Farhan
+
+**1. `FETSA Conduit - Standalone.html` (2MB) is still untracked.**
+- Recommended: add it to `.gitignore` and keep it local. The tokens are already extracted into the repo, and it is large and minified.
+- Alternative: commit it under `docs/`.
+
+Answer: _
+
+**2. Colour rules from the contrast findings.**
+- Recommended: `ember` is never used for body text on light surfaces; buttons on `ember` use black or `obsidian` text, not white; `stone-500` is limited to large or decorative text on light surfaces; focus rings on dark sections use `ember`. I will write these into CLAUDE.md.
+- Alternative: you pick different treatments, or want to adjust the colours.
+
+Answer: _
+
+**3. GSAP plugin registration (needed before Phase 3).**
+- Recommended: one `src/lib/gsap.ts` that exports a registration function per plugin, so each route chunk registers only what it uses. This satisfies both documents.
+- Alternative: register everything once, globally, as CLAUDE.md says, and accept a heavier initial bundle.
+
+Answer: _
+
+**4. Merging.**
+- Recommended: merge `phase/0-foundations` into `main` now (fast-forward) so Phase 1 branches from it.
+- Alternative: leave it unmerged until you have reviewed it.
+
+Answer: _
