@@ -92,9 +92,6 @@ ehthumbs.db
 desktop.ini
 $RECYCLE.BIN/
 
-# ─── Claude Code (personal/local state) ──────────────────────
-.claude/settings.local.json
-.claude/worktrees/
 
 # ─── Deploy / platform ───────────────────────────────────────
 .vercel/
@@ -110,3 +107,6 @@ lighthouse-report*
 
 # Browser screenshots from scripts/shot.mjs
 .shots/
+
+# ─── Claude Code (whole directory is local-only) ─────────────
+.claude/
