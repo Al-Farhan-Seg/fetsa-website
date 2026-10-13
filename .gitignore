@@ -1,0 +1,109 @@
+# ─── Dependencies ────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# ─── Build output ────────────────────────────────────────────
+dist/
+dist-ssr/
+build/
+.vite/
+*.local
+
+# ─── Caches & tooling ────────────────────────────────────────
+.cache/
+.eslintcache
+.stylelintcache
+.parcel-cache/
+.turbo/
+*.tsbuildinfo
+coverage/
+.nyc_output/
+
+# ─── Logs ────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ─── Environment & secrets (never commit) ────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ─── Source photography (CLAUDE.md rule 4: originals never enter the repo) ──
+# Keep DSLR / source files on local disk only. Only WebP output ships.
+/photos-source/
+/originals/
+/source-images/
+/raw/
+*.raw
+*.cr2
+*.cr3
+*.nef
+*.arw
+*.dng
+*.orf
+*.rw2
+*.psd
+*.psb
+*.tif
+*.tiff
+# DSLR originals are 12-14MB JPGs (PRD: Asset & Image Pipeline). Shipped images are WebP only.
+*.JPG
+*.jpeg
+# Exceptions: the brand logo source
+!fetsa-logo.jpg
+*.heic
+*.heif
+*.xcf
+
+# ─── Design source files (keep in design tool, not repo) ─────
+*.fig
+*.sketch
+*.ai
+*.xd
+
+# ─── Editors & IDEs ──────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ─── OS junk ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ─── Claude Code (personal/local state) ──────────────────────
+.claude/settings.local.json
+.claude/worktrees/
+
+# ─── Deploy / platform ───────────────────────────────────────
+.vercel/
+.netlify/
+.wrangler/
+.dev.vars
+
+# ─── Test artifacts ──────────────────────────────────────────
+playwright-report/
+test-results/
+.lighthouseci/
+lighthouse-report*
