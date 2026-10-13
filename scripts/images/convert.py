@@ -137,7 +137,9 @@ def write_output(entries, out_dir):
     for stale in out_dir.glob("*.webp"):
         if stale.name not in wanted:
             stale.unlink()  # a photo removed from the manifest disappears from the output
-    (out_dir / "manifest.json").write_text(json.dumps({"photos": entries}, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "manifest.json").write_text(
+        json.dumps({"photos": entries}, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def main():
