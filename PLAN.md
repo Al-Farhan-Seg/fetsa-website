@@ -218,3 +218,71 @@ Answer: _
 **2b.** 12 photo files (`DSC_1913` to `DSC_2060`) are empty (0 bytes) in the `FOSSA_WEB` folder, so I cannot use them. If you still have them on the camera or memory card, copy them into `FOSSA_WEB/images` and say so, and I will include them in the triage. If not, ignore this.
 
 Answer: _
+
+---
+
+## Phase 1 — Assets: result — 2026-10-13
+
+**Status: built and verified, awaiting your review. Not merged.** Branch `phase/1-assets`, pushed. (The status table at the top of this file still shows Phase 1 as "Next" and says nothing is pushed; both are stale, to be pruned at the next cleanup.)
+
+### Exit criteria
+
+| PRD criterion | Result |
+| --- | --- |
+| Curated images in repo, all under 250KB (hero 400KB) | **Met.** 19 photos (14 keep, 5 archive) as a 640/1280/1920 WebP ladder plus blur placeholder: 243MB of originals became 4.71MB. Largest file 225KB (the hero, `ict-fest-2025-panel-with-trophies-lg.webp`); every other file is under 180KB. Enforced by `npm run check:images`, which runs inside `npm run build`; I tested that it fails on an oversize file, a non-WebP file, an orphan file and a wrong width. |
+| Originals gitignored | **Met.** `.gitignore` covers JPG/TIFF/RAW and `.photo-staging/`; the gate fails if a large original or any staged photo is tracked. No original is in the repo. EXIF (including GPS and camera serial) is not copied to the WebP files. |
+| Logo SVG variants | **Met as a trace, pending your approval** (decision 1 below). Five variants plus a knockout lockup in `src/assets/logo/`. |
+| Fonts load with no layout shift | **Met.** Route checks: CLS 0.0000 on all 51. Real-Android check still open (Phase 10). |
+
+### Verification run
+
+- `npm run verify`: lint 0 warnings, typecheck clean, build passes (including `check:tokens` and `check:images`), **51 of 51** route checks at 360, 768 and 1440px, zero layout shift, no console errors or failed requests. JS unchanged at 83KB gzipped (the photos and logos are not imported by any page yet, so they add nothing to the bundle).
+- Browser: `npm run shot -- / --widths 360,1440` and viewed; `/favicon.svg`, `/favicon.ico` and `/apple-touch-icon.png` all return 200 with the right type. The favicon was rendered at 16, 32 and 48px and viewed; gear, ring and bulb stay recognisable.
+- Logo proof sheet (rendered through Playwright, viewed): every variant at 16 to 256px on light, bone, rust-700 and obsidian surfaces, and the two lockups at 40, 64 and 160px.
+- impeccable detector run once over the changed UI files: no findings.
+- No new npm dependency. Python tools (`vtracer`, `fonttools`, `numpy`, Pillow) are build tooling in a throwaway venv, documented in `CLAUDE.md`, not in `package.json`.
+
+### What was built
+
+- `scripts/images/manifest.json`: per photo the source file, slug, class, consent record, alt text (visible content only, no names), focal point and hero flag; plus the 23 dropped photos with a reason each.
+- `npm run images`: Python/Pillow converter. `npm run check:images`: budget gate. `npm run icons`: favicon set from the mark.
+- `src/assets/logo/`: `fetsa-seal.svg` (full colour), `fetsa-seal-knockout.svg` (white, tails and rim at 45%), `fetsa-seal-mono.svg` (`rust-700`), `fetsa-mark.svg` (inner ring, gear and bulb on a `bone` plate; the favicon source), `fetsa-lockup.svg` and `fetsa-lockup-knockout.svg` (seal plus "FETSA" in Archivo 800, outlined).
+- `public/`: `favicon.svg`, `favicon.ico` (16/32/48), `apple-touch-icon.png`. `index.html` now links them in place of the `data:,` placeholder.
+
+### Caveats and deviations
+
+- **The logo is a trace of a 640px JPEG, not the original artwork.** It matches the source at **96.3% ink overlap** (mean brightness difference 5.1 of 255). Rings, lettering and bulb are crisp at normal sizes; the small "STUDENTS ASSOCIATION" lettering and the ribbon folds are the roughest parts, and edges will look slightly soft if the full seal is shown much larger than about 450px. The original vector, if anyone has it, replaces all of this.
+- **Weight:** each seal or lockup SVG is about 47 to 50KB (17.8KB gzipped for the lockup), mark 20KB. Fine for the footer and OG image; the header will use the lockup (design note), so Phase 4 should check its cost or use the lighter mark at small header sizes.
+- **Rim and tails:** the gear's light rim is rebuilt as a uniform band around the traced gear (the source shows a uniform rim, but its pixels are too noisy to trace directly). Ribbon tails and rim use two greys sampled from the source (`#7F655D`, `#AA9087`); these are not palette tokens and exist only inside the full-colour seal.
+- **Raw hex in SVG files:** the SVG assets necessarily carry hex values (`rust-700`, `bone`, white, black, the two greys). `CLAUDE.md` limits raw hex to `tokens.css` for components, not asset files, so I treated this as allowed; say if you disagree.
+- **Not built, from the plan:** the 192 and 512px PNG icons. Nothing uses them without a web app manifest, which is not in the PRD. Add them if you want an installable-app manifest.
+- **Photos are all from one event** (ICT Fest, 12 April 2025, banner "FOSSA ICT FEST"). Home, Gallery and Story will be ICT-Fest-heavy; Freshers' Gala and FETSA Dinner have no photography, so Phases 7 to 9 need designed no-photo states for them.
+- **Old branding** (yellow/green/black decor) is in many frames and will clash with the rust palette. Grading is a Phase 2 and 7 design call; nothing is baked into the files.
+
+### Carried forward
+
+| Item | Owner |
+| --- | --- |
+| Fonts on a real mid-range Android phone (fallbacks proven on Windows only) | Phase 10 |
+| Header lockup weight; consider the mark at small header sizes | Phase 4 |
+| Designed no-photo states for Freshers' Gala and FETSA Dinner | Phase 7 to 9 |
+| Photo grading or duotone against the rust palette; per-layout crops from the focal points | Phase 2, Phase 7 |
+| Photo `consent` goes in the manifest; removal route (contact-page email) | Phase 8 |
+| `/impeccable init` for `PRODUCT.md` | Start of Phase 2 |
+| superpowers: installed (`superpowers@claude-plugins-official`) but not loaded in this session | Next session |
+
+### Decisions
+
+**Still open from the plan: 2. Triage sign-off.** Re-asked in plain words in the "answers recorded" entry above (2a: are the three piles right; 2b: the 12 empty files).
+
+**1. Approve the traced logo?** Open `src/assets/logo/` (or the proof sheet I viewed; I can regenerate it as an image file if you want it). Recommended: approve as the working logo for the build, and replace it if the original vector turns up. Alternative: supply the vector files now and I swap them in and rerun `npm run icons`.
+
+Answer: _
+
+**2. Names legible in two photos.** At full size, a name is readable on the award plaque in `ict-fest-2025-panel-with-trophies` (the hero) and on the certificate in `ict-fest-2025-certificate-handover`. Alt text carries no names. Recommended: keep them, since consent was given for the photos; blurring the name text on those two is a small edit if you or the person prefers it. Alternative: I blur the name on the plaque and the certificate before shipping.
+
+Answer: _
+
+**3. Merge `phase/1-assets` into `main`?** Recommended: yes, after decisions 1 and 2 (and 2a/2b if you change the triage, which is a manifest edit and a re-run). I will not merge without your go-ahead.
+
+Answer: _

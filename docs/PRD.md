@@ -698,7 +698,7 @@ A task is done when all of these hold:
 - Conventional commits: `feat:`, `fix:`, `refactor:`, `perf:`, `chore:`, `docs:`, `style:`.
 - One phase per branch, e.g. `phase/7-core-pages`; tasks are commits within it. All phase changes are made on that branch (never directly on `main`) and the branch is pushed as the work progresses; it merges into `main` after the phase's verification pass and sign-off.
 - PR description states what changed, which exit criteria were verified, and the Lighthouse numbers for touched routes.
-- **No AI attribution.** Commit messages and PR descriptions never carry `Co-Authored-By`, "Generated with Claude Code", or any mention of an AI tool as author or co-author. `.claude/settings.json` turns Claude Code's attribution off, a `commit-msg` hook strips trailers, and a `pre-push` hook blocks any push that contains one (`.githooks/`, enabled by `npm install`).
+- **No AI attribution.** Commit messages and PR descriptions never carry `Co-Authored-By`, "Generated with Claude Code", or any mention of an AI tool as author or co-author. a `commit-msg` hook strips trailers and a `pre-push` hook blocks any push that contains one (`.githooks/`, enabled by `npm install`). `.claude/` is gitignored, so Claude Code's own attribution-off setting is local to each machine.
 - Never commit: originals, `.env` files, `node_modules`, build output, or any photo whose consent is unclear.
 
 ### What an agent must not decide alone
