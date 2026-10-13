@@ -192,22 +192,22 @@ Fixed on the way: `/news` overflowed at 360px because "Announcements" was wider 
 - Recommended: add it to `.gitignore` and keep it local. The tokens are already extracted into the repo, and it is large and minified.
 - Alternative: commit it under `docs/`.
 
-Answer: _
+Answer: _ *Commit it under docs/*
 
 **2. Colour rules from the contrast findings.**
 - Recommended: `ember` is never used for body text on light surfaces; buttons on `ember` use black or `obsidian` text, not white; `stone-500` is limited to large or decorative text on light surfaces; focus rings on dark sections use `ember`. I will write these into CLAUDE.md.
 - Alternative: you pick different treatments, or want to adjust the colours.
 
-Answer: _
+Answer: _ *Do your recommendation*
 
 **3. GSAP plugin registration (needed before Phase 3).**
 - Recommended: one `src/lib/gsap.ts` that exports a registration function per plugin, so each route chunk registers only what it uses. This satisfies both documents.
 - Alternative: register everything once, globally, as CLAUDE.md says, and accept a heavier initial bundle.
 
-Answer: _
+Answer: _ *Recommended*
 
 **4. Merging.**
 - Recommended: merge `phase/0-foundations` into `main` now (fast-forward) so Phase 1 branches from it.
 - Alternative: leave it unmerged until you have reviewed it.
 
-Answer: _
+Answer: _ *Merge now*
