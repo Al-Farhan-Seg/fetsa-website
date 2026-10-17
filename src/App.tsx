@@ -4,6 +4,7 @@ import { matchRoutes, Route, Routes, useLocation, type Location } from 'react-ro
 import { RouteFallback } from '@/components/layout/RouteFallback'
 import { PageTransition } from '@/components/motion/PageTransition'
 import { routes, type RouteId } from '@/data/routes'
+import { devTools } from '@/lib/dev'
 
 type Loader = () => Promise<{ default: ComponentType }>
 
@@ -32,11 +33,9 @@ const pages = Object.fromEntries(
   Object.entries(loaders).map(([id, load]) => [id, lazy(load)]),
 ) as Record<RouteId, LazyExoticComponent<ComponentType>>
 
-// Dev-only design-system reference (PRD Phase 2). `import.meta.env.DEV` is replaced by `false` in
-// the production build, so the import is removed and the page never reaches `dist`.
-const loadStyleguide: Loader | null = import.meta.env.DEV
-  ? () => import('@/pages/Styleguide')
-  : null
+// Dev-only design-system reference (PRD Phase 2). `devTools` folds to `false` in the production
+// build, so the import is removed and the page never reaches `dist`.
+const loadStyleguide: Loader | null = devTools ? () => import('@/pages/Styleguide') : null
 const Styleguide = loadStyleguide ? lazy(loadStyleguide) : null
 
 const routeMatchers = routes.map((route) => ({ id: route.id, path: route.path }))

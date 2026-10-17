@@ -10,6 +10,8 @@
     "dev": "vite --host",
     "build": "npm run check:tokens && npm run check:contrast && npm run check:images && tsc --noEmit && vite build",
     "preview": "vite preview",
+    "build:device": "vite build --mode device --outDir dist-device",
+    "preview:device": "vite preview --outDir dist-device --host",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",

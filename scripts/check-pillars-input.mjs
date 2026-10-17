@@ -29,7 +29,16 @@ const answers = text.slice(text.search(/^## 10\./m))
 const blocks = answers.split(/^### Pillar \d+\s*$/m).slice(1)
 
 // A field's value is its first line plus any continuation lines up to the next field name.
-const FIELDS = ['Title', 'Summary', 'Body', 'Real examples', 'Run by', 'Link', 'Icon idea', 'Accent preference']
+const FIELDS = [
+  'Title',
+  'Summary',
+  'Body',
+  'Real examples',
+  'Run by',
+  'Link',
+  'Icon idea',
+  'Accent preference',
+]
 const field = (block, name) => {
   const start = block.search(new RegExp(`^${name}:`, 'm'))
   if (start === -1) return ''
@@ -38,13 +47,17 @@ const field = (block, name) => {
   return (next === -1 ? rest : rest.slice(0, next)).replace(/^## .*$/gm, '').trim()
 }
 
-const filled = blocks.filter((block) => ['Title', 'Summary', 'Body'].every((f) => field(block, f) !== ''))
+const filled = blocks.filter((block) =>
+  ['Title', 'Summary', 'Body'].every((f) => field(block, f) !== ''),
+)
 const partial = blocks.filter(
-  (block) => field(block, 'Title') !== '' && !['Summary', 'Body'].every((f) => field(block, f) !== ''),
+  (block) =>
+    field(block, 'Title') !== '' && !['Summary', 'Body'].every((f) => field(block, f) !== ''),
 )
 
 if (filled.length < 3) problems.push(`${filled.length} complete pillar(s); at least 3 are needed`)
-if (filled.length > 6) problems.push(`${filled.length} pillars; the sequence is designed for 6 at most`)
+if (filled.length > 6)
+  problems.push(`${filled.length} pillars; the sequence is designed for 6 at most`)
 if (partial.length > 0) {
   problems.push(`${partial.length} pillar(s) have a Title but no Summary or Body`)
 }

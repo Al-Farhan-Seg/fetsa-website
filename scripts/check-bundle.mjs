@@ -93,6 +93,8 @@ const forbidden = [
   ['Sample content for judging the system', 'the dev-only style guide'],
   ['installProbe', 'the dev-only leak probe'],
   ['__motion', 'the dev-only leak probe'],
+  ['fpsMeter', 'the dev-only FPS meter'],
+  ['long-animation-frame', 'the dev-only FPS meter'],
 ]
 for (const [needle, what] of forbidden) {
   const hit = files.find((name) => source[name].includes(needle))

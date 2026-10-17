@@ -188,8 +188,14 @@
     { "source": "DSC_0026.JPG", "reason": "near-duplicate of DSC_0027" },
     { "source": "DSC_0029.JPG", "reason": "near-duplicate of DSC_0027" },
     { "source": "DSC_0102.JPG", "reason": "near-duplicate of DSC_0103" },
-    { "source": "DSC_1743.JPG", "reason": "tight audience portrait, covered by DSC_1738 and DSC_1764" },
-    { "source": "DSC_1744.JPG", "reason": "tight audience portrait, covered by DSC_1738 and DSC_1764" },
+    {
+      "source": "DSC_1743.JPG",
+      "reason": "tight audience portrait, covered by DSC_1738 and DSC_1764"
+    },
+    {
+      "source": "DSC_1744.JPG",
+      "reason": "tight audience portrait, covered by DSC_1738 and DSC_1764"
+    },
     { "source": "DSC_1751.JPG", "reason": "weak composition" },
     { "source": "DSC_1765.JPG", "reason": "near-duplicate of DSC_1764" },
     { "source": "DSC_1766.JPG", "reason": "tight portrait" },
