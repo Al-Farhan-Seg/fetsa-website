@@ -312,3 +312,130 @@ Before building:
 3. Decisions the phase will raise (each gets a numbered question here): the named spacing scale; how photos are graded against the rust palette (the FOSSA yellow and green decor clashes); a designed no-photo state for events without photos.
 
 After Phase 2: Phase 3 (motion foundation, high risk), then Phase 4 (shell). Open from earlier: the fonts check on a real Android phone (Phase 10), and the 2a/2b triage answers whenever you have them.
+
+---
+
+## Phase 2 — Design system: plan — 2026-10-17
+
+**Status: awaiting answers** (decisions 1 to 7 below; building starts after you answer or say "go with the recommendations").
+
+Branch: `phase/2-design-system`, cut from `main` (`28b1b01`).
+
+### Start-of-phase report
+
+- **superpowers: loaded this session.** The PRD is the written design for this phase, and the visual world is already settled (CONDUIT tokens, the PRD's reference sites and avoid list). So I skipped the open-ended interview and put the divergence into the decisions below. A fresh plan and a verification pass close the phase.
+- **impeccable `init`: done.** `PRODUCT.md` is written at the repo root from the PRD and your two answers: personal project, not yet adopted by FETSA, and code-first builds. The code-first choice is saved in `.impeccable/config.json`. Nothing in `PRODUCT.md` adds a fact the PRD does not already contain. A newer impeccable (v4.6.0, installed 4.5.2) exists; I have not updated it this session. Say so if you want it updated.
+- **Note on the route:** `/styleguide` is not in the PRD route table, but the PRD's Phase 2 exit criterion names it. I treat that as covered. It is dev-only: absent from the production build and from the sitemap.
+
+### What exists now (inspected)
+
+| Area | State |
+| --- | --- |
+| Tokens | Colours, fonts, motion tokens and the layer scale are in `src/styles/tokens.css`. There is **no type scale, no radius or shadow tokens and no named spacing**. A component would get Tailwind's default type sizes and 4px spacing today. |
+| Base styles | Body, a `rust-600` focus ring (`ember` inside `data-surface="dark"`), selection colour. **No `prefers-reduced-motion` rule at all**; that is correct today only because nothing moves. |
+| Components | `components/ui`, `motion` and `sections` hold only `.gitkeep`. The only built UI is `PlaceholderPage`, which stays until Phases 7 to 9. |
+| Dependencies | `clsx` and `tailwind-merge` (the `cn` helper). Not installed, though the PRD stack lists them: shadcn/Radix, Lucide, React Hook Form, Zod, Swiper. |
+| Photos | 19 WebP ladders plus a generated `src/assets/images/photos/manifest.json` (slug, sizes, alt, focal point, blur). No component consumes it yet. |
+| Design file hints | CONDUIT is flat: pill buttons and circles (radius 999px and 50%), hairline borders, almost no shadows, mono caps labels tracked wide (0.14 to 0.16em), display type tracked tight (-0.02 to -0.035em). I use this as the system; it is not a pixel target. |
+
+### Design brief (impeccable `shape`, settled world)
+
+- **Job and audience:** the primitives every page is built from, for a Gen Z student on a 360px Android phone over metered data. `/styleguide` is for you and for later phases: Operate and Read mode, a reference and not a showpiece.
+- **Direction:** flat and hairline-drawn, with depth from surface changes (bone, paper, rust gradient, obsidian) and not from shadows. Pill buttons and circular badges echo the seal. Mono caps for labels, years and counters. Large tight Archivo for display. The circular seal ring is a repeatable device (a static `Stamp` here; rotation is Phase 3).
+- **Anti-goals (from the PRD):** boxed three-column WordPress card rows, corporate professional-body look, bare link lists as page content, grey silhouette avatars, shadows used as decoration, cogs and blueprints.
+- **Binding constraints:** WCAG 2.2 AA; 44px touch targets for primary actions, 24px minimum for the rest; every colour is a token; no `any`; no arbitrary values (lint-enforced); every list in the styleguide reads from `src/data`; styleguide sample content is plainly marked as sample and states no fact about FETSA.
+
+### Scope
+
+**Tokens (added to `tokens.css`, mirrored where TypeScript needs them):**
+- **Type scale, named steps:** `display`, `h1`, `h2`, `h3`, `lead`, `body`, `small`, and `label` (mono, caps, tracked). Fluid between 360px and 1440px, with line-height and tracking per step. Values are proposed in the build and tuned by looking at the styleguide at 360 and 1440px.
+- **Rhythm:** named section padding, gutter and block gaps on top of Tailwind's 4px scale (decision 4).
+- **Radii:** `pill`, `circle`, and one or two small radii for inputs and cards. **Shadows:** none by default; a single token for floating layers (menus, toasts).
+- **Surfaces:** `paper`, `bone`, `rust` (rust gradient) and `obsidian`. A surface sets the foreground, secondary text, hairline and focus ring for everything inside it, so a primitive never hard-codes "on light" or "on dark" (decision 1).
+- **Reduced motion:** a global `prefers-reduced-motion` rule so every CSS transition becomes instant or a short fade, with no hover travel.
+
+**Primitives (`components/ui`):**
+- `Button` and `ButtonLink`: primary, secondary, ghost, quiet link; two sizes; states default, hover, focus, active, disabled and loading. `ember` buttons use black text, per the rules.
+- `Tag`, `YearChip` (the mono year pill for the future year rail), `TextLink`.
+- Form controls: `Field` (label, hint, error), `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`. Native elements, with visible error text and not colour alone. Presentational, and ready for React Hook Form in Phase 8.
+- `Card` shell (media slot, tag, title, meta, action; the whole card is one link target) and two layout variants. Domain cards wait for the data types (decision 5).
+- `Photo`: reads the manifest, gives `srcset`, the blur placeholder, a fixed aspect ratio and the focal point, plus a CSS-only overlay option (decision 7). `NoPhoto`: the designed tile for events with no photography, built from the seal ring and type, never a grey box.
+- `EmptyState`, `Divider`, `Stamp`, `Skeleton`.
+
+**Layout shells (`components/layout`):** `Container`, `Section` (takes a surface and a rhythm), `SectionHeader` (mono eyebrow, display heading, lead).
+
+**Tooling:**
+- `/styleguide`: dev-only and lazy-loaded, gated on `import.meta.env.DEV` so the production bundle never contains it. Every primitive on all four surfaces, with its states shown without hovering by forced-state demos.
+- `npm run check:contrast`: a dependency-free Node check that computes the WCAG ratio of every text, surface and focus-ring pair the system uses, and fails the build below 4.5:1 (3:1 for large text and UI borders). It runs inside `build`, next to `check:tokens`.
+- A focus and accessibility pass on `/styleguide`: Playwright tabs through every control and fails if one has no visible ring, plus a contrast and naming check with axe (decision 3).
+
+### Tasks (one commit each, pushed at the end of each task)
+
+| # | Task | Commit |
+| --- | --- | --- |
+| 2.0 | `PRODUCT.md`, impeccable build-path config | `docs:` |
+| 2.1 | This plan | `docs:` |
+| 2.2 | Type, rhythm, radius, surface and reduced-motion tokens; `check:contrast` | `feat:` |
+| 2.3 | `Button`, `ButtonLink`, `Tag`, `YearChip`, `TextLink` | `feat:` |
+| 2.4 | `Field`, `Input`, `Textarea`, `Select`, `Checkbox`, `Radio` | `feat:` |
+| 2.5 | `Container`, `Section`, `SectionHeader`, `Divider`, `Stamp`, `EmptyState`, `Skeleton` | `feat:` |
+| 2.6 | `Card`, `Photo`, `NoPhoto` | `feat:` |
+| 2.7 | `/styleguide` dev route, sample data in `src/data`, forced-state demos | `feat:` |
+| 2.8 | Close: impeccable `critique` and `audit` on the styleguide, detector run once, focus and axe pass, `npm run verify`, screenshots at 360, 768 and 1440px on every surface and under reduced motion; update `PLAN.md` | `docs:` |
+
+### Exit criteria and how each is checked
+
+| PRD criterion | Check |
+| --- | --- |
+| `/styleguide` renders every primitive in light and dark | Screenshots at 360, 768 and 1440px on all four surfaces, viewed. |
+| Keyboard-navigable | Playwright tab traversal: every control reachable, a visible ring on each, no keyboard trap. |
+| Added by me: contrast | `check:contrast` in `build`, plus axe on the styleguide. |
+| Added by me: reduced motion | Screenshots and a Playwright run with `reducedMotion: reduce`; no transform transitions. |
+| Added by me: budgets | `npm run verify` passes; production JS stays under 180KB gzipped (styleguide excluded); no new image; lint and typecheck clean. |
+| Added by me: not in production | `dist` contains no styleguide code and `/styleguide` renders the 404 page. |
+
+Not checkable here: real-device feel (touch targets on a phone, 60fps). Real-device checks stay with Phase 3 and Phase 10.
+
+### Decisions
+
+**1. What does "light and dark" mean?** The PRD's exit criterion and its layout principles point at alternating light and dark sections, and PRD open question 7 asks whether this is a full dual theme or a dark-accented single theme.
+- Recommended: surface-based. Each section declares a surface (`paper`, `bone`, `rust`, `obsidian`) and everything inside adapts. There is no OS dark mode and no theme toggle in v1, so a visitor's phone setting never changes the brand. A toggle can be added later by remapping the surface tokens.
+- Alternative: a full theme too (follow `prefers-color-scheme`, add a toggle). That doubles every colour pair to verify and fights the rust brand on a dark OS theme.
+
+Answer: _
+
+**2. Add `lucide-react`?** It is in the PRD stack. Icons are needed from Phase 2 (arrows, external link, loading, check) and everywhere after (header, share, gallery).
+- Recommended: yes, with named imports only. Each icon is a few hundred bytes after tree-shaking, and I will report the bundle change.
+- Alternative: draw the roughly eight icons needed now as inline SVG in the repo, and add Lucide when the count grows (Phase 4).
+
+Answer: _
+
+**3. Add `@axe-core/playwright` as a devDependency?** It runs automated WCAG checks (contrast, names, roles) on the styleguide. It never ships to users. It complements, and does not replace, my own contrast script and the keyboard pass.
+- Recommended: yes.
+- Alternative: rely on `check:contrast`, the focus traversal and the impeccable audit only.
+
+Answer: _
+
+**4. Named spacing.** This carries forward from Phase 0.
+- Recommended: keep Tailwind's 4px scale and add a few semantic tokens on top: fluid section padding, page gutter and block gaps. No renaming of the whole scale.
+- Alternative: replace the scale entirely with named steps (`space-s`, `space-m`, ...). More consistent in principle, but Tailwind's spacing utilities stop working until remapped.
+
+Answer: _
+
+**5. Domain cards (officer, event, pillar, club, product).** The PRD design step lists them, but each needs its data type from Phase 5 and its page from Phases 7 to 9.
+- Recommended: Phase 2 ships the base `Card` shell and two layouts, shown with plainly marked sample data. Each domain card is built in its page's phase on top of the shell, so it is designed against real fields.
+- Alternative: build all five now against guessed fields. That risks reworking them when the data model is fixed.
+
+Answer: _
+
+**6. Pillar accent set.** The PRD says each pillar carries its own accent. The pillars (representation, welfare, academics, events, mentorship, industry links) are still an open PRD question for you, and any accent outside the palette needs a decision.
+- Recommended: not now. `Section` takes an accent prop that maps only to existing tokens (`ember`, `rust-600`, `bone`). We settle the pillar list and accents together once you have confirmed the pillars, before Phase 7.
+- Alternative: I propose two or three extra accents now for review. That costs a palette decision before the pillars are confirmed.
+
+Answer: _
+
+**7. Photo treatment against the rust palette.** This carries forward from Phase 1: the old yellow and green FOSSA decor clashes.
+- Recommended: the `Photo` primitive gets a CSS-only overlay prop (none, a rust gradient scrim, a rust duotone via blend mode). The styleguide shows the same frame in each, on a real ICT Fest photo, so you can pick by looking. Nothing is baked into files. The final choice per layout is made in Phase 7.
+- Alternative: skip overlays until Phase 7.
+
+Answer: _
