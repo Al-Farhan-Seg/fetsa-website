@@ -43,6 +43,7 @@ const groups = [
   { ts: 'spring', read: (key) => cssNumber(`spring-${kebab(key)}`) },
   { ts: 'stagger', read: (key) => cssNumber(`stagger-${kebab(key)}`, 's') },
   { ts: 'distance', read: (key) => cssNumber(`distance-${kebab(key)}`, 'px') },
+  { ts: 'velocity', read: (key) => cssNumber(`velocity-${kebab(key)}`) },
 ]
 
 const errors = []

@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 
+import { Reveal } from '@/components/motion/Reveal'
+import { SplitHeading } from '@/components/motion/SplitHeading'
 import type { RouteId } from '@/data/routes'
 import { getLinkableRoutes, getRoute } from '@/lib/content/routes'
 import { getScaffoldCopy } from '@/lib/content/scaffold'
@@ -33,10 +35,18 @@ export function PlaceholderPage({ routeId }: PlaceholderPageProps) {
         </header>
 
         <main id="main" tabIndex={-1} className="pt-16 pb-14 sm:pt-24 md:pt-32">
-          <h1 className="font-display text-display text-balance wrap-break-word">{route.title}</h1>
-          <p className="mt-6 max-w-prose text-lead text-stone-300">
-            {routeId === 'not-found' ? copy.missing : copy.building}
-          </p>
+          <SplitHeading
+            as="h1"
+            on="mount"
+            className="font-display text-display text-balance wrap-break-word"
+          >
+            {route.title}
+          </SplitHeading>
+          <Reveal className="mt-6">
+            <p className="max-w-prose text-lead text-stone-300">
+              {routeId === 'not-found' ? copy.missing : copy.building}
+            </p>
+          </Reveal>
           {params.length > 0 && (
             <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-1 font-mono text-small text-stone-500">
               {params.map(([key, value]) => (

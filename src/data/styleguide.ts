@@ -207,3 +207,92 @@ export const crops: readonly { aspect: Aspect; label: string }[] = [
   { aspect: 'square', label: 'Square 1:1' },
   { aspect: 'portrait', label: 'Portrait 4:5' },
 ]
+
+export interface MotionDemo {
+  id: string
+  title: string
+  surface: Surface
+  lead: string
+  /** The props, in one line, as written in the component. */
+  props: string
+  /** What the wrapper does under prefers-reduced-motion. */
+  reduced: string
+}
+
+export const motionDemos: readonly MotionDemo[] = [
+  {
+    id: 'reveal',
+    title: 'Reveal',
+    surface: 'paper',
+    lead: 'Scroll-triggered entrances. Content is visible until GSAP sets its start state, and a child that takes focus completes the reveal.',
+    props: "as, variant: 'rise' | 'fade' | 'mask' | 'scale', stagger, delay, start, once",
+    reduced: 'A 0.2s opacity fade, no travel, still triggered by scroll.',
+  },
+  {
+    id: 'split-heading',
+    title: 'SplitHeading',
+    surface: 'obsidian',
+    lead: 'Lines, words or characters rising from behind a mask. It re-splits after fonts load and on resize.',
+    props:
+      "as (required), children: string, by: 'lines' | 'words' | 'chars', on: 'scroll' | 'mount', mask",
+    reduced: 'No split at all: the whole heading fades over 0.2s.',
+  },
+  {
+    id: 'parallax',
+    title: 'Parallax',
+    surface: 'bone',
+    lead: 'The picture drifts against its frame as the page scrolls. Desktop only, so on a phone this is a plain frame.',
+    props: "as, range: 'subtle' | 'drift'",
+    reduced: 'A static frame, with no oversize and no crop.',
+  },
+  {
+    id: 'counter',
+    title: 'Counter',
+    surface: 'rust',
+    lead: 'Counts up once, slowing into the final value. The final number is real text, and an invisible copy holds the width.',
+    props: 'to, from, decimals, prefix, suffix, grouping',
+    reduced: 'Shows the final number at once.',
+  },
+  {
+    id: 'marquee',
+    title: 'Marquee',
+    surface: 'paper',
+    lead: 'A travelling strip that reverses with the scroll direction and speeds up with scroll velocity. It pauses on hover and focus, and has a pause button.',
+    props: "speed: 'calm' | 'brisk', direction, pausable",
+    reduced: 'The same items as a static wrapping row. No pause button, because nothing moves.',
+  },
+  {
+    id: 'magnetic',
+    title: 'MagneticButton',
+    surface: 'obsidian',
+    lead: 'Pulls its button toward a fine pointer. Touch and keyboard see an ordinary button.',
+    props: "strength: 'subtle' | 'base'",
+    reduced: 'No pull: the child renders in place.',
+  },
+  {
+    id: 'page-transition',
+    title: 'PageTransition',
+    surface: 'bone',
+    lead: 'The route wipe, already wired into the app. Go to About and use the browser Back button to come back.',
+    props: 'value, keyOf, beforeSwap, children (render function)',
+    reduced:
+      'No panel: the page crossfades over 0.2s. Scroll reset, refresh and focus are unchanged.',
+  },
+]
+
+export const motionSamples = {
+  statement: 'A sample statement that wraps onto several lines at every width',
+  words: 'Sample words rise one after another',
+  chars: 'Characters',
+  strip: ['Sample word', 'Another sample', 'A third sample', 'One more'],
+  counters: [
+    { to: 120, prefix: '', suffix: '+', label: 'Sample number' },
+    { to: 2026, prefix: '', suffix: '', label: 'Sample year', grouping: false },
+    { to: 98.6, prefix: '', suffix: '%', label: 'Sample percentage', decimals: 1 },
+  ],
+  photos: {
+    reveal: 'ict-fest-2025-group-wide',
+    parallax: 'ict-fest-2025-hardware-huddle',
+    parallaxSubtle: 'ict-fest-2025-medal-ceremony',
+  },
+} as const

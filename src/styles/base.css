@@ -41,6 +41,29 @@
   }
 }
 
+/* Lenis (src/lib/scroll.ts): the rules its docs ask for. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* SplitText wraps each masked piece in a clipping box (SplitHeading). Tight display line heights
+   would shave ascenders and descenders, so the box gets room that the margin gives back. */
+.split-line-mask,
+.split-word-mask,
+.split-char-mask {
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+
 /* Reduced motion (PRD): no smooth scrolling, and every CSS transition or animation shrinks to
    an instant change. Utilities live in a later cascade layer, hence !important. Hover travel
    is also dropped in components by gating transforms behind `motion-safe:`. */

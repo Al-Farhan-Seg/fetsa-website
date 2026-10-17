@@ -128,6 +128,7 @@
 /* Motion tokens. `static` keeps every variable in the output even before a utility uses it,
    because GSAP and Motion read them from TypeScript, not from class names. */
 @theme static {
+  --dur-fade: 0.2s;
   --dur-instant: 0.15s;
   --dur-quick: 0.35s;
   --dur-base: 0.6s;
@@ -146,6 +147,9 @@
 
   --distance-rise: 40px;
   --distance-drift: 120px;
+
+  --velocity-calm: 40;
+  --velocity-brisk: 90;
 }
 
 /* Layering scale. Components use these names; numeric z-index values are banned by lint. */
@@ -197,6 +201,9 @@
 }
 
 /* Durations as utilities. `ease-out` and `ease-in-out` come from the --ease-* theme namespace. */
+@utility dur-fade {
+  transition-duration: var(--dur-fade);
+}
 @utility dur-instant {
   transition-duration: var(--dur-instant);
 }
