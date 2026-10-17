@@ -16,7 +16,7 @@ Phases 0, 1 and 2 are merged into `main` and pushed. Verification at the Phase 2
 | 0 | Foundations | **Done**, merged |
 | 1 | Assets | **Done**, merged. 19 photos shipped (14 on the site, 5 for Our Story), logo traced and approved, favicon set in |
 | 2 | Design system | **Done**, merged. Tokens, 20 components, dev-only `/styleguide`, `check:contrast`, `verify:styleguide`. Photo overlays (none, scrim, duotone) all kept; the choice is made per layout in Phase 7 |
-| 3 | Motion foundation (high risk) | **In progress**, plan approved 2026-10-17 |
+| 3 | Motion foundation (high risk) | **Built and verified; waiting on the phone measurement** (see the Phase 3 results entry) |
 | 4 | Shell | |
 | 5 | Data layer | |
 | 6 | Hero sequence (high risk) | |
@@ -92,3 +92,31 @@ Phase 3 started 2026-10-17 and is in progress on `phase/3-motion-foundation`. Th
 **For the phone test (Al-Farhan, when asked):** same Wi-Fi as this computer; `ipconfig` for the Wi-Fi IPv4 address; `npm run dev` (allow Node on Private networks if Windows Firewall asks); in Chrome on the phone open `http://<ip>:5173/styleguide?fps`. No connection: enable USB debugging, run `adb reverse tcp:5173 tcp:5173`, open `http://localhost:5173/styleguide?fps`. Battery saver off, charge above 50%. Tap "Run scroll test" three times, then thumb-scroll 20 seconds, tapping "Copy result" after each run, and paste the worst run with the phone model, Chrome version and refresh rate.
 
 **Order of work:** (1) dependencies, libs, tokens, hook, lint boundary; (2) wrappers; (3) style guide Motion section; (4) probe, `verify:motion`, `check:bundle`, verify the verifier; (5) FPS meter and phone run; (6) `npm run verify`, push, results here, Phase 4 start prompt.
+
+---
+
+## 2026-10-17 — Phase 3 results
+
+**Status: built, `npm run verify` green, branch pushed. Not closed: the real-phone frame rate (decision 13) is the one open exit criterion.** Branch `phase/3-motion-foundation`, 9 commits ahead of `main`, not merged.
+
+**Verified (`npm run verify`, exit 0):** lint; typecheck; build with `check:tokens` (16 values), `check:contrast` (42 pairs), `check:images`; `check:bundle`; 54 of 54 route checks at 360, 768 and 1440px, CLS 0; style guide (keyboard 175 stops with a ring on each, axe 0 violations at rest, after the motion has played and under reduced motion, Marquee pause works from the keyboard, parallax moves only when allowed); `verify:motion` (25 round trips, 15 rapid bursts, 10 back/forward steps, 10 reduced-motion flips: every ScrollTrigger, ticker callback and scroll listener count returned to baseline, one Lenis, no orphans). The verifier was itself verified: a deliberately leaky component made it fail on all three counters, then was removed.
+
+**Numbers:** entry 91.9KB gzip; a first visit to any route 150.3KB against the 180KB target (30KB headroom for Phases 4 to 10); dev-only code (style guide, probe, FPS meter) confirmed absent from the production bundle. The wipe measures 770 to 797ms in dev against the 800ms ceiling; reduced-motion crossfade 454 to 478ms. Headless scroll test passes at 60Hz including 4x and 6x CPU throttling (a proxy, not the phone).
+
+**Deviations from the approved plan (all small):**
+- Marquee reads direction and velocity from ScrollTrigger instead of Observer: one fewer scroll listener and 3.6KB saved. `registerObserver` and `registerDrawSVG` exist for later phases and are unused for now.
+- `PageTransition` uses `motion/mini` (3.8KB) instead of `LazyMotion` (37KB): the wipe needs no React integration. `LazyMotion` with `domMax` comes with the Leadership year switch in Phase 7.
+- `PageTransition` takes `value` + `keyOf` + a render function, not a string key, so the old page stays mounted until the cover is down. The render function must be stable.
+- `Reveal` has a fourth variant, `scale` (photo settles from 1.12), for the photo mask in decision 7.
+- MagneticButton moves the whole button with a lag; there is no separate label lag because `Button` has no label element.
+- Added `build:device` and `preview:device` (throwaway `dist-device`, never deployed) for decision 13's fallback; `verify:*` scripts now pick a free port because stale dev servers held 5173 and 5174.
+
+**Risks to carry into Phase 4 and 7:**
+- The wipe has about 30ms of headroom. Swapping a heavy page while the cover is down is not animated time: the style guide takes about 300ms to mount in dev and pushes that wipe to about 1.05s. Phase 4 and 7 must measure the real pages; if one is slow, shorten the cover or lazy-mount below-the-fold sections.
+- The SplitHeading hides its text until split, so a hero `h1` is not an LCP candidate until the script runs. Phase 6 decides this for the hero.
+- Lighthouse has still not been run (nothing real to score yet).
+
+**Phone measurement (Al-Farhan):** same Wi-Fi; `ipconfig` for the Wi-Fi IPv4 address; `npm run dev` (allow Node on Private networks if asked); in Chrome on the phone open `http://<ip>:5173/styleguide?fps` (use the port the dev server prints; stale servers may have moved it). Battery saver off, charge above 50%. Tap "Run scroll test" three times and "Record 20s thumb scroll" once, tapping "Copy result" after each, and paste the worst run with the phone model, Chrome version and refresh rate. If a run is marginal, `npm run build:device` then `npm run preview:device` and repeat on that URL.
+
+**Phase 4 start prompt:** added here when Phase 3 closes.
+
