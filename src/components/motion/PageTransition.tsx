@@ -3,9 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
 import { useMotionMode } from '@/hooks/useMotionMode'
-import { refreshScrollTriggers } from '@/lib/gsap'
 import { dur, ease, transition } from '@/lib/motion'
-import { scrollToTop } from '@/lib/scroll'
+import { refreshScrollTriggers, scrollToTop } from '@/lib/scroll'
 
 /** How long the cover may wait for the next route's code, so the whole wipe stays under 0.8s. */
 const HOLD_MS = Math.max(0, transition.ceiling - 2 * dur.quick) * 1000

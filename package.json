@@ -17,6 +17,7 @@
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:pillars": "node scripts/check-pillars-input.mjs",
     "check:images": "node scripts/check-images.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs",
     "images": "python scripts/images/convert.py",
     "icons": "node scripts/build-icons.mjs",
     "prepare": "git config core.hooksPath .githooks",
@@ -24,7 +25,7 @@
     "verify:routes": "node scripts/verify-routes.mjs",
     "verify:styleguide": "node scripts/verify-styleguide.mjs",
     "verify:motion": "node scripts/verify-motion.mjs",
-    "verify": "npm run lint && npm run build && npm run verify:routes && npm run verify:styleguide"
+    "verify": "npm run lint && npm run build && npm run check:bundle && npm run verify:routes && npm run verify:styleguide && npm run verify:motion"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

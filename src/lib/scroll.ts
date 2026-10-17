@@ -18,6 +18,8 @@ export interface ScrollDriver {
   tick: (callback: (seconds: number) => void) => () => void
   /** Called on every Lenis scroll event (ScrollTrigger.update). */
   onScroll: () => void
+  /** Measure every scroll trigger again (ScrollTrigger.refresh). */
+  refresh: () => void
 }
 
 let lenis: Lenis | null = null
@@ -108,6 +110,15 @@ export function startScroll(): () => void {
       destroy()
     }
   }
+}
+
+/**
+ * Measure scroll triggers again, for example after a route commit. A no-op until a route has
+ * registered ScrollTrigger. It lives here, not in gsap.ts, so the entry chunk can call it without
+ * pulling GSAP in.
+ */
+export function refreshScrollTriggers() {
+  driver?.refresh()
 }
 
 export function getLenis(): Lenis | null {

@@ -32,6 +32,9 @@ export function registerScrollTrigger() {
     onScroll: () => {
       ScrollTrigger.update()
     },
+    refresh: () => {
+      ScrollTrigger.refresh()
+    },
   })
   // Fonts change line breaks and heights; measure again once they settle.
   void document.fonts.ready.then(() => {
@@ -68,11 +71,6 @@ export function registerObserver() {
     gsap.registerPlugin(Observer)
   }
   return Observer
-}
-
-/** Measure scroll triggers again after a route commit. A no-op until ScrollTrigger is in use. */
-export function refreshScrollTriggers() {
-  if (scrollTriggerReady) ScrollTrigger.refresh()
 }
 
 /** What is alive in GSAP right now. Read by the dev-only leak probe (src/lib/probe.ts). */
