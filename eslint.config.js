@@ -66,6 +66,31 @@ export default tseslint.config(
   // The only place raw hex is allowed is src/styles/tokens.css, which ESLint does not lint.
   jsxA11y.flatConfigs.recommended,
 
+  // Animation engines are imported only by the motion wrappers, hooks and libs (PRD: pages
+  // compose wrappers and never contain timeline code; never animate one element with both).
+  {
+    files: [
+      'src/pages/**',
+      'src/components/sections/**',
+      'src/components/ui/**',
+      'src/components/layout/**',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(gsap|@gsap/react|lenis|motion)(/|$)',
+              message:
+                'Animation engines are imported only in src/lib, src/hooks and src/components/motion. Compose a motion wrapper instead.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // React.lazy needs default exports, so route components are an exception; so are tool configs.
   {
     files: ['src/pages/**/*.tsx', 'vite.config.ts'],
