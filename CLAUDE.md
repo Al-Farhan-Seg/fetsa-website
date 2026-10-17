@@ -18,6 +18,7 @@ npm run shot -- /about --widths 360,1440   # screenshot routes to .shots/ and re
 npm run verify       # lint + build + load every route at 360/768/1440 in Chromium (CLS, console, overflow)
 npm run images       # convert the photos in scripts/images/manifest.json to the WebP ladder (Python 3 + Pillow; source folder defaults to ../FOSSA_WEB/images, or pass --source)
 npm run check:images # image budget gate (250KB, hero 400KB, WebP, alt, manifest matches files, no originals tracked); runs inside build
+npm run check:contrast # WCAG ratio of every surface role pair (--list prints them all); runs inside build
 npm run icons        # rebuild the favicon set in public/ from src/assets/logo/fetsa-mark.svg
 ```
 
@@ -51,10 +52,13 @@ Colour usage rules (verified contrast, WCAG AA needs 4.5:1 for body text):
 
 - `ember` is never body text on light surfaces (3.45–3.68:1). Buttons on `ember` use `black` or `obsidian` text, not white (white is 3.68:1, large text only).
 - `stone-500` is secondary text on dark surfaces (5.14:1 on obsidian); on light surfaces it is large or decorative text only (3.81:1). Use `graphite` for secondary text on light.
-- Focus rings: `rust-600` on light surfaces; `ember` on dark ones (`rust-600` on obsidian is 2.2:1). Mark dark surfaces with `data-surface="dark"` and the ring follows.
+- Focus rings: `rust-600` on light surfaces, `bone` on rust, `ember` on obsidian (`rust-600` on obsidian is 2.2:1, `ember` on rust-600 is 2.4:1).
+- **Surfaces.** A section declares `data-surface="paper | bone | rust | obsidian"`; roles live in `src/styles/surfaces.css` and components use the role utilities (`bg-surface`, `text-fg`, `text-muted`, `text-accent`, `border-edge`, `border-line`, `bg-primary`, `text-on-primary`, `outline-ring`) so nothing hard-codes "on light" or "on dark". `npm run check:contrast` (inside `build`) fails when any role pair drops below WCAG; run it with `--list` to see every ratio. No OS dark mode and no theme toggle in v1.
 - Safe pairs: `rust-700`/white 11.65, white/`rust-600` 8.92, `ember`/`obsidian` 5.32, `black`/`ember` 5.70, `graphite`/white 4.95.
 
 Typography: **Archivo** (display, 700–900, tight tracking), **IBM Plex Sans** (body, 400–500), **IBM Plex Mono** (metadata, years, counters, paths). Self-hosted WOFF2 in `src/assets/fonts`. Poppins is retired — it belonged to the old FOSA site.
+
+Type and rhythm are named steps; Tailwind's default `text-xl`-style sizes, radii and shadows are cleared. Type: `text-display | h1 | h2 | h3 | lead | body | small | label` (fluid 360 to 1440px; `label` is mono caps for data only). Rhythm: `py-section`, `py-section-tight`, `px-gutter`, `gap-block`, `max-w-page`, on top of the 4px scale. Radii: `rounded-sm | md | pill`. One shadow, `shadow-float`, for layers that float above the page. Values live in `src/styles/tokens.css`.
 
 ## Motion — the point of this site
 

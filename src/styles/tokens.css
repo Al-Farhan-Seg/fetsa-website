@@ -39,6 +39,90 @@
   --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
 }
 
+/* Type scale. Named steps only: Tailwind's default sizes are cleared so `text-xl` cannot sneak in.
+   Fluid sizes interpolate linearly between 360px and 1440px viewports. Display stops at 6rem
+   (craft floor); tracking never goes below -0.04em. Family and weight are set per step here;
+   apply the family with `font-display`, `font-sans` or `font-mono`. */
+@theme static {
+  --text-*: initial;
+
+  --text-display: clamp(2.75rem, 1.667rem + 4.815vw, 6rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 800;
+
+  --text-h1: clamp(2.25rem, 1.667rem + 2.593vw, 4rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 800;
+
+  --text-h2: clamp(1.75rem, 1.417rem + 1.481vw, 2.75rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 700;
+
+  --text-h3: clamp(1.25rem, 1.083rem + 0.741vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 700;
+
+  --text-lead: clamp(1.125rem, 1.042rem + 0.37vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+
+  /* Monospace carries data only: years, counters, file sizes, paths, tags. */
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.14em;
+  --text-label--font-weight: 500;
+}
+
+/* Rhythm. Tailwind's 4px scale stays; these semantic steps sit on top of it and are fluid
+   between 360px and 1440px. `py-section`, `px-gutter`, `gap-block`, `max-w-page`. */
+@theme static {
+  --spacing-section: clamp(4rem, 2.333rem + 7.407vw, 9rem);
+  --spacing-section-tight: clamp(3rem, 2rem + 4.444vw, 6rem);
+  --spacing-gutter: clamp(1.25rem, 0.5rem + 3.333vw, 3.5rem);
+  --spacing-block: clamp(1.5rem, 1rem + 2.222vw, 3rem);
+
+  --container-page: 82rem;
+}
+
+/* Radii and depth. The system is flat and hairline-drawn: pills and circles echo the seal, small
+   radii soften fields and cards, and the only shadow is for layers that float above the page. */
+@theme static {
+  --radius-*: initial;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 1px 2px rgb(15 11 9 / 0.08), 0 14px 32px -10px rgb(15 11 9 / 0.3);
+}
+
+/* Surface roles. A section declares `data-surface` (paper, bone, rust, obsidian; see surfaces.css)
+   and these utilities follow it, so a primitive never hard-codes "on light" or "on dark".
+   `inline` makes the utility read the variable where it is used, not where it was defined. */
+@theme inline {
+  --color-surface: var(--surface-bg);
+  --color-fg: var(--surface-fg);
+  --color-muted: var(--surface-muted);
+  --color-accent: var(--surface-accent);
+  --color-spark: var(--surface-spark);
+  --color-edge: var(--surface-edge);
+  --color-line: var(--surface-line);
+  --color-ring: var(--surface-ring);
+  --color-primary: var(--surface-primary-bg);
+  --color-primary-hover: var(--surface-primary-hover);
+  --color-primary-active: var(--surface-primary-active);
+  --color-on-primary: var(--surface-primary-fg);
+}
+
 /* Motion tokens. `static` keeps every variable in the output even before a utility uses it,
    because GSAP and Motion read them from TypeScript, not from class names. */
 @theme static {

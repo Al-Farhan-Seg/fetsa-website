@@ -1,0 +1,92 @@
+/*
+ * Surfaces. A section declares data-surface="paper | bone | rust | obsidian" and everything
+ * inside reads these variables through the surface utilities in tokens.css (bg-surface, text-fg,
+ * text-muted, text-accent, border-edge, border-line, bg-primary, outline-ring, ...).
+ *
+ * Every colour is a token. `npm run check:contrast` parses this file, resolves each variable to
+ * its token and fails the build when a pair drops below WCAG: 4.5:1 for text, 3:1 for the
+ * focus ring, UI edges and sparks. `--surface-bg-end` is the bottom of a gradient surface; a
+ * pair has to pass against both ends.
+ *
+ * Roles:
+ *   muted    secondary text            accent   text that carries emphasis (links)
+ *   edge     form-control boundaries   line     decorative hairlines (no contrast duty)
+ *   spark    non-text emphasis marks   ring     keyboard focus
+ *   primary  the main button on this surface, with hover and pressed fills and its label colour
+ */
+
+:root,
+[data-surface='paper'] {
+  --surface-bg: var(--color-paper);
+  --surface-bg-end: var(--color-paper);
+  --surface-fg: var(--color-ink);
+  --surface-muted: var(--color-graphite);
+  --surface-accent: var(--color-rust-700);
+  --surface-spark: var(--color-ember);
+  --surface-edge: var(--color-graphite);
+  --surface-line: var(--color-stone-300);
+  --surface-ring: var(--color-rust-600);
+  --surface-primary-bg: var(--color-rust-700);
+  --surface-primary-hover: var(--color-rust-600);
+  --surface-primary-active: var(--color-rust-900);
+  --surface-primary-fg: var(--color-white);
+}
+
+[data-surface='bone'] {
+  --surface-bg: var(--color-bone);
+  --surface-bg-end: var(--color-bone);
+  --surface-fg: var(--color-ink);
+  --surface-muted: var(--color-graphite);
+  --surface-accent: var(--color-rust-700);
+  --surface-spark: var(--color-ember);
+  --surface-edge: var(--color-graphite);
+  --surface-line: var(--color-stone-300);
+  --surface-ring: var(--color-rust-600);
+  --surface-primary-bg: var(--color-rust-700);
+  --surface-primary-hover: var(--color-rust-600);
+  --surface-primary-active: var(--color-rust-900);
+  --surface-primary-fg: var(--color-white);
+}
+
+/* The brand surface: rust-600 at the top falling to rust-900 (PRD gradient). Ember is 2.4:1
+   against rust-600, so it never carries text, a ring or a control edge here; bone does. */
+[data-surface='rust'] {
+  --surface-bg: var(--color-rust-600);
+  --surface-bg-end: var(--color-rust-900);
+  --surface-fg: var(--color-white);
+  --surface-muted: var(--color-stone-300);
+  --surface-accent: var(--color-white);
+  --surface-spark: var(--color-bone);
+  --surface-edge: var(--color-stone-300);
+  --surface-line: color-mix(in srgb, var(--color-white) 22%, transparent);
+  --surface-ring: var(--color-bone);
+  --surface-primary-bg: var(--color-bone);
+  --surface-primary-hover: var(--color-white);
+  --surface-primary-active: var(--color-stone-300);
+  --surface-primary-fg: var(--color-rust-700);
+}
+
+[data-surface='obsidian'] {
+  --surface-bg: var(--color-obsidian);
+  --surface-bg-end: var(--color-obsidian);
+  --surface-fg: var(--color-bone);
+  --surface-muted: var(--color-stone-500);
+  --surface-accent: var(--color-ember);
+  --surface-spark: var(--color-ember);
+  --surface-edge: var(--color-stone-500);
+  --surface-line: var(--color-bark-700);
+  --surface-ring: var(--color-ember);
+  --surface-primary-bg: var(--color-ember);
+  --surface-primary-hover: var(--color-bone);
+  --surface-primary-active: var(--color-stone-300);
+  --surface-primary-fg: var(--color-obsidian);
+}
+
+@layer base {
+  /* Painted by the section itself, so a surface nested in another one replaces it entirely. */
+  [data-surface] {
+    background-color: var(--surface-bg);
+    background-image: linear-gradient(180deg, var(--surface-bg), var(--surface-bg-end));
+    color: var(--surface-fg);
+  }
+}

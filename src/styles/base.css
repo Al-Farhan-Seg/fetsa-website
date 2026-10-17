@@ -2,35 +2,59 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Browser surfaces that would otherwise ship with the platform default. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-rust-600) transparent;
   }
 
   body {
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Visible focus for every interactive element. Dark sections override the colour in the
-     design-system phase (rust-600 on obsidian is only 2.2:1). */
+  /* Visible focus for every interactive element. The ring colour comes from the surface
+     (rust-600 on light, bone on rust, ember on obsidian), all checked by `check:contrast`. */
   :focus-visible {
-    outline: 2px solid var(--color-rust-600);
+    outline: 2px solid var(--surface-ring);
     outline-offset: 3px;
   }
 
-  /* rust-600 is 2.2:1 on obsidian, so dark surfaces use ember (5.3:1) for the ring. */
-  [data-surface='dark'] :focus-visible {
-    outline-color: var(--color-ember);
-  }
-
-  /* Browser surfaces that would otherwise ship with the platform default. */
   ::selection {
     background-color: var(--color-ember);
     color: var(--color-obsidian);
   }
 
+  input,
+  textarea,
+  select {
+    caret-color: var(--surface-accent);
+  }
+
   /* The skip-link target <main> receives focus programmatically; it needs no ring. */
   main:focus {
     outline: none;
+  }
+}
+
+/* Reduced motion (PRD): no smooth scrolling, and every CSS transition or animation shrinks to
+   an instant change. Utilities live in a later cascade layer, hence !important. Hover travel
+   is also dropped in components by gating transforms behind `motion-safe:`. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    transition-duration: var(--dur-instant) !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
   }
 }

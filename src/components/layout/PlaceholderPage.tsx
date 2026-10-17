@@ -22,25 +22,25 @@ export function PlaceholderPage({ routeId }: PlaceholderPageProps) {
 
   return (
     <div
-      data-surface="dark"
+      data-surface="obsidian"
       className="flex min-h-dvh flex-col bg-obsidian bg-linear-to-b from-rust-900 via-obsidian via-45% to-obsidian text-bone"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 sm:px-10">
         <header className="py-6 sm:py-8">
-          <Link to="/" className="font-display text-2xl font-extrabold tracking-tight">
+          <Link to="/" className="font-display text-h3 font-extrabold">
             FETSA
           </Link>
         </header>
 
         <main id="main" tabIndex={-1} className="pt-16 pb-14 sm:pt-24 md:pt-32">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-balance wrap-break-word sm:text-7xl lg:text-8xl">
+          <h1 className="font-display text-display text-balance wrap-break-word">
             {route.title}
           </h1>
-          <p className="mt-6 max-w-prose text-lg text-stone-300 sm:text-xl">
+          <p className="mt-6 max-w-prose text-lead text-stone-300">
             {routeId === 'not-found' ? copy.missing : copy.building}
           </p>
           {params.length > 0 && (
-            <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-1 font-mono text-sm text-stone-500">
+            <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-1 font-mono text-small text-stone-500">
               {params.map(([key, value]) => (
                 <div key={key} className="flex gap-2">
                   <dt>{key}</dt>
@@ -52,7 +52,7 @@ export function PlaceholderPage({ routeId }: PlaceholderPageProps) {
         </main>
 
         <nav aria-labelledby="page-index" className="pb-16">
-          <h2 id="page-index" className="text-lg font-semibold text-stone-300">
+          <h2 id="page-index" className="text-lead font-semibold text-stone-300">
             {copy.indexTitle}
           </h2>
           <ul className="mt-4 grid gap-x-12 md:grid-cols-2">
@@ -68,12 +68,12 @@ export function PlaceholderPage({ routeId }: PlaceholderPageProps) {
                       current && 'text-ember',
                     )}
                   >
-                    <span className="font-display text-xl font-bold transition-transform dur-instant ease-out group-hover:translate-x-1">
+                    <span className="font-display text-h3 transition-transform dur-instant ease-out group-hover:translate-x-1">
                       {page.title}
                     </span>
                     <span
                       className={cn(
-                        'font-mono text-sm transition-colors dur-instant ease-out group-hover:text-ember',
+                        'font-mono text-small transition-colors dur-instant ease-out group-hover:text-ember',
                         current ? 'text-ember' : 'text-stone-500',
                       )}
                     >
@@ -88,7 +88,7 @@ export function PlaceholderPage({ routeId }: PlaceholderPageProps) {
       </div>
 
       <footer className="border-t border-bark-800">
-        <p className="mx-auto w-full max-w-5xl px-6 py-8 text-sm text-stone-500 sm:px-10">
+        <p className="mx-auto w-full max-w-5xl px-6 py-8 text-small text-stone-500 sm:px-10">
           {copy.affiliation}
         </p>
       </footer>
