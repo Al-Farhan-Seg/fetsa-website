@@ -33,9 +33,7 @@ export function PlaceholderPage({ routeId }: PlaceholderPageProps) {
         </header>
 
         <main id="main" tabIndex={-1} className="pt-16 pb-14 sm:pt-24 md:pt-32">
-          <h1 className="font-display text-display text-balance wrap-break-word">
-            {route.title}
-          </h1>
+          <h1 className="font-display text-display text-balance wrap-break-word">{route.title}</h1>
           <p className="mt-6 max-w-prose text-lead text-stone-300">
             {routeId === 'not-found' ? copy.missing : copy.building}
           </p>

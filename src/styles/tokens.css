@@ -121,6 +121,8 @@
   --color-primary-hover: var(--surface-primary-hover);
   --color-primary-active: var(--surface-primary-active);
   --color-on-primary: var(--surface-primary-fg);
+  /* A Section's accent (see Section.tsx); without one it is the surface's spark. */
+  --color-section: var(--section-accent, var(--surface-spark));
 }
 
 /* Motion tokens. `static` keeps every variable in the output even before a utility uses it,
@@ -181,6 +183,17 @@
 }
 @utility z-cursor {
   z-index: var(--layer-cursor);
+}
+
+/* Section accents: existing tokens only (pillar accents are a later palette decision). */
+@utility section-accent-ember {
+  --section-accent: var(--color-ember);
+}
+@utility section-accent-rust {
+  --section-accent: var(--color-rust-600);
+}
+@utility section-accent-bone {
+  --section-accent: var(--color-bone);
 }
 
 /* Durations as utilities. `ease-out` and `ease-in-out` come from the --ease-* theme namespace. */
