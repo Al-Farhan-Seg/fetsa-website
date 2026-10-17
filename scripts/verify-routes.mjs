@@ -6,7 +6,7 @@
 //
 // Starts and stops `vite preview` itself. Needs dist/ to exist.
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 
 const PORT = 4173
@@ -37,6 +37,26 @@ routes.push({
   title: routes.find((r) => r.url === '/leadership')?.title ?? 'Leadership',
   url: '/leadership/',
 })
+
+// The style guide is dev-only (PRD Phase 2): in production /styleguide must be the 404 page, and
+// nothing of it may be in dist.
+routes.push({
+  title: routes.find((r) => r.url === '/no-such-page')?.title ?? 'Page not found',
+  url: '/styleguide',
+})
+const shipped = readdirSync('dist/assets')
+  .filter((file) => file.endsWith('.js'))
+  .map((file) => ({ file, text: readFileSync(`dist/assets/${file}`, 'utf8') }))
+const leaked = shipped.filter(
+  ({ file, text }) =>
+    /styleguide/i.test(file) || text.includes('Sample content for judging the system'),
+)
+if (leaked.length > 0) {
+  console.error(
+    `Style guide code is in the production build: ${leaked.map((l) => l.file).join(', ')}`,
+  )
+  process.exit(1)
+}
 
 const server = spawn(
   process.execPath,

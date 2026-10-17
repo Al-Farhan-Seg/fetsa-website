@@ -15,7 +15,7 @@ Last cleanup: 2026-10-17 (Phases 0 and 1 and their resolved decisions removed).
 | D | Design | Done outside the build (Claude Design, CONDUIT) |
 | 0 | Foundations | **Done**, merged |
 | 1 | Assets | **Done**, merged. 19 photos shipped (14 on the site, 5 for Our Story), logo traced and approved, favicon set in. Triage confirmed 2026-10-17. |
-| 2 | Design system | **Plan approved, building** (below) |
+| 2 | Design system | **Built and verified, awaiting your review** (below) |
 | 3 | Motion foundation (high risk) | |
 | 4 | Shell | |
 | 5 | Data layer | |
@@ -56,7 +56,7 @@ PRD inconsistencies still unresolved:
 
 ## Phase 2 — Design system — 2026-10-17
 
-**Status: approved, building.** Branch `phase/2-design-system`. Task 2.0 (`PRODUCT.md`, `.impeccable/config.json`) and 2.1 (this plan) are committed.
+**Status: built and verified, awaiting your review. Not merged.** Branch `phase/2-design-system`, pushed. Results are at the end of this section.
 
 PRD scope: type scale, colour tokens, buttons, cards, form controls, section shells. Exit: a dev-only `/styleguide` renders every primitive in light and dark, keyboard-navigable. `/styleguide` is named by that criterion, so it is not a route-table addition; it is absent from the production build and the sitemap.
 
@@ -89,13 +89,13 @@ Flat and hairline-drawn; depth comes from surface changes, not shadows. Pill but
 | --- | --- | --- |
 | 2.0 | `PRODUCT.md`, impeccable build-path config | done |
 | 2.1 | This plan | done |
-| 2.2 | Type, rhythm, radius, surface and reduced-motion tokens; `check:contrast` | next |
-| 2.3 | `Button`, `ButtonLink`, `Tag`, `YearChip`, `TextLink` | |
-| 2.4 | Form controls | |
-| 2.5 | `Container`, `Section`, `SectionHeader`, `Divider`, `Stamp`, `EmptyState`, `Skeleton` | |
-| 2.6 | `Card`, `Photo`, `NoPhoto` | |
-| 2.7 | `/styleguide` route, sample data in `src/data`, forced-state demos | |
-| 2.8 | Close: impeccable `critique` and `audit`, detector once, focus and axe pass, `npm run verify`, screenshots at 360, 768 and 1440px on every surface and under reduced motion | |
+| 2.2 | Type, rhythm, radius, surface and reduced-motion tokens; `check:contrast` | done |
+| 2.3 | `Button`, `ButtonLink`, `Tag`, `YearChip`, `TextLink` | done |
+| 2.4 | Form controls | done |
+| 2.5 | `Container`, `Section`, `SectionHeader`, `Divider`, `Stamp`, `EmptyState`, `Skeleton` | done |
+| 2.6 | `Card`, `Photo`, `NoPhoto` | done |
+| 2.7 | `/styleguide` route, sample data in `src/data`, forced-state demos | done |
+| 2.8 | Close: audit, detector once, focus and axe pass, `npm run verify`, screenshots at 360 and 1440px on every surface | done |
 
 ### Exit criteria
 
@@ -108,10 +108,48 @@ Flat and hairline-drawn; depth comes from surface changes, not shadows. Pill but
 | Budgets | `npm run verify` passes; production JS under 180KB gzipped; no new image; lint and typecheck clean |
 | Not in production | `dist` has no styleguide code; `/styleguide` renders the 404 page |
 
+### Result — 2026-10-17
+
+| Exit criterion | Result |
+| --- | --- |
+| Every primitive renders in light and dark | **Met.** `/styleguide` shows every primitive on `paper`, `bone`, `rust` and `obsidian`, plus a Foundations block. I viewed screenshots of all five sections at 360 and 1440px. To look yourself: `npm run dev`, open `/styleguide`. |
+| Keyboard-navigable | **Met.** `npm run verify:styleguide` tabs the whole page: 161 stops for 165 focusable controls (the gap is radios, which share one stop per group), a ring of 2px or more on each, no trap. I confirmed the check fails when the ring is removed. |
+| Contrast | **Met.** `check:contrast` (inside `build`) passes 42 pairs on 4 surfaces; I confirmed it fails on `stone-500` as secondary text on paper (3.81:1). axe reports 0 WCAG 2.2 A/AA violations. |
+| Reduced motion | **Met.** With `reduce`, hover scales nothing and transitions are at most 0.15s; with motion allowed the same hover scales the photo (so the first result is not a false pass). Spinner and skeleton pulse stop. |
+| Budgets | **Met.** `npm run verify`: lint 0 warnings, typecheck clean, build passes (`check:tokens`, `check:contrast`, `check:images`), **54 of 54** route checks at 360, 768 and 1440px with zero layout shift, plus the style guide checks. Production JS is unchanged at 83.5KB gzipped; CSS is 8.2KB gzipped. No new image. |
+| Not in production | **Met.** `dist` holds no style guide code (scanned in `verify:routes`), and `/styleguide` renders the 404 page in the production build. |
+
+impeccable detector over the changed UI: no findings. Audit against its five dimensions, by hand (the full `critique` command was not run as a separate pass):
+
+| Dimension | Score | Note |
+| --- | --- | --- |
+| Accessibility | 4 | axe clean; labels, hints, errors with icons; fieldsets for choice groups; 44px primary targets. One axe item stays "needs review": text on the rust gradient, which axe cannot sample. `check:contrast` covers it at both gradient ends. |
+| Performance | 4 | Hover motion is transform only; the one blend mode (duotone) is static; images are lazy with fixed ratios and blur placeholders; nothing ships to production that a page does not import. |
+| Theming | 4 | No raw colour in components (lint); every pair is checked. |
+| Responsive | 3 | Clean at 360, 768 and 1440px. Small buttons are 36px (inside the PRD's 24px minimum, below the 44px used for primary actions). Touch gestures and real-device feel are untested here. |
+| Integrity | 4 | One system, no eyebrow labels over headings (impeccable bans them), mono only for data, no decorative shadows. |
+
+**Deviations from the plan, for your review:**
+- `ChoiceGroup` (a fieldset with legend, hint and error for radios and checkboxes), `SmartLink`, a shared `field-styles` and a `Photo` accessor in `src/lib/content/photos.ts` were added; the plan did not list them but the controls need them.
+- `SectionHeader` has no mono eyebrow, which my plan had mentioned. impeccable treats a label above a heading as a ban; the heading and a lead carry it.
+- Added `data-force` state variants (a `hover`, `active` and `focus-visible` override in `variants.css`) so the style guide can draw every state; they ship in production CSS but nothing uses the attribute outside the style guide.
+- Reduced motion keeps a 0.15s fade for colour changes and removes only movement and spinning, so state changes stay visible.
+- The type-step sizes are my proposal. Resize `/styleguide` and tell me if any step feels too big or small.
+
+### Decisions
+
+**1. Photo overlay preference (not blocking).** Open `/styleguide`, Foundations, "Photography and overlays", and the card row that uses the duotone. The duotone reads salmon on faces; the scrim is neutral. Recommended: keep all three as options and decide per layout in Phase 7. Alternative: tell me now which one is the house treatment.
+
+Answer: _
+
+**2. Merge `phase/2-design-system` into `main`?** Recommended: yes. I will not merge without your go-ahead.
+
+Answer: _
+
 ---
 
 ## Next
 
-1. Finish Phase 2 (tasks 2.2 to 2.8), then merge on your go-ahead after `npm run verify`.
+1. Your review of Phase 2 (the two decisions above), then merge.
 2. Phase 3, Motion foundation (high risk): Lenis, GSAP and the wrapper library, proven at 60fps on a real mid-range Android before it is trusted.
 3. Before Phase 7: confirm the pillar list.

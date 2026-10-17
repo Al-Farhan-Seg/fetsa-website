@@ -86,7 +86,12 @@
   /* Painted by the section itself, so a surface nested in another one replaces it entirely. */
   [data-surface] {
     background-color: var(--surface-bg);
-    background-image: linear-gradient(180deg, var(--surface-bg), var(--surface-bg-end));
     color: var(--surface-fg);
+  }
+
+  /* Only rust is a gradient. Keeping the other three flat lets axe measure their contrast
+     directly; axe cannot sample a gradient, so rust is covered by `check:contrast` at both ends. */
+  [data-surface='rust'] {
+    background-image: linear-gradient(180deg, var(--surface-bg), var(--surface-bg-end));
   }
 }

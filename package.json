@@ -21,7 +21,8 @@
     "prepare": "git config core.hooksPath .githooks",
     "shot": "node scripts/shot.mjs",
     "verify:routes": "node scripts/verify-routes.mjs",
-    "verify": "npm run lint && npm run build && npm run verify:routes"
+    "verify:styleguide": "node scripts/verify-styleguide.mjs",
+    "verify": "npm run lint && npm run build && npm run verify:routes && npm run verify:styleguide"
   },
   "dependencies": {
     "clsx": "^2.1.1",
