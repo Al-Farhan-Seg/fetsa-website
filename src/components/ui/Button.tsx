@@ -24,7 +24,6 @@ export function Button({
     <button
       type={type}
       aria-busy={loading || undefined}
-      aria-disabled={loading || undefined}
       onClick={(event) => {
         if (loading) {
           event.preventDefault()

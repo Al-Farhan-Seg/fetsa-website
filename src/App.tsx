@@ -25,6 +25,10 @@ const pages: Record<RouteId, LazyExoticComponent<ComponentType>> = {
   'not-found': lazy(() => import('@/pages/NotFound')),
 }
 
+// Dev-only design-system reference (PRD Phase 2). `import.meta.env.DEV` is replaced by `false` in
+// the production build, so the import is removed and the page never reaches `dist`.
+const Styleguide = import.meta.env.DEV ? lazy(() => import('@/pages/Styleguide')) : null
+
 export function App() {
   return (
     <Suspense fallback={<RouteFallback />}>
@@ -33,6 +37,7 @@ export function App() {
           const Page = pages[route.id]
           return <Route key={route.id} path={route.path} element={<Page />} />
         })}
+        {Styleguide && <Route path="/styleguide" element={<Styleguide />} />}
       </Routes>
     </Suspense>
   )
