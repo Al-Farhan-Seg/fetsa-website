@@ -51,6 +51,11 @@ html.lenis body {
   overflow: clip;
 }
 
+/* lockScroll() (src/lib/scroll.ts): the mobile menu and modals freeze the page behind them. */
+html.scroll-locked {
+  overflow: clip;
+}
+
 .lenis [data-lenis-prevent] {
   overscroll-behavior: contain;
 }

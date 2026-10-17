@@ -19,6 +19,11 @@ interface SectionProps extends ComponentProps<'section'> {
    * rust or obsidian. Without one, marks use the surface's spark.
    */
   accent?: Accent
+  /**
+   * Set on a page's first section: its top padding then also clears the fixed header. With
+   * rhythm "none" the section brings its own padding and must add `pt-header` itself.
+   */
+  underHeader?: boolean
   /** Set false when the children bring their own Container (full-bleed media). */
   contained?: boolean
 }
@@ -40,6 +45,7 @@ export function Section({
   surface = 'paper',
   rhythm = 'default',
   accent,
+  underHeader = false,
   contained = true,
   className,
   children,
@@ -48,7 +54,13 @@ export function Section({
   return (
     <section
       data-surface={surface}
-      className={cn(rhythms[rhythm], accent && accents[accent], className)}
+      className={cn(
+        rhythms[rhythm],
+        underHeader && rhythm === 'default' && 'pt-section-under-header',
+        underHeader && rhythm === 'tight' && 'pt-section-tight-under-header',
+        accent && accents[accent],
+        className,
+      )}
       {...rest}
     >
       {contained ? <Container>{children}</Container> : children}

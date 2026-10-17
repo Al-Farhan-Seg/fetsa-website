@@ -75,6 +75,12 @@
   --text-small: 0.875rem;
   --text-small--line-height: 1.5;
 
+  /* Decorative only (the 404 numerals): never set copy in it. */
+  --text-giant: clamp(8rem, 3.5rem + 22vw, 20rem);
+  --text-giant--line-height: 0.8;
+  --text-giant--letter-spacing: -0.04em;
+  --text-giant--font-weight: 800;
+
   /* Monospace carries data only: years, counters, file sizes, paths, tags. */
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;
@@ -89,6 +95,8 @@
   --spacing-section-tight: clamp(3rem, 2rem + 4.444vw, 6rem);
   --spacing-gutter: clamp(1.25rem, 0.5rem + 3.333vw, 3.5rem);
   --spacing-block: clamp(1.5rem, 1rem + 2.222vw, 3rem);
+  /* The fixed header's height. First sections on every page pad their top with `pt-header`. */
+  --spacing-header: 4.5rem;
 
   --container-page: 82rem;
 }
@@ -160,6 +168,7 @@
   --layer-header: 30;
   --layer-overlay: 40;
   --layer-modal: 50;
+  --layer-wipe: 55;
   --layer-toast: 60;
   --layer-cursor: 70;
 }
@@ -181,6 +190,9 @@
 }
 @utility z-modal {
   z-index: var(--layer-modal);
+}
+@utility z-wipe {
+  z-index: var(--layer-wipe);
 }
 @utility z-toast {
   z-index: var(--layer-toast);

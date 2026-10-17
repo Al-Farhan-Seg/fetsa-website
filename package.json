@@ -18,6 +18,7 @@
     "check:tokens": "node scripts/check-motion-tokens.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:pillars": "node scripts/check-pillars-input.mjs",
+    "check:placeholders": "node scripts/check-placeholders.mjs",
     "check:images": "node scripts/check-images.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "images": "python scripts/images/convert.py",
@@ -27,7 +28,8 @@
     "verify:routes": "node scripts/verify-routes.mjs",
     "verify:styleguide": "node scripts/verify-styleguide.mjs",
     "verify:motion": "node scripts/verify-motion.mjs",
-    "verify": "npm run lint && npm run build && npm run check:bundle && npm run verify:routes && npm run verify:styleguide && npm run verify:motion"
+    "verify:shell": "node scripts/verify-shell.mjs",
+    "verify": "npm run lint && npm run build && npm run check:bundle && npm run verify:routes && npm run verify:styleguide && npm run verify:motion && npm run verify:shell"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

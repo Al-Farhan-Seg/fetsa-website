@@ -135,11 +135,16 @@ export function scrollToTop() {
 export function lockScroll() {
   locks += 1
   lenis?.stop()
+  // Reduced motion has no Lenis to stop, and touch scrolling is native: clip the page itself.
+  document.documentElement.classList.add('scroll-locked')
 }
 
 export function unlockScroll() {
   locks = Math.max(0, locks - 1)
-  if (locks === 0) lenis?.start()
+  if (locks === 0) {
+    lenis?.start()
+    document.documentElement.classList.remove('scroll-locked')
+  }
 }
 
 /** Live instance count, for the dev probe: it must be 0 or 1, never more. */

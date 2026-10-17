@@ -4,6 +4,8 @@ The website of the Faculty of Engineering and Technology Students Association (F
 
 **`docs/PRD.md` is the source of truth.** Read it before writing code. Where this file and the PRD disagree, the PRD wins. Where the PRD is silent, ask — do not invent.
 
+`ARCHIVED_PHASE_PLANS.md` is a human-only history of why past phases were built the way they were: **do not read it, search it or update it during a session** unless Al-Farhan asks (when a phase closes he asks for its plan to be archived there, condensed, with only the options that were selected).
+
 Other reference files: `PLAN.md` (plans and decisions, see below), `docs/FETSA Conduit - Standalone.html` (the design output: a 2MB minified page that supplies the token system only, not a pixel target — never read it whole; grep it or open it in a browser).
 
 ## Commands
@@ -15,12 +17,14 @@ npm run preview      # preview the production build
 npm run lint         # eslint
 npm run typecheck    # tsc --noEmit
 npm run shot -- /about --widths 360,1440   # screenshot routes to .shots/ and report console errors (needs dev server)
-npm run verify       # lint + build + load every route at 360/768/1440 in Chromium (CLS, console, overflow) + the style guide checks
+npm run verify       # lint + build + load every route at 360/768/1440 in Chromium (CLS, console, overflow) + the style guide checks + the motion leak checks + the shell checks
+npm run verify:shell  # production build (run build first): skip link, header, mobile menu, footer links, route wipe at 4x CPU, 404, axe, layout shift; runs inside verify
 npm run verify:styleguide  # dev-only /styleguide: keyboard traversal and rings, axe (WCAG 2.2 A/AA), reduced motion, console, overflow (starts its own dev server)
 npm run images       # convert the photos in scripts/images/manifest.json to the WebP ladder (Python 3 + Pillow; source folder defaults to ../FOSSA_WEB/images, or pass --source)
 npm run check:images # image budget gate (250KB, hero 400KB, WebP, alt, manifest matches files, no originals tracked); runs inside build
 npm run check:contrast # WCAG ratio of every surface role pair (--list prints them all); runs inside build
 npm run check:pillars  # Phase 7 gate: fails until PILLARS.md is filled in (not part of build)
+npm run check:placeholders # launch gate: fails while any placeholder contact or footer line remains in src/data (not part of build)
 npm run icons        # rebuild the favicon set in public/ from src/assets/logo/fetsa-mark.svg
 ```
 

@@ -61,7 +61,12 @@ export const magnet = {
   base: 0.35,
 } as const
 
-/** The route wipe must never take longer than this, in seconds (PRD). */
+/**
+ * The route wipe, in seconds. It must never take longer than `ceiling` (PRD). The cover takes
+ * `dur.quick`; the clear is shorter, since exits are faster than entrances and a slow phone adds
+ * about 0.1s of scheduling on top (measured at 4x CPU in Phase 4: 0.83s with a 0.35s clear).
+ */
 export const transition = {
   ceiling: 0.8,
+  clear: 0.25,
 } as const
