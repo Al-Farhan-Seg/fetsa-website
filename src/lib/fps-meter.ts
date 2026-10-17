@@ -3,7 +3,7 @@ import { countLenisInstances } from '@/lib/scroll'
 /*
  * Dev-only frame-rate meter for measuring on a real phone (PRD: 60fps on a mid-range Android).
  * Open any URL with `?fps`. It is built from plain DOM, not React, so it adds no render work to
- * the page it measures, and it is imported only behind `devTools` (src/lib/dev.ts).
+ * the page it measures, and it is imported only behind the dev flag in src/main.tsx.
  *
  * It samples requestAnimationFrame. "Run scroll test" scrolls the Motion section top to bottom and
  * back at a fixed pace so runs are comparable; "Record 20s" is for scrolling by thumb. The result

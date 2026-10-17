@@ -10,6 +10,8 @@
 //   2. 15 bursts of rapid navigation (a route change every 50ms, mid-wipe), then settle
 //   3. 10 browser back/forward steps through that history
 //   4. 10 live flips of the OS reduced-motion preference
+//   5. the wipe itself, warm: under 0.8s, scroll back to the top, focus on <main>, heading
+//      announced; and under reduced motion a crossfade with no panel, under 0.5s
 //
 // After every return to /styleguide the snapshot must equal the first one exactly, no trigger
 // may be orphaned, and there may never be more than one Lenis. If a wrapper leaks, this fails.
@@ -21,6 +23,7 @@ const PORT = await freePort(5180)
 const BASE = `http://localhost:${PORT}`
 const HOME = '/styleguide'
 const OTHER = ['/about', '/story', '/clubs', '/contact']
+const transitionCeilingMs = 800
 const ROUND_TRIPS = Number(process.env.ROUND_TRIPS ?? 25)
 
 const server = spawn(
@@ -217,7 +220,17 @@ try {
   for (let flip = 0; flip < 10; flip += 1) {
     const reduce = flip % 2 === 0
     await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' })
-    await page.waitForTimeout(250)
+    // Lenis is created or destroyed from the media-query change; give it a moment, not a guess.
+    await page
+      .waitForFunction(
+        (expected) => window.__motion?.snapshot().lenis === expected,
+        reduce ? 0 : 1,
+        {
+          timeout: 3000,
+        },
+      )
+      .catch(() => undefined)
+    await page.waitForTimeout(100)
     const snap = await snapshot(page)
     track(snap)
     if (reduce && snap.lenis !== 0)
@@ -238,6 +251,93 @@ try {
     '10 live reduced-motion flips: nothing accumulates',
     flipFailures.slice(0, 6),
   )
+
+  // 5. The wipe itself, once the routes are warm so no chunk download is counted. PRD: a route
+  //    change never exceeds 0.8s; scroll resets, focus moves to the page and its heading is announced.
+  const timeNavigation = (to) =>
+    page.evaluate(
+      (target) =>
+        new Promise((resolve) => {
+          performance.clearMarks()
+          const started = performance.now()
+          const root = document.documentElement
+          let seen = false
+          const panel = document.querySelector('div[aria-hidden="true"].fixed')
+          let panelMoved = false
+          const observer = new MutationObserver(() => {
+            const running = Boolean(root.dataset.wipe)
+            if (running) seen = true
+            if (panel && getComputedStyle(panel).transform !== 'matrix(1, 0, 0, 1, 0, 1)') {
+              // Any transform other than the resting translateY(100%) means the panel moved.
+              panelMoved = panelMoved || panel.style.transform !== 'translateY(100%)'
+            }
+            if (seen && !running) {
+              observer.disconnect()
+              resolve({
+                ms: performance.now() - started,
+                scrollY: window.scrollY,
+                focusId: document.activeElement?.id ?? '',
+                panelMoved,
+                marks: performance
+                  .getEntriesByType('mark')
+                  .filter((m) => m.name.startsWith('wipe:'))
+                  .slice(-6)
+                  .map((m) => `${m.name.slice(5)}+${Math.round(m.startTime - started)}`)
+                  .join(' '),
+              })
+            }
+          })
+          observer.observe(root, { attributes: true, attributeFilter: ['data-wipe'] })
+          // The panel's own inline transform changes as it animates; watch that too.
+          if (panel) observer.observe(panel, { attributes: true, attributeFilter: ['style'] })
+          history.pushState({}, '', target)
+          dispatchEvent(new PopStateEvent('popstate'))
+        }),
+      to,
+    )
+
+  for (const reduce of [false, true]) {
+    await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' })
+    await page.waitForTimeout(300)
+    await go(page, '/about')
+    await settle(page, '/about')
+    await go(page, HOME)
+    await settle(page, HOME)
+    await page.evaluate(() => window.scrollTo(0, 2400))
+    await page.waitForTimeout(500)
+    const scrolledFirst = await page.evaluate(() => window.scrollY)
+    const run = await timeNavigation('/about')
+    await page
+      .waitForFunction(
+        () => document.querySelector('[role="status"]')?.textContent === 'About',
+        undefined,
+        { timeout: 3000 },
+      )
+      .catch(() => undefined)
+    const announced = await page.evaluate(
+      () => document.querySelector('[role="status"]')?.textContent,
+    )
+    const limit = reduce ? 500 : transitionCeilingMs
+    const problems5 = []
+    if (scrolledFirst < 1000) problems5.push(`test setup: only scrolled to ${scrolledFirst}`)
+    if (run.ms > limit)
+      problems5.push(`took ${run.ms.toFixed(0)}ms, limit ${limit}ms (${run.marks})`)
+    if (run.scrollY !== 0) problems5.push(`scroll did not reset (scrollY=${run.scrollY})`)
+    if (run.focusId !== 'main') problems5.push(`focus is on "${run.focusId}", not main`)
+    if (announced !== 'About') problems5.push(`announced "${announced}", not "About"`)
+    if (reduce && run.panelMoved) problems5.push('the panel moved under reduced motion')
+    if (!reduce && !run.panelMoved) problems5.push('the panel never moved: the wipe did not run')
+    report(
+      problems5.length === 0,
+      reduce
+        ? `reduced motion: crossfade in ${run.ms.toFixed(0)}ms, no panel, scroll reset, focus and announcement`
+        : `wipe in ${run.ms.toFixed(0)}ms (limit ${limit}ms), scroll reset, focus on main, heading announced`,
+      problems5,
+    )
+    await go(page, HOME)
+    await settle(page, HOME)
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
 
   report(maxLenis <= 1, `never more than one Lenis (max seen: ${maxLenis})`)
   report(worstOrphans === 0, `no orphaned ScrollTriggers (worst seen: ${worstOrphans})`)

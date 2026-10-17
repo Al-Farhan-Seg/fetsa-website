@@ -1,5 +1,5 @@
 import { animate } from 'motion/mini'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
 import { useMotionMode } from '@/hooks/useMotionMode'
@@ -33,7 +33,12 @@ interface PageTransitionProps<T> {
   keyOf: (value: T) => string
   /** Starts loading the next page's code while the cover comes down; the swap waits for it. */
   beforeSwap?: (value: T) => Promise<unknown>
-  /** Renders a page from a value. It is called with the old value until the cover is down. */
+  /**
+   * Renders a page from a value. It is called with the old value until the cover is down, and
+   * only again when that value changes, so pass a stable function (declared outside the
+   * component): a new function every render would re-render the whole old page on each
+   * navigation, which delays the wipe.
+   */
   children: (shown: T) => ReactNode
 }
 
@@ -47,6 +52,7 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
   const mode = useMotionMode()
   const [shown, setShown] = useState(value)
   const [announcement, setAnnouncement] = useState('')
+  const page = useMemo(() => children(shown), [children, shown])
   const panelRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const shownRef = useRef(value)
@@ -112,8 +118,11 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
         const reduced = modeRef.current === 'reduced'
         const upcoming = latest.current
         const preload = beforeSwap?.(upcoming).catch(() => undefined) ?? Promise.resolve()
+        performance.mark('wipe:start')
         await cover(reduced)
+        performance.mark('wipe:covered')
         await Promise.race([preload, wait(HOLD_MS)])
+        performance.mark('wipe:loaded')
         if (!isAlive()) break
 
         const next = latest.current
@@ -121,10 +130,16 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
         flushSync(() => {
           setShown(next)
         })
+        performance.mark('wipe:swapped')
         scrollToTop()
-        await nextFrames(2)
+        // The clear starts at once; the triggers are measured one frame later, while the panel is
+        // still covering most of the screen, so the frame wait costs no time.
+        const cleared = clear(reduced)
+        await nextFrames(1)
         refreshScrollTriggers()
-        await clear(reduced)
+        performance.mark('wipe:refreshed')
+        await cleared
+        performance.mark('wipe:cleared')
         refreshScrollTriggers()
 
         const main = document.getElementById('main')
@@ -138,7 +153,7 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
 
   return (
     <>
-      <div ref={contentRef}>{children(shown)}</div>
+      <div ref={contentRef}>{page}</div>
       <div
         ref={panelRef}
         aria-hidden="true"

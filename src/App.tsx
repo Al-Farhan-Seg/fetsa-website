@@ -4,7 +4,6 @@ import { matchRoutes, Route, Routes, useLocation, type Location } from 'react-ro
 import { RouteFallback } from '@/components/layout/RouteFallback'
 import { PageTransition } from '@/components/motion/PageTransition'
 import { routes, type RouteId } from '@/data/routes'
-import { devTools } from '@/lib/dev'
 
 type Loader = () => Promise<{ default: ComponentType }>
 
@@ -33,9 +32,13 @@ const pages = Object.fromEntries(
   Object.entries(loaders).map(([id, load]) => [id, lazy(load)]),
 ) as Record<RouteId, LazyExoticComponent<ComponentType>>
 
-// Dev-only design-system reference (PRD Phase 2). `devTools` folds to `false` in the production
-// build, so the import is removed and the page never reaches `dist`.
-const loadStyleguide: Loader | null = devTools ? () => import('@/pages/Styleguide') : null
+// Dev-only design-system reference (PRD Phase 2), also in a throwaway `--mode device` build. Both
+// `import.meta.env` values are replaced by literals in the production build, so the import is
+// removed and the page never reaches `dist` (`check:bundle` fails if it does).
+const loadStyleguide: Loader | null =
+  import.meta.env.DEV || import.meta.env.MODE === 'device'
+    ? () => import('@/pages/Styleguide')
+    : null
 const Styleguide = loadStyleguide ? lazy(loadStyleguide) : null
 
 const routeMatchers = routes.map((route) => ({ id: route.id, path: route.path }))
@@ -50,21 +53,25 @@ function preloadRoute(location: Location): Promise<unknown> {
 
 const pathnameOf = (location: Location) => location.pathname
 
+// Declared once, outside the component: PageTransition keeps the old page as it is until the
+// wipe has covered it, and only re-renders it when the location it shows actually changes.
+const renderPage = (shown: Location) => (
+  <Suspense fallback={<RouteFallback />}>
+    <Routes location={shown}>
+      {routes.map((route) => {
+        const Page = pages[route.id]
+        return <Route key={route.id} path={route.path} element={<Page />} />
+      })}
+      {Styleguide && <Route path="/styleguide" element={<Styleguide />} />}
+    </Routes>
+  </Suspense>
+)
+
 export function App() {
   const location = useLocation()
   return (
     <PageTransition value={location} keyOf={pathnameOf} beforeSwap={preloadRoute}>
-      {(shown) => (
-        <Suspense fallback={<RouteFallback />}>
-          <Routes location={shown}>
-            {routes.map((route) => {
-              const Page = pages[route.id]
-              return <Route key={route.id} path={route.path} element={<Page />} />
-            })}
-            {Styleguide && <Route path="/styleguide" element={<Styleguide />} />}
-          </Routes>
-        </Suspense>
-      )}
+      {renderPage}
     </PageTransition>
   )
 }
