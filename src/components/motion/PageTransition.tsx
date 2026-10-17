@@ -75,6 +75,8 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
     const content = contentRef.current
     if (!panel || !content) return
     busy.current = true
+    // A hook for the verify scripts: set from the first cover until the last clear.
+    document.documentElement.dataset.wipe = 'running'
 
     const cover = async (reduced: boolean) => {
       if (reduced) {
@@ -131,6 +133,7 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
         setAnnouncement(document.querySelector('main h1')?.textContent ?? document.title)
       }
       busy.current = false
+      delete document.documentElement.dataset.wipe
     })()
   }, [value, keyOf, beforeSwap])
 

@@ -23,6 +23,7 @@
     "shot": "node scripts/shot.mjs",
     "verify:routes": "node scripts/verify-routes.mjs",
     "verify:styleguide": "node scripts/verify-styleguide.mjs",
+    "verify:motion": "node scripts/verify-motion.mjs",
     "verify": "npm run lint && npm run build && npm run verify:routes && npm run verify:styleguide"
   },
   "dependencies": {
