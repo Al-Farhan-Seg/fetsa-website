@@ -4,6 +4,8 @@ The website of the Faculty of Engineering and Technology Students Association (F
 
 **`docs/PRD.md` is the source of truth.** Read it before writing code. Where this file and the PRD disagree, the PRD wins. Where the PRD is silent, ask — do not invent.
 
+`ARCHIVED_PHASE_PLANS.md` is a human-only history of why past phases were built the way they were: **do not read it, search it or update it during a session** unless Al-Farhan asks (when a phase closes he asks for its plan to be archived there, condensed, with only the options that were selected).
+
 Other reference files: `PLAN.md` (plans and decisions, see below), `docs/FETSA Conduit - Standalone.html` (the design output: a 2MB minified page that supplies the token system only, not a pixel target — never read it whole; grep it or open it in a browser).
 
 ## Commands
