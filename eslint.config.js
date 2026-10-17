@@ -35,7 +35,7 @@ const noRawValues = [
 ]
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'src/assets'] },
+  { ignores: ['dist', 'dist-device', '.shots', 'node_modules', 'src/assets'] },
 
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
