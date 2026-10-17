@@ -23,7 +23,7 @@ Live file: what is open, what is carried forward, and what comes next. Append ne
 | 9 | Story, News, Shop | |
 | 10 | Hardening and launch | |
 
-Phase scope and exit criteria: `docs/PRD.md`, "Build Phases & Milestones". Order and the two risky phases: `starterprompt.md`.
+Phase scope and exit criteria: `docs/PRD.md`, "Build Phases & Milestones". The two risky phases are flagged in the table above.
 
 PRD inconsistencies still unresolved:
 - The PRD text says "Eight phases", but its table lists D plus phases 0 to 10.
@@ -277,12 +277,38 @@ Answer: _
 
 **1. Approve the traced logo?** Open `src/assets/logo/` (or the proof sheet I viewed; I can regenerate it as an image file if you want it). Recommended: approve as the working logo for the build, and replace it if the original vector turns up. Alternative: supply the vector files now and I swap them in and rerun `npm run icons`.
 
-Answer: _
+Answer: _ Approved
 
 **2. Names legible in two photos.** At full size, a name is readable on the award plaque in `ict-fest-2025-panel-with-trophies` (the hero) and on the certificate in `ict-fest-2025-certificate-handover`. Alt text carries no names. Recommended: keep them, since consent was given for the photos; blurring the name text on those two is a small edit if you or the person prefers it. Alternative: I blur the name on the plaque and the certificate before shipping.
 
-Answer: _
+Answer: _Recommended
 
 **3. Merge `phase/1-assets` into `main`?** Recommended: yes, after decisions 1 and 2 (and 2a/2b if you change the triage, which is a manifest edit and a re-run). I will not merge without your go-ahead.
 
-Answer: _
+Answer: _Merge
+
+---
+
+## Phase 1 — Assets: answers applied, merged — 2026-10-17
+
+**Status: done.** Phase 1 is merged into `main` and pushed. Phase 2 is next.
+
+| Decision | Outcome |
+| --- | --- |
+| 1. Traced logo | Approved as the working logo. If the original vector turns up, it replaces `src/assets/logo/` and `npm run icons` is re-run. |
+| 2. Names on the plaque and certificate | Kept as is (recommended). No blur. |
+| 3. Merge | Merged `phase/1-assets` into `main` (fast-forward) and pushed. |
+| 2a / 2b. Triage and the 12 empty files | **Not answered.** Merge went ahead on the existing picks (14 on the site, 5 for Our Story, 23 left out; the 12 empty files stay unused). Changing any pick is a manifest edit plus `npm run images`. |
+
+Also done in this entry's commit: deleted `starterprompt.md` at your request. Its phase order and risk flags already live in the status table and the PRD, and the four reference sites are in the PRD. References to it were removed from `CLAUDE.md`, `.prettierignore`, `src/styles/tokens.css` and this file.
+
+### Next: Phase 2 — Design system
+
+PRD scope: typography scale, colour tokens, buttons, cards, form controls, section shells. Exit: a dev-only `/styleguide` route renders every primitive in light and dark, keyboard-navigable.
+
+Before building:
+1. Start a fresh session so superpowers is loaded (it is installed but was not active in earlier sessions). Claude writes the phase plan and shows it first.
+2. Run `/impeccable init` to capture `PRODUCT.md`. Approved earlier; the PRD answers most questions.
+3. Decisions the phase will raise (each gets a numbered question here): the named spacing scale; how photos are graded against the rust palette (the FOSSA yellow and green decor clashes); a designed no-photo state for events without photos.
+
+After Phase 2: Phase 3 (motion foundation, high risk), then Phase 4 (shell). Open from earlier: the fonts check on a real Android phone (Phase 10), and the 2a/2b triage answers whenever you have them.

@@ -2,7 +2,7 @@
  * Design tokens. This is the only file in the project that contains raw hex values.
  * Components resolve everything through the utilities these tokens generate.
  *
- * Palette: docs/PRD.md (Brand Foundation) + starterprompt.md (CONDUIT extraction).
+ * Palette: docs/PRD.md (Brand Foundation), including the CONDUIT extensions.
  * Motion:  docs/PRD.md (Motion & Animation Specification). Mirrored in src/lib/motion.ts;
  *          `npm run check:tokens` fails the build if the two drift apart.
  */

@@ -4,7 +4,7 @@ The website of the Faculty of Engineering and Technology Students Association (F
 
 **`docs/PRD.md` is the source of truth.** Read it before writing code. Where this file and the PRD disagree, the PRD wins. Where the PRD is silent, ask — do not invent.
 
-Other reference files: `starterprompt.md` (build brief), `PLAN.md` (plans and decisions, see below), `docs/FETSA Conduit - Standalone.html` (the design output: a 2MB minified page that supplies the token system only, not a pixel target — never read it whole; grep it or open it in a browser).
+Other reference files: `PLAN.md` (plans and decisions, see below), `docs/FETSA Conduit - Standalone.html` (the design output: a 2MB minified page that supplies the token system only, not a pixel target — never read it whole; grep it or open it in a browser).
 
 ## Commands
 
