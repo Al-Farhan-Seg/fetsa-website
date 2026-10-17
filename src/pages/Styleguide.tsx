@@ -2,6 +2,7 @@ import { Section } from '@/components/layout/Section'
 import { SectionHeader } from '@/components/layout/SectionHeader'
 import { StyleguideFoundations } from '@/components/sections/styleguide/StyleguideFoundations'
 import { StyleguideKit } from '@/components/sections/styleguide/StyleguideKit'
+import { StyleguideMotion } from '@/components/sections/styleguide/StyleguideMotion'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { sampleNotice, surfaceInfo } from '@/data/styleguide'
 
@@ -36,6 +37,9 @@ export default function Styleguide() {
                 {info.title}
               </ButtonLink>
             ))}
+            <ButtonLink href="#motion" variant="secondary" size="sm">
+              Motion
+            </ButtonLink>
           </nav>
         </div>
       </Section>
@@ -43,6 +47,7 @@ export default function Styleguide() {
       {surfaceInfo.map((info) => (
         <StyleguideKit key={info.surface} info={info} />
       ))}
+      <StyleguideMotion />
     </main>
   )
 }

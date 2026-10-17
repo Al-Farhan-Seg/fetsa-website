@@ -3,6 +3,8 @@
 //   axe        no WCAG 2.2 A/AA violations (axe-core), on the whole page
 //   reduced    with prefers-reduced-motion: reduce, hover moves nothing and transitions are instant
 //   console    no errors or warnings at 360, 768 and 1440px; no horizontal overflow
+//   motion     (Phase 3) axe again after every reveal has played, normal and reduced; the Marquee
+//              pause button works and really stops the strip; parallax moves only when allowed
 //
 //   npm run verify:styleguide
 //
@@ -10,8 +12,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { spawn } from 'node:child_process'
 import { chromium } from 'playwright'
+import { freePort } from './free-port.mjs'
 
-const PORT = 5174
+const PORT = await freePort(5174)
 const URL = `http://localhost:${PORT}/styleguide`
 const WIDTHS = [360, 768, 1440]
 const MAX_RING_TABS = 400
@@ -57,6 +60,17 @@ const open = async (browser, options) => {
   await page.waitForSelector('h1')
   await page.evaluate(() => document.fonts.ready)
   return { context, page, problems }
+}
+
+// Scrolls the page top to bottom in steps, so every scroll-triggered reveal has fired.
+const scrollThrough = async (page) => {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  for (let y = 0; y <= height; y += 500) {
+    await page.evaluate((top) => window.scrollTo(0, top), y)
+    await page.waitForTimeout(60)
+  }
+  await page.waitForTimeout(1500)
+  await page.evaluate(() => window.scrollTo(0, 0))
 }
 
 let browser
@@ -140,6 +154,98 @@ try {
         `${v.id} (${v.impact}): ${v.help} [${v.nodes.length} node(s)]`,
         ...v.nodes.slice(0, 3).map((n) => `   ${n.target.join(' ')}`),
       ]),
+    )
+    await context.close()
+  }
+
+  // axe again once every reveal has played, in both motion modes. A mid-fade opacity would read
+  // as a contrast failure, so the page is scrolled through and left to settle first.
+  for (const reduce of [false, true]) {
+    const { context, page } = await open(browser, {
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: reduce ? 'reduce' : 'no-preference',
+    })
+    await scrollThrough(page)
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    report(
+      results.violations.length === 0,
+      `axe after the motion has played (${reduce ? 'reduced' : 'full'}): ${results.violations.length} violation(s)`,
+      results.violations.flatMap((v) => [
+        `${v.id} (${v.impact}): ${v.help} [${v.nodes.length} node(s)]`,
+        ...v.nodes.slice(0, 3).map((n) => `   ${n.target.join(' ')}`),
+      ]),
+    )
+    await context.close()
+  }
+
+  // The Marquee: moving content has a working pause button; reduced motion has no strip at all.
+  for (const reduce of [false, true]) {
+    const { context, page } = await open(browser, {
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: reduce ? 'reduce' : 'no-preference',
+    })
+    await page.locator('#marquee').scrollIntoViewIfNeeded()
+    await page.waitForTimeout(600)
+    const pause = page.getByRole('button', { name: /pause moving content/i })
+    if (reduce) {
+      const tracks = await page.locator('#marquee [inert]').count()
+      const buttons = await pause.count()
+      report(
+        tracks === 0 && buttons === 0,
+        'reduced motion: the Marquee is a static row with no pause button',
+        [`inert copies=${tracks} pause buttons=${buttons}`],
+      )
+    } else {
+      const x = () =>
+        page.evaluate(() => {
+          const track = document.querySelector('#marquee .w-max')
+          return track ? new DOMMatrix(getComputedStyle(track).transform).m41 : null
+        })
+      const first = await pause.first()
+      const before = await x()
+      await page.waitForTimeout(500)
+      const moving = await x()
+      await first.focus()
+      await first.press('Enter')
+      await page.waitForTimeout(150)
+      const frozen = await x()
+      await page.waitForTimeout(500)
+      const stillFrozen = await x()
+      const label = await page
+        .getByRole('button', { name: /play moving content/i })
+        .first()
+        .count()
+      report(
+        before !== null && moving !== before && frozen === stillFrozen && label === 1,
+        'motion allowed: the Marquee moves, and the pause button (keyboard) stops it and relabels',
+        [`x: ${before} -> ${moving}, paused: ${frozen} -> ${stillFrozen}, play button=${label}`],
+      )
+    }
+    await context.close()
+  }
+
+  // Parallax moves with scroll only when motion is allowed and the screen is wide.
+  for (const reduce of [false, true]) {
+    const { context, page } = await open(browser, {
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: reduce ? 'reduce' : 'no-preference',
+    })
+    await page.locator('#parallax').scrollIntoViewIfNeeded()
+    await page.evaluate(() => window.scrollBy(0, 300))
+    await page.waitForTimeout(800)
+    const transform = await page.evaluate(() => {
+      const layer = document.querySelector('[data-parallax-layer]')
+      return layer ? getComputedStyle(layer).transform : 'missing'
+    })
+    const moved = transform !== 'none' && transform !== 'missing'
+    report(
+      reduce ? !moved : moved,
+      reduce
+        ? 'reduced motion: the parallax layer does not move'
+        : 'motion allowed: the parallax layer moves with scroll',
+      [`transform=${transform}`],
     )
     await context.close()
   }
