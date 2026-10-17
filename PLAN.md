@@ -17,8 +17,8 @@ Phases 0, 1 and 2 are merged into `main` and pushed. Verification at the Phase 2
 | 1 | Assets | **Done**, merged. 19 photos shipped (14 on the site, 5 for Our Story), logo traced and approved, favicon set in |
 | 2 | Design system | **Done**, merged. Tokens, 20 components, dev-only `/styleguide`, `check:contrast`, `verify:styleguide`. Photo overlays (none, scrim, duotone) all kept; the choice is made per layout in Phase 7 |
 | 3 | Motion foundation (high risk) | **Done**, merged into `main` (9a9403f) |
-| 4 | Shell | **In progress** on `phase/4-shell`: plan approved, building (entry at the bottom) |
-| 5 | Data layer | |
+| 4 | Shell | **Done**, on `phase/4-shell`, awaiting your go-ahead to merge |
+| 5 | Data layer | **Next**, in a fresh session (prompt in Next) |
 | 6 | Hero sequence (high risk) | |
 | 7 | Core pages | **Gated on `PILLARS.md`** (`npm run check:pillars` must pass) |
 | 8 | Supporting pages | |
@@ -42,7 +42,9 @@ PRD inconsistencies still unresolved:
 | Pillar accent set (palette decision, after the pillars are known) | Phase 7 |
 | Final photo treatment per layout (the `Photo` overlay options are in the style guide) | Phase 7 |
 | Designed no-photo states for Freshers' Gala and FETSA Dinner (the `NoPhoto` tile exists) | Phase 7 to 9 |
-| Header lockup weight (about 18KB gzipped); consider the lighter mark at small header sizes | Phase 4 |
+| **Replace the placeholder contacts and footer lines** (`src/data/contacts.ts`, `src/data/site.ts`: made-up handles, an `.example` mailbox, credit and copyright lines). `npm run check:placeholders` fails until every `placeholder: true` is real. | You, before launch (Phase 10 checklist) |
+| Real pages start with `<Section underHeader>` (or `pt-header`) so the fixed header does not cover them; header over a `paper` or `bone` first section is untested until then | Phase 7 |
+| Menu circle memory and `lg` backdrop blur on a low-end Android (frame times are fine headless) | Phase 10 |
 | Real-device checks of touch targets (60fps of the motion foundation was measured in Phase 3; the real pages and the hero need their own run) | Phase 6, Phase 10 |
 | Fonts on a real mid-range Android phone. Fallbacks are matched to Arial and Courier New, which Android does not ship, so zero layout shift is proven on Windows only. | Phase 10 |
 | The rust-gradient surface is covered by `check:contrast` only; axe cannot sample gradients | Phase 10 (a human pass) |
@@ -57,20 +59,20 @@ PRD inconsistencies still unresolved:
 
 ## Next
 
-**Phase 4, Shell.** Scope (PRD): Header, mobile overlay menu, footer, route transitions, 404. Exit: navigation works across all routes; transition under 0.8s; scroll and ScrollTrigger reset correctly on route change. The route wipe, scroll reset, focus move and announcement already exist from Phase 3 (`PageTransition`); Phase 4 restyles the panel (the seal), builds the Header and menu, and measures the wipe on real pages.
+**Phase 5, Data layer.** Scope (PRD): content types, `src/data` modules seeded with real content, `lib/content` access functions. Exit: types compile strict; every P0 page can read its data; adding a cabinet year requires no code change.
 
-Carry into Phase 4: the wipe has about 30ms of headroom, so measure it with the real Header and Footer mounted; the mobile menu calls `lockScroll()` and `unlockScroll()` and traps focus; the header lockup weight (about 18KB gzipped) is an open item; a skip link on every page; the nav scroll state uses a single ScrollTrigger.
+Carry into Phase 5: most real content does not exist yet (cabinet names and portraits, statistics, events, FOSA to FETSA dates; see the PRD's "Content that does not exist yet" and PRODUCT.md "Evidence on Hand"), so seed only facts that are real and ship the rest as designed empty states; never invent. `src/data/contacts.ts` and `src/data/site.ts` are placeholders by Al-Farhan's request (`npm run check:placeholders`). Changing the data model shape needs a decision (CLAUDE.md), and the types behind `src/data/routes.ts`, `navigation.ts`, `contacts.ts` and `site.ts` already exist.
 
-### Start prompt for the Phase 4 session
+### Start prompt for the Phase 5 session
 
 Open a new Claude Code session in this folder and paste:
 
 ```
-Read CLAUDE.md, PLAN.md (the Phase 3 results and the Next section), PRODUCT.md and docs/PRD.md (Page Specifications for navigation, the "Motion & Animation Specification", "Technical Architecture & Conventions" and "Performance, Accessibility & SEO Targets"). We are on Phase 4: Shell. Phases 0 to 3 are done; Phase 3 is on phase/3-motion-foundation and may or may not be merged into main yet, so check and tell me.
+Read CLAUDE.md, PLAN.md (the Phase 4 results and the Next section), PRODUCT.md and docs/PRD.md ("Content Model & Data Layer", "Technical Architecture & Conventions", the Page Specifications for the P0 pages, and "Content that does not exist yet" under Risks). We are on Phase 5: Data layer. Phases 0 to 4 are done; Phase 4 is on phase/4-shell and may or may not be merged into main yet, so check and tell me.
 
 Say at the start whether superpowers and impeccable are loaded; if superpowers is not, follow the PRD's written procedure by hand and tell me.
 
-Cut `phase/4-shell` from an up-to-date main (if Phase 3 is not merged, stop and ask me first). Plan first and do not build: use impeccable `shape` for the Header, mobile overlay menu, footer and 404, and `animate` for the menu and wipe motion. Write the plan into PLAN.md as a dated entry with each decision as a numbered question (recommendation, alternative, empty `Answer: _` line), and keep it short. Show me the plan and wait for my answers before building. Do not run npm run check:pillars work: the shell does not depend on the pillars. When the phase closes, run npm run verify, push the branch, record the results in PLAN.md, and give me the start prompt for Phase 5. Do not start Phase 5 in this session.
+Cut `phase/5-data-layer` from an up-to-date main (if Phase 4 is not merged, stop and ask me first). Plan first and do not build: use superpowers brainstorming for the content types and the cabinet-year model, and write the plan into PLAN.md as a dated entry with each decision as a numbered question (recommendation, alternative, empty `Answer: _` line), and keep it short. Show me the plan and wait for my answers before building. Do not run npm run check:pillars work unless a decision depends on the pillars; if one does, say so. Seed only real content: where none exists, ship a designed empty state and list what I need to provide. When the phase closes, run npm run verify, push the branch, record the results in PLAN.md, and give me the start prompt for Phase 6. Do not start Phase 6 in this session.
 ```
 
 ---
@@ -153,3 +155,34 @@ Cut `phase/4-shell` from an up-to-date main (if Phase 3 is not merged, stop and 
 **Not in this phase:** hover-rotating footer ring (Phase 6), scroll progress line (Phase 9), cursor, per-route meta, noindex and the real 404 status code (Phase 10).
 
 **Order of work:** (1) data, tokens, `PageShell`, skip link, `onCovered`; (2) Header and scroll state; (3) MobileMenu; (4) Footer; (5) wipe restyle; (6) 404; (7) `verify:shell`, `check:placeholders`, impeccable detector once, `npm run verify`, push, results here, the Phase 5 start prompt.
+
+---
+
+## 2026-10-17 — Phase 4 results
+
+**Status: done. `npm run verify` green, branch `phase/4-shell` pushed, not merged: waiting for Al-Farhan's go-ahead.** Decisions 1 to 11 were built as approved, with the deviations below.
+
+**Verified (`npm run verify`, exit 0):** lint; typecheck; build with `check:tokens` (16 values), `check:contrast` (42 pairs), `check:images`; `check:bundle`; 54 of 54 route checks at 360, 768 and 1440px, CLS 0; style guide (194 tab stops for 199 controls with a ring on each, axe 0 violations at rest, after the motion and under reduced motion); `verify:motion` (counters back to baseline after 25 round trips, 15 bursts, 10 history steps, 10 reduced-motion flips; the header's ScrollTrigger is part of the baseline); the new `verify:shell` against the production build. Impeccable detector over the shell files: no findings. Screenshots looked at: header and 404 at 360 and 1440, menu mid-open and open, footer at 360 and 1440, scrolled header, 768, a frame mid-wipe at 1440 and 360.
+
+**`verify:shell`:** skip link is the first Tab stop and moves focus to `<main>`; header transparent at the top and solid after scrolling; 6 header links, 11 footer links and 11 menu links all navigate, show the right heading and return to the top, and the current header link has `aria-current`; menu keyboard rules (focus in, Tab wraps both ways, Escape closes and returns focus, page behind inert and unscrollable, a link to the current page closes it, resizing past 1024px closes it, the wipe covers it and it is gone when the new page shows); placeholder contacts lead nowhere; axe 0 violations on `/about` and the 404 at 360 and 1440 and on the open menu; layout shift 0; reduced-motion menu works; no console or network noise.
+
+**Numbers:** entry 108.2KB gzip (was 91.9KB); first visit to any route 157.8KB, the 404 158.5KB, against the 180KB target (about 21KB of headroom for Phases 5 to 10). The seal is one 47.5KB SVG file (16.9KB gzip) fetched once for header, footer and wipe. The wipe at 4x CPU on 14 routes: worst 698ms; in `verify:motion` 645ms; reduced-motion crossfade 448ms. Menu open and close, headless at 4x CPU, DPR 3: median 16.7ms, p95 16.8ms, one 33ms first frame on open.
+
+**Deviations from the approved plan:**
+- **Wipe clear is 0.25s, not 0.35s.** Measured at 4x CPU the 0.35s clear gave 0.83s; this was decision 8's first remedy. New JS-only token `transition.clear`; the cover stays `dur.quick`; the chunk-wait budget is now derived from both.
+- A menu closed by a route change is removed at once, with no exit animation: the 0.35s exit would outlast the 0.25s clear and show through it. Escape and the Close button still animate out.
+- Verified against the production build, not the dev server (the budget is judged on what ships).
+- New type step `--text-giant` (the 404 numerals only; never copy), new utilities `pt-section-under-header` and `pt-section-tight-under-header`, and a `Section` prop `underHeader` for a page's first section.
+- `lockScroll()` also sets `html.scroll-locked`, because reduced motion has no Lenis to stop.
+- `Footer` is memoised (it does not change with the route); `useFirstSurface` watches the DOM with a MutationObserver instead of asking pages to report.
+- New `useModalBehaviour` hook (focus, Tab wrap, Escape, scroll lock, focus return) for the menu, reusable by the Phase 8 lightbox.
+
+**Placeholders (Al-Farhan's call, decision 9):** `src/data/contacts.ts` (email on `.example`, Instagram, X, TikTok, YouTube `@fetsa_iuiu`-style handles) and `src/data/site.ts` (credit "Site by Al-Farhan", copyright line "© {year} FETSA · Islamic University in Uganda") are made up. They render as plain text with no `href`. `npm run check:placeholders` currently fails with 6 entries; it is not part of `build`. The footer also says "An independent student-built site, not yet an official FETSA channel." No policy links (no such route).
+
+**Not verified, carry forward:**
+- Header over a `paper` or `bone` first section (solid from the start) has no real page to test against until Phase 7; real pages must start with `<Section underHeader>` (or `pt-header`).
+- The menu circle is a 283vmax scaled layer; its memory cost on a low-end Android is unmeasured (frame times are fine headless). Backdrop blur from `lg` up is unmeasured.
+- The hover-rotating footer ring is Phase 6; the scroll progress line Phase 9; per-route meta, a `noindex` 404 and the real 404 status code Phase 10.
+- Lighthouse still not run (nothing real to score).
+
+**Phase 5 start prompt:** in the Next section above.
