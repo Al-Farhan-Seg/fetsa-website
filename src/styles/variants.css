@@ -1,0 +1,33 @@
+/*
+ * State variants that can also be forced with data-force="hover | active | focus".
+ * The style guide uses the attribute to draw every state without a pointer; no page does.
+ * Hover keeps the (hover: hover) gate, so a tap on a phone never leaves a sticky hover.
+ */
+@custom-variant hover {
+  &:hover {
+    @media (hover: hover) {
+      @slot;
+    }
+  }
+  &[data-force~='hover'] {
+    @slot;
+  }
+}
+
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  &[data-force~='active'] {
+    @slot;
+  }
+}
+
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &[data-force~='focus'] {
+    @slot;
+  }
+}

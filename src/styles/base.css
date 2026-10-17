@@ -18,7 +18,8 @@
 
   /* Visible focus for every interactive element. The ring colour comes from the surface
      (rust-600 on light, bone on rust, ember on obsidian), all checked by `check:contrast`. */
-  :focus-visible {
+  :focus-visible,
+  [data-force~='focus'] {
     outline: 2px solid var(--surface-ring);
     outline-offset: 3px;
   }
