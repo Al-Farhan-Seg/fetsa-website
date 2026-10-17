@@ -1,6 +1,6 @@
-# Archived phase plans: Phases 0 to 3
+# Archived phase plans: Phases 0 to 4
 
-This is the planning history of Phases 0, 1, 2 and 3 of the FETSA website, kept so you can see why a page, component or token ended up the way it did.
+This is the planning history of Phases 0 to 4 of the FETSA website, kept so you can see why a page, component or token ended up the way it did.
 It is condensed from the versions of `PLAN.md` that lived in git history (commit hashes per phase are in the Sources list at the end), with the recommendation/alternative/answer scaffolding removed.
 Coding agents are not expected to read it; `CLAUDE.md`, `docs/PRD.md` and the current `PLAN.md` are the working documents.
 
@@ -216,6 +216,52 @@ Goal: the scroll and animation foundation (Lenis, GSAP, the wrapper library, red
 
 ---
 
+## Phase 4: Shell (2026-10-17, branch `phase/4-shell`)
+
+Goal: the chrome that persists across routes (header, mobile menu, footer), the route wipe restyled, and the 404. All eleven decisions were accepted as recommended; for decision 9 the owner asked for look-alike placeholders instead of omitting the facts that could not be sourced.
+
+### What was decided
+
+1. Structure: `PageShell` in `App.tsx` holds a skip link, `Header` and `MobileMenu` outside the wipe, the swapped `<main id="main" tabIndex={-1}>`, then `Footer`. Pages stop rendering their own `<main>`, header and footer; `PlaceholderPage` lost its header, footer and "All pages" index. `PageTransition` gained `onCovered` so the menu closes under the cover. Header and footer stay mounted so the menu can outlive the wipe.
+2. Header tone: fixed. Transparent at the top over a first section that is `obsidian` or `rust` (it takes that surface, so text and focus rings keep their contrast); solid `obsidian` from the start over `paper` or `bone`; solid and shrunk once scrolled (a background layer's opacity and transform only). The first section's `data-surface` is read from the page, so no new route field. Backdrop blur from `lg` up only, because blur behind a fixed bar repaints every scroll frame on a phone. New `--spacing-header` token.
+3. Scroll state: the PRD's single ScrollTrigger (`start` 48px, `end: max`), loaded by dynamic import after first paint so GSAP stays out of the entry chunk. Reduced motion: the state flips, the background fades over 0.2s, the lockup does not shrink.
+4. Lockup (the Phase 1 open item): the knockout seal as an `<img>` at 56px, shrinking to 48px (the brand minimum), with a live "FETSA" in Archivo 800. One seal file serves header, footer and wipe. Measured gzip: lockup 17.6KB, seal 16.5KB, mark 7.4KB (the favicon tile); a live-text wordmark saved only about 1KB, because the weight is the traced seal.
+5. Desktop nav from `lg` (1024px): About, Leadership, Events, Gallery, Resources and a primary "Get Involved" button (the PRD list). Our Story, Clubs, News, Shop and Contact live in the footer and the menu. Active link: `aria-current="page"` and a drawn ember underline, also on nested routes. Lists live in `src/data/navigation.ts`, typed by `RouteId`.
+6. Mobile menu: a custom `role="dialog"` with `aria-modal`, not native `<dialog>` (its top layer would sit above the wipe) and not Radix (a new dependency for about 40 lines). Focus goes to the first link, Tab wraps, Escape closes and restores focus, scroll is locked, the rest of the page is `inert`, and it closes on resize past `lg` and on route change. Surface `obsidian` (ember marks the current page; ember is unusable on rust). 48px circular trigger with a hairline ring, bars turning into an X. New `--layer-wipe` token between modal and toast so the wipe covers the menu.
+7. Menu motion: an obsidian disc scaled from the trigger's centre (transform only, not `clip-path`, per Phase 3 decision 7), links rising `distance.rise` at `stagger.base` from 0.15s after the circle; close is faster. `motion/mini`, not GSAP. Reduced motion: a 0.2s fade, no circle or travel.
+8. Wipe: PRD timing kept; the panel is the rust surface gradient carrying the knockout seal (opacity and a small scale), the seal always in the DOM so it is decoded before the first wipe. Fix order if a route went over 0.8s: shorten the clear, then lazy-mount heavy sections, never shorten the cover.
+9. Footer: obsidian, the PRD's four columns and bottom bar, two columns under the brand column at 360px; seal at 96px, "The students' association of the Faculty of Engineering and Technology.", "Islamic University in Uganda", and "An independent student-built site, not yet an official FETSA channel." (PRODUCT.md principle 2). No footer motion beyond an underline drawing in. **Placeholders, the owner's call:** made-up socials and a contact email (`src/data/contacts.ts`, on the reserved `.example` domain), a credit line "Site by Al-Farhan" and a copyright line (`src/data/site.ts`), each flagged `placeholder: true`, rendered as plain text with no `href`. `npm run check:placeholders` (not in `build`) fails while any remain. No policy links, because no such route exists.
+10. 404, "the lamp is off": a display-size `404` whose zero is the `Stamp` ring (label "PAGE NOT FOUND") with an ember lamp in the centre; one-shot on mount (ring turns from -45 degrees, lamp flickers on in three opacity steps, then rests), no GSAP, static and lit under reduced motion. The `h1` stays "Page not found"; the numerals are decorative. A line echoes the missing path in mono, then five buttons: Home, Events, Leadership, Get Involved, Contact.
+11. Verification: new `npm run verify:shell` (Playwright against the production build, no new dependency) inside `verify`. The phone run is not a gate; it is asked for only if headless numbers come back marginal.
+
+### Deviations from the plan
+
+- The wipe clear is 0.25s, not 0.35s: at 4x CPU the 0.35s clear gave 0.83s against the 0.8s ceiling, so decision 8's first remedy was applied (new JS-only token `transition.clear`; the cover stays `dur.quick`; the chunk-wait budget is derived from both).
+- A menu closed by a route change is removed at once with no exit animation, because the 0.35s exit would outlast the 0.25s clear and show through it. Escape and the Close button still animate out.
+- Verified against the production build, not the dev server.
+- Added a type step `--text-giant` (the 404 numerals only), utilities `pt-section-under-header` and `pt-section-tight-under-header` with a `Section` prop `underHeader`, and a `useModalBehaviour` hook (focus, Tab wrap, Escape, scroll lock, focus return) reusable by the Phase 8 lightbox.
+- `lockScroll()` also sets `html.scroll-locked`, because reduced motion has no Lenis to stop. `Footer` is memoised. `useFirstSurface` watches the DOM with a MutationObserver instead of asking pages to report.
+- Bug found by looking: the 404 ring's lettering read backwards because the display type's negative tracking was inherited; the ring resets tracking.
+
+### Measured
+
+- Entry 108.2KB gzip (was 91.9KB); first visit to any route 157.8KB, the 404 158.5KB, against the 180KB target (about 21KB of headroom). The seal is one 47.5KB SVG (16.9KB gzip), fetched once.
+- Wipe at 4x CPU on 14 routes: worst 698ms (0.35s clear: 0.83s); 645ms in `verify:motion`; reduced-motion crossfade 448ms.
+- Menu open and close, headless at 4x CPU and DPR 3: median 16.7ms, p95 16.8ms, one 33ms first frame on open.
+
+### Results
+
+`npm run verify` green: lint, typecheck, build with token, contrast and image checks, `check:bundle`, 54 of 54 route checks with CLS 0, the style guide checks (194 tab stops for 199 controls with a ring on each, axe 0), `verify:motion` (the header's ScrollTrigger is part of the baseline) and `verify:shell`: the skip link is the first Tab stop; 6 header, 11 footer and 11 menu links all navigate, show the right heading and return to the top; menu keyboard rules; placeholders lead nowhere; axe 0 violations on `/about`, the 404 and the open menu at 360 and 1440; layout shift 0; reduced-motion menu. The impeccable detector found nothing. Screenshots of header, menu, footer, scrolled header, 768px and a mid-wipe frame were viewed.
+
+### Carried forward
+
+- Real pages must start with `<Section underHeader>` (or `pt-header`); the solid-from-the-start header over a `paper` or `bone` first section is untested until Phase 7.
+- Replace the placeholder contacts and footer lines before launch (`npm run check:placeholders`).
+- The menu disc is a 283vmax scaled layer and the `lg` backdrop blur is unmeasured: memory cost on a low-end Android is unknown (Phase 10).
+- The hover-rotating footer ring is Phase 6; the scroll progress line Phase 9; per-route meta, a `noindex` 404 and the real 404 status code Phase 10. Lighthouse still not run.
+
+---
+
 ## Notes on gaps and inconsistencies in the history
 
 - Phase 0 results call the initial JS 83KB and the following status line says total JS about 93KB; read the first as the initial bundle and the second as everything after the verify tooling.
@@ -233,4 +279,5 @@ Commit hashes of `PLAN.md` versions used (`git show <hash>:PLAN.md`):
 - Phase 1: add2b6c (plan), 8b34120, 3079d61 (results), 28b1b01 (review answers, merge).
 - Phase 2: 2c030c4 (plan), f40c626 (decisions), 0759ff0 (results), 6dcc9c7 (PILLARS gate).
 - Phase 3: 26263c4 (plan), 913f719 (approved decisions), 72795f1 (results), 634e44b (phone result), efaaafe (scripted run).
-- Cross-checked against commit messages from 930f758 to 9a9403f.
+- Phase 4: aa542f7 (plan), 5d373bf (approved decisions), 79df523 (results).
+- Cross-checked against commit messages from 930f758 to 79df523.
