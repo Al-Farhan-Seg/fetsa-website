@@ -20,6 +20,7 @@ npm run verify:styleguide  # dev-only /styleguide: keyboard traversal and rings,
 npm run images       # convert the photos in scripts/images/manifest.json to the WebP ladder (Python 3 + Pillow; source folder defaults to ../FOSSA_WEB/images, or pass --source)
 npm run check:images # image budget gate (250KB, hero 400KB, WebP, alt, manifest matches files, no originals tracked); runs inside build
 npm run check:contrast # WCAG ratio of every surface role pair (--list prints them all); runs inside build
+npm run check:pillars  # Phase 7 gate: fails until PILLARS.md is filled in (not part of build)
 npm run icons        # rebuild the favicon set in public/ from src/assets/logo/fetsa-mark.svg
 ```
 
@@ -111,6 +112,11 @@ Never commit: originals, `.env`, `node_modules`, `dist`, or any photo whose cons
 ## Escalate, don't improvise
 
 Adding a colour outside the palette, adding a route not in the PRD's route table, adding a dependency, changing the data model shape, or shipping placeholder statistics as though they were real — all require a decision from Al-Farhan.
+
+## Gates and session discipline
+
+- **Phase 7 gate: pillars.** `PILLARS.md` is the form Al-Farhan fills in with FETSA's real pillars. **Before planning or starting Phase 7, and before any work on the Home "What FETSA does" section or the About page's pillar blocks, run `npm run check:pillars`.** If it fails, stop: do not plan the phase, do not write placeholder pillars, do not reuse the PRD's six working names as if they were confirmed. Tell Al-Farhan it is blocking, point him to `PILLARS.md`, and offer to work on anything that does not depend on it. If it passes with the "no officer has confirmed" warning, proceed, but keep the pillar copy marked as a draft in `PLAN.md` until confirmed. Phase 7 pages other than Home and About (Leadership, Contact) do not depend on pillars.
+- **One phase per session.** Start each phase in a fresh session. When a phase closes (verified, pushed, results in `PLAN.md`), do not roll into the next phase; end the session by giving Al-Farhan the start prompt for the next one, and record that prompt in the `Next` section of `PLAN.md`. If a session begins and the phase you were given is not the one `PLAN.md` says is next, say so before acting.
 
 ## PLAN.md — plans and decisions
 
