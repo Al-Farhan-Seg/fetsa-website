@@ -8,7 +8,7 @@ Last cleanup: 2026-10-17. The plans, decisions and results of Phases 0 to 4 now 
 
 ## Status — 2026-10-17
 
-Phases 0 to 3 are merged into `main`. Phase 4 is built, verified and pushed on `phase/4-shell`, waiting for Al-Farhan to approve the merge. JS budget now: entry 108.2KB gzip, first visit to any route 157.8KB (404: 158.5KB) against the 180KB target, so about 21KB of headroom for Phases 5 to 10. `npm run verify` covers lint, build with the token, contrast and image gates, the bundle gate, 54 route checks at 360, 768 and 1440px, the style guide checks, the motion leak checks and the shell checks.
+Phases 0 to 4 are merged into `main`. JS budget now: entry 108.2KB gzip, first visit to any route 157.8KB (404: 158.5KB) against the 180KB target, so about 21KB of headroom for Phases 5 to 10. `npm run verify` covers lint, build with the token, contrast and image gates, the bundle gate, 54 route checks at 360, 768 and 1440px, the style guide checks, the motion leak checks and the shell checks.
 
 | Phase | Name | State |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Phases 0 to 3 are merged into `main`. Phase 4 is built, verified and pushed on `
 | 1 | Assets | **Done**, merged. 19 photos shipped (14 on the site, 5 for Our Story), logo traced and approved, favicon set in |
 | 2 | Design system | **Done**, merged. Tokens, 20 components, dev-only `/styleguide`, `check:contrast`, `verify:styleguide`. Photo overlays (none, scrim, duotone) all kept; the choice is made per layout in Phase 7 |
 | 3 | Motion foundation (high risk) | **Done**, merged into `main` (9a9403f) |
-| 4 | Shell | **Done**, on `phase/4-shell`, awaiting your go-ahead to merge |
+| 4 | Shell | **Done**, merged |
 | 5 | Data layer | **Next**, in a fresh session (prompt in Next) |
 | 6 | Hero sequence (high risk) | |
 | 7 | Core pages | **Gated on `PILLARS.md`** (`npm run check:pillars` must pass) |
