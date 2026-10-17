@@ -12,8 +12,14 @@ import { sampleNotice, surfaceInfo } from '@/data/styleguide'
  */
 export default function Styleguide() {
   return (
-    <main id="main" tabIndex={-1}>
-      <Section surface="obsidian" rhythm="tight" id="top" aria-labelledby="styleguide-title">
+    <>
+      <Section
+        surface="obsidian"
+        rhythm="tight"
+        underHeader
+        id="top"
+        aria-labelledby="styleguide-title"
+      >
         <SectionHeader
           id="styleguide-title"
           as="h1"
@@ -48,6 +54,6 @@ export default function Styleguide() {
         <StyleguideKit key={info.surface} info={info} />
       ))}
       <StyleguideMotion />
-    </main>
+    </>
   )
 }

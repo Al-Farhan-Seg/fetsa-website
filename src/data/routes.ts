@@ -21,3 +21,9 @@ export const routes = [
 ] as const satisfies readonly RouteEntry[]
 
 export type RouteId = (typeof routes)[number]['id']
+
+/** Routes a link can point at as they are: no URL parameter and not the catch-all. */
+export type LinkableRouteId = Exclude<
+  (typeof routes)[number],
+  { path: `${string}:${string}` | '*' }
+>['id']

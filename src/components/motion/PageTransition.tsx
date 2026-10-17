@@ -2,12 +2,13 @@ import { animate } from 'motion/mini'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
+import { Seal } from '@/components/ui/Seal'
 import { useMotionMode } from '@/hooks/useMotionMode'
 import { dur, ease, transition } from '@/lib/motion'
 import { refreshScrollTriggers, scrollToTop } from '@/lib/scroll'
 
 /** How long the cover may wait for the next route's code, so the whole wipe stays under 0.8s. */
-const HOLD_MS = Math.max(0, transition.ceiling - 2 * dur.quick) * 1000
+const HOLD_MS = Math.max(0, transition.ceiling - dur.quick - transition.clear) * 1000
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => {
@@ -26,13 +27,17 @@ const nextFrames = (count: number) =>
     step(count)
   })
 
-interface PageTransitionProps<T> {
+export interface PageTransitionProps<T> {
   /** What the app is showing now (for the router: its location). */
   value: T
   /** Two values with the same key are the same page: no wipe between them. */
   keyOf: (value: T) => string
   /** Starts loading the next page's code while the cover comes down; the swap waits for it. */
   beforeSwap?: (value: T) => Promise<unknown>
+  /** Called once the new page is in, while the cover still hides it: close menus and modals here. */
+  onCovered?: () => void
+  /** Classes for the element that holds the page (the shell uses it to fill the column). */
+  contentClassName?: string
   /**
    * Renders a page from a value. It is called with the old value until the cover is down, and
    * only again when that value changes, so pass a stable function (declared outside the
@@ -43,12 +48,20 @@ interface PageTransitionProps<T> {
 }
 
 /**
- * The route wipe: a rust panel covers the screen, the page swaps underneath, the panel clears.
+ * The route wipe: a rust panel carrying the seal covers the screen, the page swaps underneath,
+ * the panel clears.
  * Under the cover scroll returns to the top and ScrollTrigger measures again; afterwards focus
- * moves to the new page and its heading is announced. Cover and clear are each `dur.quick`, so
- * the wipe is 0.7s. Under reduced motion there is no panel: the page crossfades over 0.2s.
+ * moves to the new page and its heading is announced. The cover takes `dur.quick` and the
+ * clear `transition.clear`, so the wipe is 0.6s. Under reduced motion there is no panel: the page crossfades over 0.2s.
  */
-export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTransitionProps<T>) {
+export function PageTransition<T>({
+  value,
+  keyOf,
+  beforeSwap,
+  onCovered,
+  contentClassName,
+  children,
+}: PageTransitionProps<T>) {
   const mode = useMotionMode()
   const [shown, setShown] = useState(value)
   const [announcement, setAnnouncement] = useState('')
@@ -58,13 +71,21 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
   const shownRef = useRef(value)
   const latest = useRef(value)
   const modeRef = useRef(mode)
+  const coveredRef = useRef(onCovered)
+  const sealRef = useRef<HTMLImageElement>(null)
   const busy = useRef(false)
   const alive = useRef(false)
   const isAlive = () => alive.current
 
   useEffect(() => {
     modeRef.current = mode
-  }, [mode])
+    coveredRef.current = onCovered
+  })
+
+  // Decode the seal now, so the first wipe does not pay for it.
+  useEffect(() => {
+    void sealRef.current?.decode().catch(() => undefined)
+  }, [])
 
   useEffect(() => {
     alive.current = true
@@ -78,6 +99,7 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
     if (busy.current || keyOf(value) === keyOf(shownRef.current)) return
     const panel = panelRef.current
     const content = contentRef.current
+    const seal = sealRef.current
     if (!panel || !content) return
     busy.current = true
     // A hook for the verify scripts: set from the first cover until the last clear.
@@ -90,6 +112,14 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
       }
       panel.style.willChange = 'transform'
       panel.style.pointerEvents = 'auto'
+      // The seal settles in as the panel arrives (opacity and a small scale, nothing else).
+      if (seal) {
+        void animate(
+          seal,
+          { opacity: [0, 1], transform: ['scale(0.92)', 'scale(1)'] },
+          { duration: dur.quick, delay: dur.instant, ease: ease.out },
+        )
+      }
       await animate(
         panel,
         { transform: ['translateY(100%)', 'translateY(0%)'] },
@@ -103,12 +133,15 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
         content.style.opacity = ''
         return
       }
+      // The seal is gone before the panel has left.
+      if (seal) void animate(seal, { opacity: 0 }, { duration: dur.instant, ease: 'linear' })
       await animate(
         panel,
         { transform: ['translateY(0%)', 'translateY(-100%)'] },
-        { duration: dur.quick, ease: ease.out },
+        { duration: transition.clear, ease: ease.out },
       )
       panel.style.transform = 'translateY(100%)'
+      if (seal) seal.style.opacity = '0'
       panel.style.willChange = ''
       panel.style.pointerEvents = ''
     }
@@ -131,6 +164,7 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
           setShown(next)
         })
         performance.mark('wipe:swapped')
+        coveredRef.current?.()
         scrollToTop()
         // The clear starts at once; the triggers are measured one frame later, while the panel is
         // still covering most of the screen, so the frame wait costs no time.
@@ -153,13 +187,20 @@ export function PageTransition<T>({ value, keyOf, beforeSwap, children }: PageTr
 
   return (
     <>
-      <div ref={contentRef}>{page}</div>
+      <div ref={contentRef} className={contentClassName}>
+        {page}
+      </div>
+      {/* The panel is the brand surface (rust gradient) carrying the seal. The seal stays in the
+          DOM, hidden, so it is loaded and decoded before the first wipe. */}
       <div
         ref={panelRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-overlay bg-rust-700"
+        data-surface="rust"
+        className="pointer-events-none fixed inset-0 z-wipe grid place-items-center"
         style={{ transform: 'translateY(100%)' }}
-      />
+      >
+        <Seal ref={sealRef} size={160} className="opacity-0" />
+      </div>
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>

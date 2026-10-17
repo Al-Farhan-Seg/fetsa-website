@@ -1,0 +1,32 @@
+/*
+ * Shell states that have no Tailwind utility. Each one is a transform, so it never triggers
+ * layout (PRD guardrail). Numbers are derived from the header tokens in tokens.css.
+ */
+
+/* Scrolled header: the bar shrinks from 4.5rem to 4rem and the seal from 56px to 48px, the
+   brand minimum. 4 / 4.5 = 0.889 and 48 / 56 = 0.857. */
+@utility header-bar-shrunk {
+  transform: scaleY(0.889);
+}
+@utility header-lockup-shrunk {
+  transform: scale(0.857);
+}
+
+/* The mobile menu's disc: a circle that always covers the viewport from any point inside it.
+   Its radius is the viewport's diagonal (the square root of 2 times the longer side, 1.415vmax),
+   so its width is twice that. It is placed by JS at the trigger's centre and scaled from there. */
+@utility menu-disc {
+  width: 283vmax;
+  height: 283vmax;
+  margin-left: -141.5vmax;
+  margin-top: -141.5vmax;
+}
+
+/* A page's first section sits under the fixed header, so its top padding is the header's height
+   plus its normal rhythm. */
+@utility pt-section-under-header {
+  padding-top: calc(var(--spacing-header) + var(--spacing-section));
+}
+@utility pt-section-tight-under-header {
+  padding-top: calc(var(--spacing-header) + var(--spacing-section-tight));
+}

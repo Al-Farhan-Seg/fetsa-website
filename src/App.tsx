@@ -1,8 +1,8 @@
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react'
 import { matchRoutes, Route, Routes, useLocation, type Location } from 'react-router-dom'
 
+import { PageShell } from '@/components/layout/PageShell'
 import { RouteFallback } from '@/components/layout/RouteFallback'
-import { PageTransition } from '@/components/motion/PageTransition'
 import { routes, type RouteId } from '@/data/routes'
 
 type Loader = () => Promise<{ default: ComponentType }>
@@ -54,24 +54,27 @@ function preloadRoute(location: Location): Promise<unknown> {
 const pathnameOf = (location: Location) => location.pathname
 
 // Declared once, outside the component: PageTransition keeps the old page as it is until the
-// wipe has covered it, and only re-renders it when the location it shows actually changes.
+// wipe has covered it, and only re-renders it when the location it shows actually changes. The
+// shell owns the one <main>; pages render their content inside it.
 const renderPage = (shown: Location) => (
-  <Suspense fallback={<RouteFallback />}>
-    <Routes location={shown}>
-      {routes.map((route) => {
-        const Page = pages[route.id]
-        return <Route key={route.id} path={route.path} element={<Page />} />
-      })}
-      {Styleguide && <Route path="/styleguide" element={<Styleguide />} />}
-    </Routes>
-  </Suspense>
+  <main id="main" tabIndex={-1}>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes location={shown}>
+        {routes.map((route) => {
+          const Page = pages[route.id]
+          return <Route key={route.id} path={route.path} element={<Page />} />
+        })}
+        {Styleguide && <Route path="/styleguide" element={<Styleguide />} />}
+      </Routes>
+    </Suspense>
+  </main>
 )
 
 export function App() {
   const location = useLocation()
   return (
-    <PageTransition value={location} keyOf={pathnameOf} beforeSwap={preloadRoute}>
+    <PageShell value={location} keyOf={pathnameOf} beforeSwap={preloadRoute}>
       {renderPage}
-    </PageTransition>
+    </PageShell>
   )
 }
