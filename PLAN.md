@@ -16,8 +16,8 @@ Phases 0, 1 and 2 are merged into `main` and pushed. Verification at the Phase 2
 | 0 | Foundations | **Done**, merged |
 | 1 | Assets | **Done**, merged. 19 photos shipped (14 on the site, 5 for Our Story), logo traced and approved, favicon set in |
 | 2 | Design system | **Done**, merged. Tokens, 20 components, dev-only `/styleguide`, `check:contrast`, `verify:styleguide`. Photo overlays (none, scrim, duotone) all kept; the choice is made per layout in Phase 7 |
-| 3 | Motion foundation (high risk) | **Built and verified; waiting on the phone measurement** (see the Phase 3 results entry) |
-| 4 | Shell | |
+| 3 | Motion foundation (high risk) | **Done**, on `phase/3-motion-foundation`, awaiting your go-ahead to merge |
+| 4 | Shell | **Next**, in a fresh session (prompt in Next) |
 | 5 | Data layer | |
 | 6 | Hero sequence (high risk) | |
 | 7 | Core pages | **Gated on `PILLARS.md`** (`npm run check:pillars` must pass) |
@@ -43,7 +43,7 @@ PRD inconsistencies still unresolved:
 | Final photo treatment per layout (the `Photo` overlay options are in the style guide) | Phase 7 |
 | Designed no-photo states for Freshers' Gala and FETSA Dinner (the `NoPhoto` tile exists) | Phase 7 to 9 |
 | Header lockup weight (about 18KB gzipped); consider the lighter mark at small header sizes | Phase 4 |
-| Real-device checks of touch targets and 60fps | Phase 3, Phase 10 |
+| Real-device checks of touch targets (60fps of the motion foundation was measured in Phase 3; the real pages and the hero need their own run) | Phase 6, Phase 10 |
 | Fonts on a real mid-range Android phone. Fallbacks are matched to Arial and Courier New, which Android does not ship, so zero layout shift is proven on Windows only. | Phase 10 |
 | The rust-gradient surface is covered by `check:contrast` only; axe cannot sample gradients | Phase 10 (a human pass) |
 | Photo `consent` lives in the manifest; the removal route is the contact-page email | Phase 8 |
@@ -57,13 +57,21 @@ PRD inconsistencies still unresolved:
 
 ## Next
 
-**Phase 3, Motion foundation.** Scope (PRD): Lenis and GSAP setup, `useGSAP` patterns, the wrapper library (`Reveal`, `SplitHeading`, `Parallax`, `Counter`, `Marquee`, `MagneticButton`, `PageTransition`), reduced-motion handling. Exit: wrappers demoed on `/styleguide`, no ScrollTrigger leaks across routes, reduced motion verified, 60fps on a real mid-range device.
+**Phase 4, Shell.** Scope (PRD): Header, mobile overlay menu, footer, route transitions, 404. Exit: navigation works across all routes; transition under 0.8s; scroll and ScrollTrigger reset correctly on route change. The route wipe, scroll reset, focus move and announcement already exist from Phase 3 (`PageTransition`); Phase 4 restyles the panel (the seal), builds the Header and menu, and measures the wipe on real pages.
 
-You will be asked for one thing during this phase: a real Android phone on the same Wi-Fi as this computer, to open the dev server and read the frame rate. The session will tell you exactly what to run and look at.
+Carry into Phase 4: the wipe has about 30ms of headroom, so measure it with the real Header and Footer mounted; the mobile menu calls `lockScroll()` and `unlockScroll()` and traps focus; the header lockup weight (about 18KB gzipped) is an open item; a skip link on every page; the nav scroll state uses a single ScrollTrigger.
 
-### Phase 3 start prompt: used, removed
+### Start prompt for the Phase 4 session
 
-Phase 3 started 2026-10-17 and is in progress on `phase/3-motion-foundation`. The Phase 4 start prompt is added here when Phase 3 closes.
+Open a new Claude Code session in this folder and paste:
+
+```
+Read CLAUDE.md, PLAN.md (the Phase 3 results and the Next section), PRODUCT.md and docs/PRD.md (Page Specifications for navigation, the "Motion & Animation Specification", "Technical Architecture & Conventions" and "Performance, Accessibility & SEO Targets"). We are on Phase 4: Shell. Phases 0 to 3 are done; Phase 3 is on phase/3-motion-foundation and may or may not be merged into main yet, so check and tell me.
+
+Say at the start whether superpowers and impeccable are loaded; if superpowers is not, follow the PRD's written procedure by hand and tell me.
+
+Cut `phase/4-shell` from an up-to-date main (if Phase 3 is not merged, stop and ask me first). Plan first and do not build: use impeccable `shape` for the Header, mobile overlay menu, footer and 404, and `animate` for the menu and wipe motion. Write the plan into PLAN.md as a dated entry with each decision as a numbered question (recommendation, alternative, empty `Answer: _` line), and keep it short. Show me the plan and wait for my answers before building. Do not run npm run check:pillars work: the shell does not depend on the pillars. When the phase closes, run npm run verify, push the branch, record the results in PLAN.md, and give me the start prompt for Phase 5. Do not start Phase 5 in this session.
+```
 
 ---
 
@@ -97,7 +105,7 @@ Phase 3 started 2026-10-17 and is in progress on `phase/3-motion-foundation`. Th
 
 ## 2026-10-17 — Phase 3 results
 
-**Status: built, `npm run verify` green, branch pushed. Not closed: the real-phone frame rate (decision 13) is the one open exit criterion.** Branch `phase/3-motion-foundation`, 9 commits ahead of `main`, not merged.
+**Status: done. `npm run verify` green, real-phone frame rate measured, branch pushed.** Branch `phase/3-motion-foundation`, not merged: waiting for Al-Farhan's go-ahead.
 
 **Verified (`npm run verify`, exit 0):** lint; typecheck; build with `check:tokens` (16 values), `check:contrast` (42 pairs), `check:images`; `check:bundle`; 54 of 54 route checks at 360, 768 and 1440px, CLS 0; style guide (keyboard 175 stops with a ring on each, axe 0 violations at rest, after the motion has played and under reduced motion, Marquee pause works from the keyboard, parallax moves only when allowed); `verify:motion` (25 round trips, 15 rapid bursts, 10 back/forward steps, 10 reduced-motion flips: every ScrollTrigger, ticker callback and scroll listener count returned to baseline, one Lenis, no orphans). The verifier was itself verified: a deliberately leaky component made it fail on all three counters, then was removed.
 
@@ -116,7 +124,7 @@ Phase 3 started 2026-10-17 and is in progress on `phase/3-motion-foundation`. Th
 - The SplitHeading hides its text until split, so a hero `h1` is not an LCP candidate until the script runs. Phase 6 decides this for the hero.
 - Lighthouse has still not been run (nothing real to score yet).
 
-**Phone measurement (Al-Farhan):** same Wi-Fi; `ipconfig` for the Wi-Fi IPv4 address; `npm run dev` (allow Node on Private networks if asked); in Chrome on the phone open `http://<ip>:5173/styleguide?fps` (use the port the dev server prints; stale servers may have moved it). Battery saver off, charge above 50%. Tap "Run scroll test" three times and "Record 20s thumb scroll" once, tapping "Copy result" after each, and paste the worst run with the phone model, Chrome version and refresh rate. If a run is marginal, `npm run build:device` then `npm run preview:device` and repeat on that URL.
+**Real phone (Al-Farhan, dev server over the LAN, `?fps`):** PASS on the 20-second thumb scroll. Android 10, Chrome 155 (the user agent masks the model), 60Hz, 360x720 at DPR 3, touch, development build: 1186 frames, median 16.7ms, p95 16.8ms, worst 33.6ms (one dropped frame), jank 0.9%, no frame over 50ms, no long animation frames. Only the thumb-scroll run was supplied; the three scripted scroll-test runs were not, and the phone model is not recorded. Because this was the slower dev build, a production build should do at least as well. The real pages and the hero still need their own run (Phase 6 and 10).
 
-**Phase 4 start prompt:** added here when Phase 3 closes.
+**Phase 4 start prompt:** in the Next section above.
 
