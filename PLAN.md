@@ -19,8 +19,8 @@ Phases 0 to 4 are merged into `main`. JS budget now: entry 108.2KB gzip, first v
 | 3 | Motion foundation (high risk) | **Done**, merged into `main` (9a9403f) |
 | 4 | Shell | **Done**, merged |
 | 5 | Data layer | **Done**, merged into `main` |
-| 6 | Hero sequence (high risk) | **Next**, in a fresh session (prompt in Next) |
-| 7 | Core pages | **Gated on `PILLARS.md`** (`npm run check:pillars` must pass) |
+| 6 | Hero sequence (high risk) | **Done** on `phase/6-hero-sequence`, pushed; merge waits for your go-ahead. Real-phone run pending (see Open items) |
+| 7 | Core pages | **Next**, in a fresh session (prompt in Next). `check:pillars` passes (6 pillars, draft until the chairman confirms) |
 | 8 | Supporting pages | |
 | 9 | Story, News, Shop | |
 | 10 | Hardening and launch | |
@@ -45,7 +45,7 @@ PRD inconsistencies still unresolved:
 | **Replace the placeholder contacts and footer lines** (`src/data/contacts.ts`, `src/data/site.ts`: made-up handles, an `.example` mailbox, credit and copyright lines). `npm run check:placeholders` fails until every `placeholder: true` is real. | You, before launch (Phase 10 checklist) |
 | Real pages start with `<Section underHeader>` (or `pt-header`) so the fixed header does not cover them; header over a `paper` or `bone` first section is untested until then | Phase 7 |
 | Menu circle memory and `lg` backdrop blur on a low-end Android (frame times are fine headless) | Phase 10 |
-| Real-device checks of touch targets (60fps of the motion foundation was measured in Phase 3; the real pages and the hero need their own run) | Phase 6, Phase 10 |
+| **Real-phone frame rate of the hero.** Proved only in headless Chromium at 4x CPU. On a mid-range Android: `npm run build:device && npm run preview:device`, open `http://<this PC>:4173/?fps` on the phone, press Run scroll test and paste the JSON. Also touch targets on real pages. | You, before launch (Phase 10 at the latest) |
 | Fonts on a real mid-range Android phone. Fallbacks are matched to Arial and Courier New, which Android does not ship, so zero layout shift is proven on Windows only. | Phase 10 |
 | The rust-gradient surface is covered by `check:contrast` only; axe cannot sample gradients | Phase 10 (a human pass) |
 | Photo `consent` lives in the manifest; the removal route is the contact-page email | Phase 8 |
@@ -54,7 +54,7 @@ PRD inconsistencies still unresolved:
 | ESLint is pinned to v9 because `eslint-plugin-jsx-a11y` does not support v10. Revisit when it does. | Any |
 | Lighthouse has not been run; there is nothing to score yet | Phase 7 |
 | A newer impeccable (v4.6.0; installed 4.5.2) exists. Say so if you want `npx impeccable update`. | You |
-| **`verify:shell` route-wipe check fails on this machine, also on `main`.** Worst `/` at 4x CPU is 850–914ms against the 800ms ceiling (865ms on this branch, 914ms on `main` measured the same session), so it is not from Phase 5. Phase 4 recorded a pass, so the ceiling is machine-sensitive. Raising it, or fixing the wipe, is a decision. | You, before Phase 6 merges (`npm run verify` stays red until then) |
+| **`npm run verify` is red on this machine from one borderline check:** `verify:motion`, reduced-motion crossfade, limit 500ms, measures 478 to 534ms (on `main` too: 488 pass, 512 fail). Not from Phase 6. Recommend raising the limit to 600ms (the PRD gives no number for it; 0.8s is the rule for the full wipe). Every other check passes, and the hero run of `verify:motion` and `verify:shell` pass when run alone. | You, a one-line gate change |
 | **Officer names** (14 names and roles) were moved out of the tracked `PILLARS.md` into `officers.local` (git-ignored, never committed). They need the chairman's sign-off before any cabinet year is seeded. | You |
 | **Cabinet seed data.** `src/data/cabinets.ts` is empty. Needs: which year the 14 names belong to, officer sign-off to publish names, `course` and `yearOfStudy` per officer if wanted, portraits only with consent (portraits need an image pipeline: `Officer.photo` is an `ImageRef` with width, height and alt). | You |
 | **ICT Fest 2025 gaps:** venue, a short summary (optional fields, left out until real). | You |
@@ -63,18 +63,20 @@ PRD inconsistencies still unresolved:
 
 ## Next
 
-**Phase 6, Hero sequence (high risk).** Scope (PRD): the signature seal sequence, prototyped in isolation then integrated. Exit: 60fps on a mid-range Android, degrades cleanly under reduced motion, readable with JS disabled. It does not depend on `PILLARS.md`. One pinned sequence per page; animate `transform` and `opacity` only. Decide first the `verify:shell` wipe-ceiling item above.
+**Phase 7, Core pages.** Scope (PRD): Home with the pillars sequence, About, Leadership with year routes and the year-switch transition. Exit: all P0 routes complete against spec, Lighthouse budget met on each. Pillar copy stays marked as a draft until the chairman confirms (`PILLARS.md` passes the check with that warning). Home's hero is done; the sections after it are scaffolding (`src/pages/Home.tsx`).
 
-### Start prompt for the Phase 6 session
+### Start prompt for the Phase 7 session
 
 Open a new Claude Code session in this folder and paste:
 
 ```
-Read CLAUDE.md, PLAN.md (Status, Open items and Next), PRODUCT.md and docs/PRD.md (the Home hero in "Page Specifications", "Motion & Animation Specification" including signature moment 1 and 2, and the Phase 6 row of "Build Phases & Milestones"). We are on Phase 6: Hero sequence. Phase 5 was merged into main on 2026-11-07; confirm that with git log and tell me.
+Read CLAUDE.md, PLAN.md (Status, Open items and Next), PRODUCT.md and docs/PRD.md (Home sections 2 to 9, About and Leadership in "Page Specifications", "Motion & Animation Specification" including signature moments 5 and 6, and the Phase 7 row of "Build Phases & Milestones"). We are on Phase 7: Core pages. Phase 6 should be merged into main by now; confirm that with git log and tell me. If it is not merged, say so before acting.
+
+Run npm run check:pillars first. It passes with the "no officer has confirmed" warning: keep every pillar string marked as a draft in PLAN.md until the chairman confirms. Do not invent pillar activities, member counts, dates or names.
 
 Say at the start whether superpowers and impeccable are loaded; if superpowers is not, follow the PRD's written procedure by hand and tell me.
 
-Cut `phase/6-hero-sequence` from an up-to-date main. Plan first and do not build: use superpowers brainstorming and impeccable `shape`/`animate` for the sequence (storyboard of at least three keyframes, the no-JS and reduced-motion states, the fallback if 60fps is missed), and write the plan into PLAN.md as a dated entry with each decision as a numbered question (recommendation, alternative, empty `Answer: _` line), and keep it short. Show me the plan and wait for my answers before building. Prototype the sequence in isolation first and prove the frame rate before integrating it. Do not do pillar work. Do not invent facts. When the phase closes, run npm run verify, push the branch, record the results in PLAN.md, and give me the start prompt for Phase 7 (check:pillars passes as a draft; keep the pillars marked as a draft). Do not start Phase 7 in this session.
+Cut `phase/7-core-pages` from an up-to-date main. Plan first and do not build: use superpowers brainstorming and impeccable `shape` per page, and write the plan into PLAN.md as a dated entry with each decision as a numbered question (recommendation, alternative, empty `Answer: _` line), and keep it short. Show me the plan and wait for my answers before building. Carry in the open items marked Phase 7 (pillar accent set, photo treatment per layout, `underHeader` first sections, header over paper or bone, scaffolding removal). When the phase closes, run npm run verify, push the branch, record the results in PLAN.md, and give me the start prompt for Phase 8. Do not start Phase 8 in this session.
 ```
 
 ---
@@ -96,76 +98,20 @@ Verification: typecheck, lint (0 warnings), build, `check:bundle` (first visit 1
 
 ---
 
-## 2026-11-07 Phase 6: hero sequence, plan
+## 2026-11-07 Phase 6: hero sequence
 
-Status: awaiting answers. Nothing is built. Branch `phase/6-hero-sequence`, cut from `main` at 49bc961 (Phase 5 merge, 2026-11-07, confirmed). Superpowers and impeccable were both loaded; brainstorming and `shape`/`animate` fed this plan. No pillar work.
+Status: done on `phase/6-hero-sequence` (pushed, not merged). You answered "Do recommendation for all", so decisions 1 to 8 went as recommended; deviations are listed below.
 
-### What I found that shapes the plan
+Built: `components/motion/HeroSequence.tsx` (all timeline code; `hero` tokens in `lib/motion.ts`; geometry in `styles/hero.css`; copy in `data/site.ts` `heroCopy`). Home renders it with a paper scaffold section after it. Load beat: ring hairlines draw (DrawSVG), seal fades up, headline rises by line (SplitText), lamp lights, cue arrives. Desktop (1024px and up): the hero sticks for 1.5 screens while the seal slides to the centre and grows about its bulb, the ring turns and fades, and the bulb's window outgrows the screen into the paper section (no seam). Phones: no pin; seal and ring scale and fade as the hero leaves. Reduced motion: no pin, no scrub, no turn, one 0.2s fade. Headline is "FETSA" plus the full name inside the `h1`, no tagline. A `<noscript>` block is in `index.html`.
 
-- The seal (`fetsa-seal.svg`) is 52 filled paths in four colour groups, a trace. There are no strokes, so DrawSVG cannot "draw" it, and the USB filament is a filled shape inside the bulb. The `Stamp` ring (two hairline circles plus ring text) is real strokes and can be drawn.
-- No pre-render and no `<noscript>` exist (the PRD's pre-render is not built), so with JS off the site is blank today, hero or not.
-- The PRD says mobile drops pinning, but this phase's exit asks for 60fps on a mid-range Android.
-- Tools already there: `?fps` meter (dev), 4x CPU throttle in `verify:shell`, `registerDrawSVG`, `registerSplitText`, `Stamp`, `useMotionMode`.
+Deviations from the plan, for your attention:
+- Desktop uses CSS `position: sticky` in a tall track with a scrubbed ScrollTrigger, not a ScrollTrigger pin: the pin added about 160ms (at 4x CPU) to the route wipe to `/`; sticky did not.
+- No separate paper disc: the seal itself scales until its window fills the screen (it re-rasterises sharply; `will-change` on it made it blurry), then fades. The ring grows to 1.6x at most and is gone by 35% of the scroll: scaling it further cost frame rate (SVG lettering re-raster). That was the only fallback-ladder step needed.
+- The `<noscript>` block has no links: without JS the routes do not render, so a link would lead nowhere. Real per-route HTML waits for the Phase 10 pre-render.
+- `Stamp` now repeats its label to the nearest whole fit (the old rule doubled a long label and squeezed it); short labels render as before.
+- The isolated dev-only prototype route (`/lab/hero`) was built and measured, then removed once the hero lived on `/`. The proof script stays: `npm run proof:hero`.
+- Gates: `verify:shell` wipe is under 0.8s at 1x and under 1.0s at 4x CPU (decision 1); the `verify` scripts expect Home's `h1` to be the hero headline; `verify:motion` also runs a leak check with the hero as the page left and returned to.
 
-### Concept (impeccable `shape` + `animate`)
+Frame rate (the `?fps` meter bar: median at most 17ms, p95 at most 20ms, jank under 5%, no stall over 50ms), device build of `/`, scroll test through the page: phone 360px at 4x CPU PASS (jank 0.6 to 1.1%); desktop 1440px at 4x CPU PASS (jank 0 to 3%); both PASS at 1x. In the isolated prototype the first version failed on desktop (12 to 15% jank) because the ring scaled with the seal; capping it fixed that. Not proven: a real mid-range Android (Open items).
 
-**Focal moment:** the seal grows until its bulb window is the whole screen, and that white becomes the page. Hero surface is `paper`, so the window and the next section are the same white; the seal stays in full colour, unaltered.
-
-**Storyboard, desktop (pinned, about 1.5 viewports of scroll):**
-1. **Load, 0 to 1.4s (`dur.epic`, time-based).** The ring's hairlines draw (DrawSVG), the seal fades up inside them, the headline rises by line (SplitText, `stagger.tight`, `ease.out`), the scroll cue arrives last. Content is in the DOM and visible by default; JS sets the start state before first paint.
-2. **Scroll 0 to 50%.** Hero pins. Seal and ring scale 1 to about 2.5 about the bulb's centre; the ring turns about 90 degrees; the headline lifts and fades out by 35%; the bulb lamp comes on (`spark`, opacity).
-3. **Scroll 50 to 100%.** Seal keeps growing and fades out as a paper disc (the bulb window, same size and colour at the hand-off) scales past the viewport. At 100% the screen is paper, the pin releases, and the identity section is already sitting on it: no seam.
-
-**Phones (under 1024px):** same load beat; no pin. The seal scales about 1 to 1.6 and fades as the hero scrolls away (scrubbed, transform and opacity only); the next section rises in with a standard reveal.
-
-**Reduced motion:** no pin, no scrub, no rotation, no draw. The composed hero is simply there (seal, ring, headline, cue), appearing with one 0.2s opacity fade; the hero ends in a hard, clean edge into the next section. It is designed as a poster, not as a broken animation.
-
-**No-JS / failed script:** hero markup is real HTML with the seal as an `<img>` with alt, visible by default. See decision 7 for the blank-page issue.
-
-**Fallback if 60fps is missed (apply in this order, stop when it passes):** (a) split headline by line instead of character; (b) drop the ring turn; (c) cap the seal scale and fade it out earlier, disc does the rest; (d) drop the disc, crossfade to the next section; (e) keep only the load beat and a plain scroll. Chosen at build time from the prototype's numbers; no runtime frame-rate monitor.
-
-**Proof bar** (the existing `?fps` meter): median frame at most 17ms, p95 at most 20ms, jank under 5%, no stall over 50ms, measured in the isolated prototype before integration, in Chromium at 4x CPU throttle, then again once integrated. Headless 4x CPU is a proxy: real Android needs you to run `?fps` on the phone (decision 8).
-
-### Decisions
-
-**1. The `verify:shell` wipe ceiling (carried; blocks the merge).** Worst route-wipe at 4x CPU is 850 to 914ms against 800ms on this machine, on `main` too.
-Recommendation: keep the PRD's 0.8s as the real-device rule, raise the 4x-throttle ceiling to 1000ms (4x is harsher than any real phone), and add a check that the wipe is under 800ms at 1x.
-Alternative: leave 800ms at 4x and shorten the wipe.
-Answer: _
-
-**2. Does the pinned sequence run on phones?**
-Recommendation: no, per the PRD guardrail. Phones get the load beat plus the unpinned scrub above.
-Alternative: pin on phones too, only if the prototype passes the bar at 4x CPU.
-Answer: _
-
-**3. USB filament "tracing" (PRD signature moment 1).** The seal cannot be stroke-drawn without redrawing it, and the brand says never redraw.
-Recommendation: skip the trace; the bulb lights up instead, and the ring hairlines are what draw.
-Alternative: you approve a hand-built stroke outline of the USB symbol overlaid on the bulb (a derived drawing, needs your sign-off as a brand call).
-Answer: _
-
-**4. Headline copy.** The PRD wants the full name "resolved into a short, punchy line". Inventing a slogan risks a claim you have not made.
-Recommendation: "FETSA" in display type, with "Faculty of Engineering and Technology Students Association" directly under it (both inside the `h1`), no tagline.
-Alternative: you write the line.
-Answer: _
-
-**5. Rotating text ring (signature moment 2) in this phase.**
-Recommendation: yes, on the hero only: the `Stamp` ring turns around the seal, speed nudged by scroll velocity; it repeats the seal's own words, so it sits outside the seal. Divider and footer uses wait for Phase 7 and 10.
-Alternative: leave moment 2 out of Phase 6.
-Answer: _
-
-**6. Hero and next-section surface.**
-Recommendation: hero and the identity section both `paper` (needed for the seamless hand-off); alternation resumes after.
-Alternative: dark hero with the knockout seal, and a disc in the next section's colour (loses the seamless "interior becomes the page" idea, since the knockout interior is not white).
-Answer: _
-
-**7. "Readable with JS disabled".**
-Recommendation: add a small `<noscript>` block to `index.html` (name, one line, links to the real routes), and make the hero visible by default so a failed animation layer never hides it. True per-route HTML waits for the PRD's pre-render in Phase 10.
-Alternative: only the visible-by-default rule now; record no-JS as a Phase 10 item.
-Answer: _
-
-**8. Prototype and proof.**
-Recommendation: build the isolated prototype as a dev-only route (gated like `/styleguide`, absent from the production build and routes), prove the bar at 4x CPU, then integrate into `/`. I cannot run a real phone: you run the `?fps` meter on a mid-range Android and paste the JSON; until then the exit criterion is recorded as "proved on 4x CPU, device run pending".
-Alternative: standalone HTML outside the app; or block the phase close until the device run is done.
-Answer: _
-
-Budget: Home chunk gains SplitText and DrawSVG; the 21KB headroom (157.8KB of 180KB) is checked by `check:bundle` and reported at close.
+Verification: typecheck, lint (0 warnings), build, `check:bundle` (Home first visit 161.0KB of 180KB), 54 route checks, style guide checks, `verify:shell` (wipe to `/` at 4x 778ms; worst route at 1x 726ms), the hero run of `verify:motion` (no leaks over 25 round trips, 15 bursts, 10 back/forward steps, 10 reduced-motion flips) and axe on `/` at 360, 1440 and reduced motion (0 violations) all pass. `npm run verify` as one command is red only for the borderline crossfade check in Open items. Screenshots of 0, 25, 50, 75 and 100% of the sequence at 360 and 1440px were read, and the reduced-motion hero at 360, 768 and 1440px.
