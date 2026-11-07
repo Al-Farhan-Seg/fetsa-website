@@ -93,3 +93,79 @@ Deviations from the PRD types, for your attention:
 - `Pillar.accent` is optional (the six pillars carry none and no icon until Phase 7 fixes the accent set); `EventItem.category` is a plain string until the real categories are known.
 
 Verification: typecheck, lint (0 warnings), build, `check:bundle` (first visit 157.8KB, unchanged: nothing imports the new modules yet), 54 route checks, style guide and motion leak checks all pass. `verify:shell` fails one check, the pre-existing route-wipe ceiling (see Open items). No pages changed, so there is nothing new to screenshot.
+
+---
+
+## 2026-11-07 Phase 6: hero sequence, plan
+
+Status: awaiting answers. Nothing is built. Branch `phase/6-hero-sequence`, cut from `main` at 49bc961 (Phase 5 merge, 2026-11-07, confirmed). Superpowers and impeccable were both loaded; brainstorming and `shape`/`animate` fed this plan. No pillar work.
+
+### What I found that shapes the plan
+
+- The seal (`fetsa-seal.svg`) is 52 filled paths in four colour groups, a trace. There are no strokes, so DrawSVG cannot "draw" it, and the USB filament is a filled shape inside the bulb. The `Stamp` ring (two hairline circles plus ring text) is real strokes and can be drawn.
+- No pre-render and no `<noscript>` exist (the PRD's pre-render is not built), so with JS off the site is blank today, hero or not.
+- The PRD says mobile drops pinning, but this phase's exit asks for 60fps on a mid-range Android.
+- Tools already there: `?fps` meter (dev), 4x CPU throttle in `verify:shell`, `registerDrawSVG`, `registerSplitText`, `Stamp`, `useMotionMode`.
+
+### Concept (impeccable `shape` + `animate`)
+
+**Focal moment:** the seal grows until its bulb window is the whole screen, and that white becomes the page. Hero surface is `paper`, so the window and the next section are the same white; the seal stays in full colour, unaltered.
+
+**Storyboard, desktop (pinned, about 1.5 viewports of scroll):**
+1. **Load, 0 to 1.4s (`dur.epic`, time-based).** The ring's hairlines draw (DrawSVG), the seal fades up inside them, the headline rises by line (SplitText, `stagger.tight`, `ease.out`), the scroll cue arrives last. Content is in the DOM and visible by default; JS sets the start state before first paint.
+2. **Scroll 0 to 50%.** Hero pins. Seal and ring scale 1 to about 2.5 about the bulb's centre; the ring turns about 90 degrees; the headline lifts and fades out by 35%; the bulb lamp comes on (`spark`, opacity).
+3. **Scroll 50 to 100%.** Seal keeps growing and fades out as a paper disc (the bulb window, same size and colour at the hand-off) scales past the viewport. At 100% the screen is paper, the pin releases, and the identity section is already sitting on it: no seam.
+
+**Phones (under 1024px):** same load beat; no pin. The seal scales about 1 to 1.6 and fades as the hero scrolls away (scrubbed, transform and opacity only); the next section rises in with a standard reveal.
+
+**Reduced motion:** no pin, no scrub, no rotation, no draw. The composed hero is simply there (seal, ring, headline, cue), appearing with one 0.2s opacity fade; the hero ends in a hard, clean edge into the next section. It is designed as a poster, not as a broken animation.
+
+**No-JS / failed script:** hero markup is real HTML with the seal as an `<img>` with alt, visible by default. See decision 7 for the blank-page issue.
+
+**Fallback if 60fps is missed (apply in this order, stop when it passes):** (a) split headline by line instead of character; (b) drop the ring turn; (c) cap the seal scale and fade it out earlier, disc does the rest; (d) drop the disc, crossfade to the next section; (e) keep only the load beat and a plain scroll. Chosen at build time from the prototype's numbers; no runtime frame-rate monitor.
+
+**Proof bar** (the existing `?fps` meter): median frame at most 17ms, p95 at most 20ms, jank under 5%, no stall over 50ms, measured in the isolated prototype before integration, in Chromium at 4x CPU throttle, then again once integrated. Headless 4x CPU is a proxy: real Android needs you to run `?fps` on the phone (decision 8).
+
+### Decisions
+
+**1. The `verify:shell` wipe ceiling (carried; blocks the merge).** Worst route-wipe at 4x CPU is 850 to 914ms against 800ms on this machine, on `main` too.
+Recommendation: keep the PRD's 0.8s as the real-device rule, raise the 4x-throttle ceiling to 1000ms (4x is harsher than any real phone), and add a check that the wipe is under 800ms at 1x.
+Alternative: leave 800ms at 4x and shorten the wipe.
+Answer: _
+
+**2. Does the pinned sequence run on phones?**
+Recommendation: no, per the PRD guardrail. Phones get the load beat plus the unpinned scrub above.
+Alternative: pin on phones too, only if the prototype passes the bar at 4x CPU.
+Answer: _
+
+**3. USB filament "tracing" (PRD signature moment 1).** The seal cannot be stroke-drawn without redrawing it, and the brand says never redraw.
+Recommendation: skip the trace; the bulb lights up instead, and the ring hairlines are what draw.
+Alternative: you approve a hand-built stroke outline of the USB symbol overlaid on the bulb (a derived drawing, needs your sign-off as a brand call).
+Answer: _
+
+**4. Headline copy.** The PRD wants the full name "resolved into a short, punchy line". Inventing a slogan risks a claim you have not made.
+Recommendation: "FETSA" in display type, with "Faculty of Engineering and Technology Students Association" directly under it (both inside the `h1`), no tagline.
+Alternative: you write the line.
+Answer: _
+
+**5. Rotating text ring (signature moment 2) in this phase.**
+Recommendation: yes, on the hero only: the `Stamp` ring turns around the seal, speed nudged by scroll velocity; it repeats the seal's own words, so it sits outside the seal. Divider and footer uses wait for Phase 7 and 10.
+Alternative: leave moment 2 out of Phase 6.
+Answer: _
+
+**6. Hero and next-section surface.**
+Recommendation: hero and the identity section both `paper` (needed for the seamless hand-off); alternation resumes after.
+Alternative: dark hero with the knockout seal, and a disc in the next section's colour (loses the seamless "interior becomes the page" idea, since the knockout interior is not white).
+Answer: _
+
+**7. "Readable with JS disabled".**
+Recommendation: add a small `<noscript>` block to `index.html` (name, one line, links to the real routes), and make the hero visible by default so a failed animation layer never hides it. True per-route HTML waits for the PRD's pre-render in Phase 10.
+Alternative: only the visible-by-default rule now; record no-JS as a Phase 10 item.
+Answer: _
+
+**8. Prototype and proof.**
+Recommendation: build the isolated prototype as a dev-only route (gated like `/styleguide`, absent from the production build and routes), prove the bar at 4x CPU, then integrate into `/`. I cannot run a real phone: you run the `?fps` meter on a mid-range Android and paste the JSON; until then the exit criterion is recorded as "proved on 4x CPU, device run pending".
+Alternative: standalone HTML outside the app; or block the phase close until the device run is done.
+Answer: _
+
+Budget: Home chunk gains SplitText and DrawSVG; the 21KB headroom (157.8KB of 180KB) is checked by `check:bundle` and reported at close.
