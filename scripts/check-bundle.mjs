@@ -7,6 +7,9 @@
 // statically imports. Chunks reached only by a dynamic import() are deferred and counted
 // separately. Sizes are gzip level 9, the same measure Vite prints.
 //
+//   Chunks that only a route loads after it renders (deferred) count toward that route's
+//   `all reachable` figure, not as a first visit.
+//
 //   fails if  the entry alone is over 180KB
 //             any route's first visit is over 180KB (the PRD target)
 //             all JS a route can ever load is over 250KB (the PRD hard ceiling)
@@ -64,7 +67,12 @@ const total = (names) => [...names].reduce((sum, name) => sum + size[name], 0)
 const kb = (bytes) => `${(bytes / 1000).toFixed(1)}KB`
 const label = (name) => name.replace(/-[\w-]{8}\.js$/, '')
 
-const routes = [...closure([entryName], dynamicImports)].filter((name) => !entry.has(name))
+// A route is a chunk the entry (or its static chunks) loads on navigation. A chunk that only a
+// route loads, after it has rendered (Home's below-the-fold sections), is deferred: it is not a
+// first visit, so it is held to the reachable ceiling through its route's `all reachable` figure.
+const routes = [...new Set([...entry].flatMap((name) => dynamicImports(name)))].filter(
+  (name) => !entry.has(name),
+)
 const rows = []
 for (const name of routes) {
   const first = new Set([...entry, ...closure([name], staticImports)])

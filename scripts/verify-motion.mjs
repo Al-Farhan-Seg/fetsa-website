@@ -321,7 +321,9 @@ try {
     const announced = await page.evaluate(
       () => document.querySelector('[role="status"]')?.textContent,
     )
-    const limit = reduce ? 500 : transitionCeilingMs
+    // The crossfade is 0.2s out and 0.2s in; the PRD gives no ceiling for it. 500ms flaked at
+    // 478 to 534ms on this machine (Phase 7 decision 1), so the ceiling is 600ms.
+    const limit = reduce ? 600 : transitionCeilingMs
     const problems5 = []
     if (scrolledFirst < 1000) problems5.push(`test setup: only scrolled to ${scrolledFirst}`)
     if (run.ms > limit)

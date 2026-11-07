@@ -32,8 +32,15 @@ const routes = [...source.matchAll(/path:\s*'([^']+)',\s*title:\s*'([^']+)'/g)].
 const site = readFileSync('src/data/site.ts', 'utf8')
 const home = routes.find((route) => route.url === '/')
 if (home) {
-  home.title = `${site.match(/name:\s*'([^']+)'/)?.[1] ?? 'FETSA'} ${site.match(/fullName:\s*'([^']+)'/)?.[1] ?? ''}`.trim()
+  home.title =
+    `${site.match(/name:\s*'([^']+)'/)?.[1] ?? 'FETSA'} ${site.match(/fullName:\s*'([^']+)'/)?.[1] ?? ''}`.trim()
 }
+// Leadership is one page for every year (Phase 7): its h1 is "Leadership", not the route-table title.
+const leadershipYear = routes.find(
+  (route) => route.url.startsWith('/leadership/:') || /\/leadership\/\d{4}/.test(route.url),
+)
+const leadershipPage = routes.find((route) => route.url === '/leadership')
+if (leadershipYear && leadershipPage) leadershipYear.title = leadershipPage.title
 if (routes.length === 0) {
   console.error('No routes parsed from src/data/routes.ts')
   process.exit(1)
@@ -120,7 +127,9 @@ try {
       await page.waitForTimeout(250)
 
       const result = await page.evaluate(() => ({
-        h1: [...document.querySelectorAll('h1')].map((h) => h.getAttribute('aria-label') ?? h.textContent),
+        h1: [...document.querySelectorAll('h1')].map(
+          (h) => h.getAttribute('aria-label') ?? h.textContent,
+        ),
         mains: document.querySelectorAll('main').length,
         overflow: document.documentElement.scrollWidth > window.innerWidth,
         cls: window.__cls,

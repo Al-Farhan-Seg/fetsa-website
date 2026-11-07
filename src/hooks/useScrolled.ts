@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 
+/** Further than any page scrolls; see the trigger below. */
+const MAX_PAGE_PX = 10_000_000
+
 /**
  * True once the page has scrolled past `offset` pixels: the header's solid state. One
  * ScrollTrigger (PRD), created after first paint through a dynamic import so GSAP stays out of
@@ -18,7 +21,10 @@ export function useScrolled(offset: number): boolean {
       const ScrollTrigger = registerScrollTrigger()
       const trigger = ScrollTrigger.create({
         start: offset,
-        end: 'max',
+        // Not 'max': that is measured when the trigger is made, and on a lazy page loaded
+        // directly the page is still the short fallback then, so the header went transparent
+        // again past that height (found in Phase 7, on /about). A page is never this tall.
+        end: MAX_PAGE_PX,
         onToggle: (self) => {
           setScrolled(self.isActive)
         },
