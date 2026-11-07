@@ -49,8 +49,8 @@ export interface Pillar {
   id: string
   title: string
   summary: string
-  /** A token name from the section accent set (decided in Phase 7), never a raw hex. */
-  accent: string
+  /** A token name from the section accent set, never a raw hex. Omitted until Phase 7 fixes the set. */
+  accent?: string
   icon?: string
   body?: string
 }
