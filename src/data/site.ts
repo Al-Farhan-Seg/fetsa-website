@@ -24,3 +24,14 @@ export const notFoundCopy = {
   line: 'Nothing lives at',
   hint: 'Try one of these.',
 } as const
+
+/**
+ * The Home hero (Phase 6, decisions 4 and 5). The full name is the association's real name; there
+ * is no tagline, since a slogan would be a claim nobody at FETSA has made. The ring repeats the
+ * words the seal carries, so it sits outside the seal.
+ */
+export const heroCopy = {
+  fullName: 'Faculty of Engineering and Technology Students Association',
+  ring: 'Faculty of Engineering and Technology · Students Association',
+  cue: 'Scroll',
+} as const

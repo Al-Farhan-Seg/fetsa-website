@@ -15,6 +15,8 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 // A full circle of RADIUS 80 about (100, 100), starting at its left edge and running clockwise.
 const RING_PATH = 'M20 100a80 80 0 1 1 160 0a80 80 0 1 1 -160 0'
 const SEPARATOR = ' · '
+// About how many mono capitals fit round the ring at its type size; the label repeats to the nearest whole fit.
+const RING_CAPACITY = 72
 
 /**
  * The seal's ring as a repeatable device: two hairline circles with mono caps running between
@@ -24,7 +26,7 @@ const SEPARATOR = ' · '
 export function Stamp({ label, children, className }: StampProps) {
   const pathId = useId()
   const unit = label.toUpperCase() + SEPARATOR
-  const text = unit.repeat(Math.max(1, Math.ceil(64 / unit.length)))
+  const text = unit.repeat(Math.max(1, Math.round(RING_CAPACITY / unit.length)))
 
   return (
     <div aria-hidden className={cn('relative aspect-square text-fg', className)}>

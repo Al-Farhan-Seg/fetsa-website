@@ -70,3 +70,20 @@ export const transition = {
   ceiling: 0.8,
   clear: 0.25,
 } as const
+
+/**
+ * The hero seal sequence (PRD signature moment 1). JS only. `rotate` is degrees of ring turn over
+ * the scroll; `idleTurn` is degrees per second and `spin` how many more at `scroll.boostVelocity`.
+ * `pinLength` is how long the desktop pin lasts, in viewport heights.
+ */
+export const hero = {
+  pinLength: 1.5,
+  rotate: 90,
+  idleTurn: 6,
+  spin: 120,
+  holdScale: 1.3,
+  ringScale: 1.6,
+  phoneScale: 1.6,
+  introScale: 0.94,
+  lift: 90,
+} as const
