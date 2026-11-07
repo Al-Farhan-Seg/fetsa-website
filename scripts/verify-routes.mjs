@@ -28,6 +28,12 @@ const routes = [...source.matchAll(/path:\s*'([^']+)',\s*title:\s*'([^']+)'/g)].
     .replace(':slug', 'sample-slug')
     .replace(/^\*$/, '/no-such-page'),
 }))
+// Home's h1 is the hero headline (Phase 6): the short name, then the full name, from the data file.
+const site = readFileSync('src/data/site.ts', 'utf8')
+const home = routes.find((route) => route.url === '/')
+if (home) {
+  home.title = `${site.match(/name:\s*'([^']+)'/)?.[1] ?? 'FETSA'} ${site.match(/fullName:\s*'([^']+)'/)?.[1] ?? ''}`.trim()
+}
 if (routes.length === 0) {
   console.error('No routes parsed from src/data/routes.ts')
   process.exit(1)
@@ -114,7 +120,7 @@ try {
       await page.waitForTimeout(250)
 
       const result = await page.evaluate(() => ({
-        h1: [...document.querySelectorAll('h1')].map((h) => h.textContent),
+        h1: [...document.querySelectorAll('h1')].map((h) => h.getAttribute('aria-label') ?? h.textContent),
         mains: document.querySelectorAll('main').length,
         overflow: document.documentElement.scrollWidth > window.innerWidth,
         cls: window.__cls,

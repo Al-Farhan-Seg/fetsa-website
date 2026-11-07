@@ -1,0 +1,53 @@
+/*
+ * Home hero geometry (Phase 6). The seal's own proportions, measured on fetsa-seal.svg: the file is
+ * 457.7 by 464.9, the lamp window (the white inside the gear) is centred 49.9% across and 43.4%
+ * down with a radius of 15.2% of the width, and the bulb's glass is centred 37.4% down with a
+ * radius of 7.6% of the width. The ring is the Stamp device, concentric with the window and sized
+ * so its inner hairline clears the seal's outer rim. Everything hangs off --seal, the seal's height.
+ */
+
+@utility hero-stage {
+  --seal: min(50svh, 62vw);
+  position: relative;
+  width: calc(var(--seal) * 0.9845);
+  height: var(--seal);
+  @media (min-width: 1024px) {
+    --seal: min(54svh, 30vw);
+  }
+}
+
+@utility hero-origin {
+  transform-origin: 49.93% 43.36%;
+}
+
+@utility hero-ring {
+  position: absolute;
+  left: 49.93%;
+  top: 43.36%;
+  width: calc(var(--seal) * 1.52);
+  aspect-ratio: 1;
+  margin-left: calc(var(--seal) * -0.76);
+  margin-top: calc(var(--seal) * -0.76);
+}
+
+@utility hero-lamp {
+  position: absolute;
+  left: 49.93%;
+  top: 37.4%;
+  width: calc(var(--seal) * 0.1487);
+  aspect-ratio: 1;
+  margin-left: calc(var(--seal) * -0.07435);
+  margin-top: calc(var(--seal) * -0.07435);
+}
+
+/* The hero is a picture row over a headline row on a phone, side by side from 1024px. */
+@utility hero-grid {
+  grid-template-rows: 1fr auto;
+  @media (min-width: 1024px) {
+    grid-template-rows: 1fr;
+  }
+}
+
+@utility hero-name {
+  max-width: 22ch;
+}

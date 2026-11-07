@@ -16,12 +16,14 @@
 // After every return to /styleguide the snapshot must equal the first one exactly, no trigger
 // may be orphaned, and there may never be more than one Lenis. If a wrapper leaks, this fails.
 import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { freePort } from './free-port.mjs'
 
 const PORT = await freePort(5180)
 const BASE = `http://localhost:${PORT}`
-const HOME = '/styleguide'
+// `--home hero` runs the whole check with the Home hero as the page being left and returned to.
+const HOME = process.argv.includes('--home') && process.argv.at(-1) === 'hero' ? '/' : '/styleguide'
 const OTHER = ['/about', '/story', '/clubs', '/contact']
 const transitionCeilingMs = 800
 const ROUND_TRIPS = Number(process.env.ROUND_TRIPS ?? 25)
@@ -62,7 +64,9 @@ const go = (page, path) =>
 
 // The heading each page must show once it has really been swapped in. Checking the heading, not
 // just the URL, is what makes this test fail if navigation silently does nothing.
+const site = readFileSync('src/data/site.ts', 'utf8')
 const HEADINGS = {
+  '/': `${site.match(/name:\s*'([^']+)'/)?.[1] ?? 'FETSA'} ${site.match(/fullName:\s*'([^']+)'/)?.[1] ?? ''}`.trim(),
   '/styleguide': 'Style guide',
   '/about': 'About',
   '/story': 'Our Story',
