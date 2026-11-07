@@ -18,7 +18,7 @@ Phases 0 to 4 are merged into `main`. JS budget now: entry 108.2KB gzip, first v
 | 2 | Design system | **Done**, merged. Tokens, 20 components, dev-only `/styleguide`, `check:contrast`, `verify:styleguide`. Photo overlays (none, scrim, duotone) all kept; the choice is made per layout in Phase 7 |
 | 3 | Motion foundation (high risk) | **Done**, merged into `main` (9a9403f) |
 | 4 | Shell | **Done**, merged |
-| 5 | Data layer | **Done** on `phase/5-data-layer`, pushed, awaiting your go-ahead to merge into `main` |
+| 5 | Data layer | **Done**, merged into `main` |
 | 6 | Hero sequence (high risk) | **Next**, in a fresh session (prompt in Next) |
 | 7 | Core pages | **Gated on `PILLARS.md`** (`npm run check:pillars` must pass) |
 | 8 | Supporting pages | |
@@ -63,14 +63,14 @@ PRD inconsistencies still unresolved:
 
 ## Next
 
-**Phase 6, Hero sequence (high risk).** Scope (PRD): the signature seal sequence, prototyped in isolation then integrated. Exit: 60fps on a mid-range Android, degrades cleanly under reduced motion, readable with JS disabled. It does not depend on `PILLARS.md`. One pinned sequence per page; animate `transform` and `opacity` only. Start it only after `main` has Phase 5 merged and you have decided the `verify:shell` wipe-ceiling item above.
+**Phase 6, Hero sequence (high risk).** Scope (PRD): the signature seal sequence, prototyped in isolation then integrated. Exit: 60fps on a mid-range Android, degrades cleanly under reduced motion, readable with JS disabled. It does not depend on `PILLARS.md`. One pinned sequence per page; animate `transform` and `opacity` only. Decide first the `verify:shell` wipe-ceiling item above.
 
 ### Start prompt for the Phase 6 session
 
 Open a new Claude Code session in this folder and paste:
 
 ```
-Read CLAUDE.md, PLAN.md (Status, Open items and Next), PRODUCT.md and docs/PRD.md (the Home hero in "Page Specifications", "Motion & Animation Specification" including signature moment 1 and 2, and the Phase 6 row of "Build Phases & Milestones"). We are on Phase 6: Hero sequence. Phase 5 is on phase/5-data-layer and may or may not be merged into main yet, so check and tell me; if it is not merged, stop and ask me first.
+Read CLAUDE.md, PLAN.md (Status, Open items and Next), PRODUCT.md and docs/PRD.md (the Home hero in "Page Specifications", "Motion & Animation Specification" including signature moment 1 and 2, and the Phase 6 row of "Build Phases & Milestones"). We are on Phase 6: Hero sequence. Phase 5 was merged into main on 2026-11-07; confirm that with git log and tell me.
 
 Say at the start whether superpowers and impeccable are loaded; if superpowers is not, follow the PRD's written procedure by hand and tell me.
 
