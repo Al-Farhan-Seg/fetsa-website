@@ -66,7 +66,9 @@ export function SplitHeading({
         type: by,
         mask: mask ? by : undefined,
         autoSplit: true,
-        aria: 'auto',
+        // A heading gets an aria-label and hidden pieces; a paragraph may not carry an aria-label
+        // (axe: aria-prohibited-attr), so its pieces are left as text.
+        aria: as === 'p' ? 'none' : 'auto',
         linesClass: 'split-line',
         wordsClass: 'split-word',
         charsClass: 'split-char',
@@ -95,7 +97,7 @@ export function SplitHeading({
         split.revert()
       }
     },
-    { scope: ref, dependencies: [mode, by, on, mask], revertOnUpdate: true },
+    { scope: ref, dependencies: [mode, by, on, mask, as], revertOnUpdate: true },
   )
 
   return (

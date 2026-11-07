@@ -119,7 +119,7 @@ export function HeroSequence({ name, fullName, ring, cue }: HeroSequenceProps) {
       const load = gsap.timeline({ defaults: { ease: easeOut } })
       load
         .from(circles, { drawSVG: '0%', duration: dur.epic, stagger: stagger.base }, 0)
-        .from(boxEl.querySelector('text'), { opacity: 0, duration: dur.slow }, dur.quick)
+        .from(boxEl.querySelector('text'), { opacity: 0, duration: dur.slow }, 0)
         .from(
           introEl,
           withWillChange(

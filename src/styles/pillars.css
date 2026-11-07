@@ -1,0 +1,26 @@
+/*
+ * Geometry of the Home pillars sequence (PRD signature moment 5). One card width drives the
+ * sticky track: on desktop the list is padded so the first card starts centred and the last ends
+ * centred, which is what lets the "centre" card be the one saturated.
+ */
+
+@utility pillar-card {
+  width: clamp(20rem, 30vw, 26rem);
+  flex-shrink: 0;
+}
+
+/* Half the viewport minus half a card: the list's inline padding in the desktop sequence. */
+@utility pillar-pad {
+  padding-inline: calc(50vw - clamp(20rem, 30vw, 26rem) / 2);
+}
+
+/* Phones: a card is most of the screen so the next one peeks in. */
+@utility pillar-card-phone {
+  width: min(82vw, 22rem);
+  flex-shrink: 0;
+}
+
+/* A card never outgrows the screen it sticks in: 28rem, or half the viewport on a short laptop. */
+@utility pillar-card-height {
+  min-height: min(28rem, 52svh);
+}

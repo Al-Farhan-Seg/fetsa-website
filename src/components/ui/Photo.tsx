@@ -13,7 +13,8 @@ interface PhotoProps {
   aspect?: Aspect
   /**
    * `scrim` darkens the foot of the frame so text can sit on it; `duotone` greys the photo and
-   * tints it rust (a CSS blend, nothing is baked into the files). The old FOSSA decor in many
+   * tints it rust (a CSS blend, nothing is baked into the files) and lifts to full colour when the
+   * card is hovered. The old FOSSA decor in many
    * frames clashes with the palette; which one a layout uses is decided per layout.
    */
   overlay?: PhotoOverlay
@@ -25,7 +26,8 @@ interface PhotoProps {
 const overlays: Record<PhotoOverlay, string> = {
   none: '',
   scrim: 'bg-linear-to-t from-obsidian/75 via-obsidian/10 to-transparent',
-  duotone: 'bg-rust-600 mix-blend-color',
+  duotone:
+    'bg-rust-600 mix-blend-color motion-safe:transition-opacity motion-safe:dur-quick motion-safe:group-hover/card:opacity-0',
 }
 
 /**
@@ -67,7 +69,7 @@ export function Photo({
         style={{ objectPosition: `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%` }}
         className={cn(
           'size-full object-cover motion-safe:transition-transform motion-safe:dur-slow motion-safe:ease-out motion-safe:group-hover/card:scale-105',
-          overlay === 'duotone' && 'grayscale',
+          overlay === 'duotone' && 'grayscale motion-safe:group-hover/card:grayscale-0',
         )}
       />
       {overlay !== 'none' && (
