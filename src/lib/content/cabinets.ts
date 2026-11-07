@@ -1,4 +1,5 @@
-import { cabinets } from '@/data/cabinets'
+import { cabinets as realCabinets } from '@/data/cabinets'
+import { cabinetsFixture } from '@/data/fixtures/cabinets.fixture'
 import type { CabinetYear, Officer } from '@/types/content'
 
 import { assertUnique } from './validate'
@@ -19,11 +20,21 @@ function validate(years: readonly CabinetYear[]): void {
   for (const entry of years) {
     for (const officer of entry.officers) {
       if (officer.year !== entry.year) {
-        throw new Error(`Officer ${officer.id} says year ${String(officer.year)} but sits in the ${String(entry.year)} cabinet`)
+        throw new Error(
+          `Officer ${officer.id} says year ${String(officer.year)} but sits in the ${String(entry.year)} cabinet`,
+        )
       }
     }
   }
 }
+
+// Dev only: `?fixture=cabinets` in the first URL swaps in synthetic cabinets so the year switch can be
+// seen before real records exist. `import.meta.env.DEV` is a literal false in the production build, so
+// the branch and the fixture module are dropped from it.
+const cabinets: readonly CabinetYear[] =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === 'cabinets'
+    ? cabinetsFixture
+    : realCabinets
 
 validate(cabinets)
 

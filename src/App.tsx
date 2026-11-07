@@ -51,7 +51,10 @@ function preloadRoute(location: Location): Promise<unknown> {
   return id ? loaders[id]() : Promise.resolve()
 }
 
-const pathnameOf = (location: Location) => location.pathname
+// Years on /leadership are one page: the year switch is animated by the page itself, not wiped.
+const CABINET_PATH = /^\/leadership(\/\d{4})?\/?$/
+const pathnameOf = (location: Location) =>
+  CABINET_PATH.test(location.pathname) ? '/leadership' : location.pathname
 
 // Declared once, outside the component: PageTransition keeps the old page as it is until the
 // wipe has covered it, and only re-renders it when the location it shows actually changes. The
