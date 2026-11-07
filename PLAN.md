@@ -74,3 +74,39 @@ Say at the start whether superpowers and impeccable are loaded; if superpowers i
 
 Cut `phase/5-data-layer` from an up-to-date main (if Phase 4 is not merged, stop and ask me first). Plan first and do not build: use superpowers brainstorming for the content types and the cabinet-year model, and write the plan into PLAN.md as a dated entry with each decision as a numbered question (recommendation, alternative, empty `Answer: _` line), and keep it short. Show me the plan and wait for my answers before building. Do not run npm run check:pillars work unless a decision depends on the pillars; if one does, say so. Seed only real content: where none exists, ship a designed empty state and list what I need to provide. When the phase closes, run npm run verify, push the branch, record the results in PLAN.md, and give me the start prompt for Phase 6. Do not start Phase 6 in this session.
 ```
+
+---
+
+## 2026-11-07 — Phase 5 plan: data layer
+
+Status: awaiting answers. Branch `phase/5-data-layer` cut from `main` (Phase 4 confirmed merged, `3bd32e6`). Superpowers and impeccable are loaded; brainstorming run before this plan. `PILLARS.md` still reads `Status: NOT PROVIDED` — decision 5 below touches it, flagged as instructed; no other pillar work is in scope and `check:pillars` was not run.
+
+Scope: the 9 core types from the PRD's "Content Model & Data Layer" section, a `src/lib/content/<entity>.ts` access function per type (same seam as the existing `photos.ts`/`routes.ts`), and real content seeded only where it exists today. Everything else ships as a typed, empty data array plus a designed empty state, so a page never breaks and never invents a fact.
+
+1. **Build all 9 types now, or only what the P0 pages need?** All 9 (`CabinetYear`, `Officer`, `Pillar`, `EventItem`, `NewsItem`, `Club`, `ResourceItem`, `GalleryItem`, `Product`) match the PRD's Phase 5 scope line and are cheap to define even with zero seeded rows; later phases then only add data and JSX, never a type change.
+   Alternative: define only Home/About/Leadership/Events/Contact's types now and add the rest in Phases 8–9 as each page is built.
+   Answer: _
+
+2. **Leadership with zero cabinet years.** No officer names, roles or portraits exist yet (confirmed gap). `/leadership` renders the PRD's branded "no records for this year, here's how to contribute" state; there is no year selector and no hardcoded "current year" constant anywhere — the selector and the default route both derive from whatever years exist in `cabinets.ts` (none, today).
+   Alternative: hide the Leadership nav link until the first year lands — rejected, the empty state is explicitly specified in the PRD as the fallback and losing the link loses the "institutional memory" signal that the page exists.
+   Answer: _
+
+3. **Officer ordering.** `rank` is a small integer set per officer in the data (executive roles first, low numbers; the rest ascending), not a fixed enum of role titles, since cabinet composition isn't confirmed to repeat year to year.
+   Alternative: a closed enum of role names (President, VP, …) — rejected, it would need a code change the day a role is renamed or dropped, which fails the "cabinet year = data edit only" test.
+   Answer: _
+
+4. **ICT Fest 2025 as the one real seeded event.** The 19 existing photos are all from one confirmed event: ICT Fest, 2025-04-12. I'd like to seed it as the first real `EventItem` (past, with its gallery), but the PRD's `EventItem` also wants a venue, a category and a summary, and none of those are confirmed anywhere in the repo or docs. Recommendation: seed title, date and photos only; leave venue/category/summary blank in a way the UI can render honestly (e.g. omit the optional fields) rather than guess.
+   Alternative: wait and seed no events at all until you supply the full record — rejected, since the date and photos are already real and withholding them gains nothing.
+   **What I need from you:** the venue, a one-line category (e.g. "Flagship" / "Tech"), and a 1–2 sentence summary for ICT Fest 2025.
+   Answer: _
+
+5. **Pillars stay out of seeded content.** `PILLARS.md` is still `NOT PROVIDED`. The `Pillar` type is defined (per decision 1) but `pillars.ts` ships with zero entries; Home's "What FETSA does" and About's pillar blocks are Phase 7 work and stay gated on `check:pillars` exactly as `CLAUDE.md` already requires. This only confirms Phase 5 doesn't jump ahead of that gate — no pillar content decision is being made here.
+   Answer: _
+
+6. **News, Clubs, Resources, Gallery, Shop get zero seeded rows, not an invented sample.** The PRD's News section says to ship "a stub with layout and one seed post if content isn't ready," but any seed post text would be fabricated. Recommendation: deviate — ship the type and an empty-state design for all five, no invented rows; real content is seeded in the phase that builds each page (8/9).
+   Alternative: write one clearly-fake-sounding placeholder post ("More news soon") — rejected, PRODUCT.md principle 3 forbids inventing content even as a placeholder once it's typed as a `NewsItem`.
+   Answer: _
+
+### Next
+
+Once answered: seed `src/data/` per the decisions above, add the matching `src/lib/content/*` functions, confirm strict types compile and every P0 page's data need is met, then close the phase with `npm run verify`, push the branch, record results here, and hand over the Phase 6 start prompt.
