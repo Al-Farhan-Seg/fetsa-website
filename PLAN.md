@@ -19,7 +19,7 @@ Phases 0 to 4 are merged into `main`. JS budget now: entry 108.2KB gzip, first v
 | 3 | Motion foundation (high risk) | **Done**, merged into `main` (9a9403f) |
 | 4 | Shell | **Done**, merged |
 | 5 | Data layer | **Done**, merged into `main` |
-| 6 | Hero sequence (high risk) | **Done** on `phase/6-hero-sequence`, pushed; merge waits for your go-ahead. Real-phone run pending (see Open items) |
+| 6 | Hero sequence (high risk) | **Done**, merged into `main` (f045e8a, 2026-11-07). Real-phone run pending (see Open items) |
 | 7 | Core pages | **Next**, in a fresh session (prompt in Next). `check:pillars` passes (6 pillars, draft until the chairman confirms) |
 | 8 | Supporting pages | |
 | 9 | Story, News, Shop | |
@@ -115,3 +115,60 @@ Deviations from the plan, for your attention:
 Frame rate (the `?fps` meter bar: median at most 17ms, p95 at most 20ms, jank under 5%, no stall over 50ms), device build of `/`, scroll test through the page: phone 360px at 4x CPU PASS (jank 0.6 to 1.1%); desktop 1440px at 4x CPU PASS (jank 0 to 3%); both PASS at 1x. In the isolated prototype the first version failed on desktop (12 to 15% jank) because the ring scaled with the seal; capping it fixed that. Not proven: a real mid-range Android (Open items).
 
 Verification: typecheck, lint (0 warnings), build, `check:bundle` (Home first visit 161.0KB of 180KB), 54 route checks, style guide checks, `verify:shell` (wipe to `/` at 4x 778ms; worst route at 1x 726ms), the hero run of `verify:motion` (no leaks over 25 round trips, 15 bursts, 10 back/forward steps, 10 reduced-motion flips) and axe on `/` at 360, 1440 and reduced motion (0 violations) all pass. `npm run verify` as one command is red only for the borderline crossfade check in Open items. Screenshots of 0, 25, 50, 75 and 100% of the sequence at 360 and 1440px were read, and the reduced-motion hero at 360, 768 and 1440px.
+
+---
+
+## 2026-11-07 Phase 7: core pages (plan)
+
+Status: awaiting answers. Branch `phase/7-core-pages`, cut from `main` at f045e8a. Phase 6 was merged first (verify green except the crossfade flake, decision 1). `check:pillars` passes (6 pillars); every pillar, mission, vision and structure string below stays a **draft** until the chairman confirms. Nothing is built until you answer.
+
+**What gets built.** Home sections 2 to 9 after the hero, About, Leadership (`/leadership`, `/leadership/:year`) with the year-switch transition. Exit: all three complete against the PRD, Lighthouse mobile on each, `npm run verify` green.
+
+**Shape, per page (impeccable `shape`, content limited to what is real):**
+- **Home.** Identity statement (mask reveal) → pillars sequence → upcoming events (falls back to recent: ICT Fest 2025) → leadership teaser → gallery strip with parallax → CTA band to `/get-involved`. Counters, merch and the leadership teaser have no real data yet (decision 4).
+- **About.** Rust hero with one drafted statement → the six pillars expanded (stagger) → a structure diagram that draws itself → the association and the faculty → mission and values → link block to Leadership, Clubs, Get Involved. Medium motion.
+- **Leadership.** Year rail in mono with a shared `layoutId` underline → card grid (executives first, by `rank`) that staggers out and in on year change; monogram tile when there is no portrait; branded empty state for a year with no records. No officer is published without sign-off, so production ships the empty state (decision 7).
+
+**Carried in from Open items:** pillar accent set, photo treatment per layout, `underHeader` first sections, header over paper or bone, scaffolding. `PlaceholderPage` still serves 11 routes, so only Home's scaffold section goes now; the scaffold files go when the last real page lands (Phase 9).
+
+### Decisions
+
+1. **The reduced-motion crossfade gate.** `verify:motion` fails about half the runs (448 to 534ms against 500ms; on `main` too). Recommendation: raise the limit to 600ms (the PRD gives no number; 0.8s is the rule for the wipe). Alternative: keep 500ms and take the median of three runs.
+   Answer: _
+
+2. **Pillar accents (no new colour).** Six warm-family cards cannot carry six hues. Recommendation: each pillar gets its own `lucide-react` icon (already installed, per-icon imports), a mono numeral 01 to 06 and a token from the existing set (`ember`, `rust-600`, `rust-700`, `bark-700`, `stone-300`, `bone`), set in `Pillar.accent`; the card saturates as it reaches the centre. All pairs must pass `check:contrast`. Alternative: add new hues, which needs your palette approval.
+   Answer: _
+
+3. **Pillars sequence technique.** Recommendation: on 1024px and up use a CSS `sticky` track with a scrubbed horizontal move (the hero's technique: a real pin cost about 160ms of wipe); phones get a snap-scroll carousel. Alternative: a ScrollTrigger pin as the PRD words it, with the wipe cost measured.
+   Answer: _
+
+4. **Home sections with no real data.** Recommendation: omit "By the numbers" (no figures exist; no code now), and build the leadership teaser and merch teaser to read their data and render nothing while it is empty, so a data edit lights them up. Alternative: show designed empty states for them.
+   Answer: _
+
+5. **Photo treatment per layout.** Recommendation: duotone (rust) on photo bands that show the old FOSSA decor (gallery strip, CTA backdrop), lifting to colour on hover and entry; scrim only where text sits on a photo (event cards); none for portraits and plain covers. Alternative: none everywhere and crop the decor out.
+   Answer: _
+
+6. **Gallery strip data.** `gallery.ts` is empty (Phase 8 curates it). Recommendation: seed it with about 8 consent-cleared ICT Fest frames now; Phase 8 reorders and extends. Alternative: the strip reads the ICT Fest event's own 14-photo list and `gallery.ts` stays empty.
+   Answer: _
+
+7. **Leadership with no cabinet data.** The year switch cannot be seen with an empty array. Recommendation: a dev-only fixture (synthetic names such as "Sample President", years 2099 and 2098) behind `?fixture=cabinets`, gated by `import.meta.env.DEV` so it is stripped from the build; production shows the empty state until real records and sign-off arrive. `officers.local` is not used. Alternative: a throwaway fixture that is never committed, as in Phase 5, and the transition is checked once by script.
+   Answer: _
+
+8. **Officer card detail.** Recommendation: expand in place (no focus trap), and only cards with a bio, email or socials are buttons. Alternative: a modal.
+   Answer: _
+
+9. **Header over the first section.** Recommendation: About and Leadership open on a `rust` hero band with `underHeader`, so the transparent header sits on a dark surface; Home's second section stays paper. The solid header state is still checked over paper and bone at 360, 768 and 1440 in the browser pane. Alternative: paper first sections with the header forced solid.
+   Answer: _
+
+10. **Draft copy I would write (all marked DRAFT in code comments and here).**
+    - *Identity statement:* "FETSA is the students' association of the Faculty of Engineering and Technology. It aims to speak for its students, back their studies and ideas, and open doors to working life."
+    - *Mission, vision, values:* the proposed lines in `PILLARS.md` §7, shown as written.
+    - *Faculty relationship:* the wording in `PILLARS.md` §8.
+    Recommendation: use these. Alternative: you supply the wording.
+    Answer: _
+
+11. **About structure diagram and faculty paragraph.** Only "executive, student representatives, supporting committees, course and year representatives" appear anywhere in `PILLARS.md`, and as a proposal; "congress or council" appears nowhere. Recommendation: draw the diagram from those four tiers, captioned as a proposed structure, and omit the "what the faculty covers" paragraph until the chairman gives a sentence. Alternative: omit the diagram too until the constitution is seen.
+    Answer: _
+
+12. **Lighthouse.** Recommendation: run it with `npx lighthouse` (no dependency added) against `npm run preview` for `/`, `/about`, `/leadership` at mobile settings, and record the scores here. Alternative: add it as a dev dependency with a script.
+    Answer: _
