@@ -228,7 +228,7 @@ Status: **built and verified except one red gate; not deployed; waiting on you f
 
 Passes: lint, build (tokens, contrast, images, typecheck, vite build, prerender, `check:seo`), `check:bundle` (entry 111.3KB, largest route 177.9KB of 180KB), `verify:seo` (indexable build and synthetic records), 57 route checks, style guide, supporting pages, motion leak checks, shell checks except the one below. `verify:browsers`: Chromium, Firefox, WebKit clean on 14 routes at 360 and 1440.
 **Red: the 4x-CPU wipe on `/`: 1113ms against 1000ms** (median of three). 1x passes (worst 707ms). Across all runs this session `/` at 4x sat between 0.86 and 1.13s, and `main` before this phase was 1.08 to 1.25s. Not a Phase 10 regression and not a PRD rule (the PRD's 0.8s is the 1x figure, which passes). Open choice, not mine to make silently: (a) accept it as a known stress-proxy miss, (b) I take Home's deferred chunk, (c) raise the 4x ceiling to 1.2s.
-Answer: _
+Answer: (a) Accept the miss (2026-11-08). The gate and its 1.0s ceiling are unchanged, so `npm run verify` will keep reporting this one check red on a loaded machine until Home's chunk is taken or the ceiling is revisited. Everything else it checks is green.
 
 Also fixed in passing: the dev-server "Outdated Optimize Dep" 504 in `verify:styleguide` (the new Vite scripts now use their own cache folder).
 
