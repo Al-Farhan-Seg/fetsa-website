@@ -54,7 +54,12 @@ const closure = (start, next) => {
   return seen
 }
 
-const html = readFileSync(fileURLToPath(new URL('../dist/index.html', import.meta.url)), 'utf8')
+// The prerender step adds Home's own route preloads between <!-- seo --> markers; those belong to
+// the Home page, not to the entry every route shares, so they are left out of the entry's count.
+const html = readFileSync(
+  fileURLToPath(new URL('../dist/index.html', import.meta.url)),
+  'utf8',
+).replace(/<!-- seo -->[\s\S]*?<!-- \/seo -->/, '')
 const entryName = find(html, /src="\/assets\/([^"]+\.js)"/g)[0]
 const preloaded = find(html, /rel="modulepreload"[^>]*href="\/assets\/([^"]+\.js)"/g)
 if (!entryName || !(entryName in source)) {

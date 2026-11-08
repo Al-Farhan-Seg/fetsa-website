@@ -35,7 +35,8 @@
     "verify:shell": "node scripts/verify-shell.mjs",
     "verify": "npm run lint && npm run build && npm run check:bundle && npm run verify:seo && npm run verify:routes && npm run verify:styleguide && npm run verify:supporting && npm run verify:motion && npm run verify:shell",
     "verify:supporting": "node scripts/verify-supporting.mjs",
-    "lighthouse": "node scripts/lighthouse.mjs"
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "verify:browsers": "node scripts/verify-browsers.mjs"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

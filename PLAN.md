@@ -157,3 +157,55 @@ Answer: Take the recommendation (2026-11-08).
 
 ### Not doing without a decision
 Any new dependency, any third party (analytics, testers), any production deploy, any placeholder filled in, and any change to a gate.
+
+---
+
+## 2026-11-08 — Phase 10 results so far, and what is blocked on you
+
+Status: **built and verified except the items below; not closed, not deployed.** Branch `phase/10-hardening-launch`.
+
+### Built (decisions 1 to 7 as recommended)
+
+- Prerender step (`scripts/prerender.mjs`, no new dependency): per-route HTML for the 13 pages, event and news slugs and cabinet years from data, plus `404.html`; title, description, canonical, Open Graph, Twitter, JSON-LD, noscript text, sitemap, robots, headers. Noindex until `VITE_INDEXABLE=true`; canonical, sitemap and JSON-LD need `VITE_SITE_URL`. Event JSON-LD only with a confirmed venue (ICT Fest 2025 has none).
+- Share images (`npm run og`, JPEG, committed in `public/og`, under 250KB, the one WebP exception); `check:images` allows them.
+- `public/_headers` (cache, security, CSP in report-only), `.github/workflows/ci.yml`, tab-title hook.
+- Gates: `check:seo` (inside `build`), `verify:seo` (indexable mode and synthetic records, inside `verify`), `check:placeholders` now also lists the missing `VITE_SITE_URL` and `VITE_INDEXABLE`.
+- Performance: each page preloads its own chunks, the stylesheet is inlined, long photo grids fetch a photo when it is within 300px of the screen (gallery and event pages went from 1.3 to 1.4MB to 570 to 640KB), heading order fixed on event and news pages. `check:bundle` ignores the injected preloads (entry 111.3KB, largest route 177.9KB of 180KB).
+- Tools: `npm run lighthouse` (pinned Lighthouse 13.6.0 fetched with npx, served like Pages by `scripts/pages-server.mjs`, median of 3), `npm run verify:browsers` (Chromium, Firefox, WebKit smoke on every route).
+
+### Measured
+
+Lighthouse 13.6.0, mobile, simulated slow 4G and 4x CPU, median of 3, built site served like Cloudflare Pages. Accessibility 100, best practices 100, CLS 0 on every route; SEO 100 (the 404 page is 66 on purpose: noindex).
+
+| Route | Perf | LCP | | Route | Perf | LCP |
+| --- | --- | --- | --- | --- | --- | --- |
+| Home | 89 | 3.3s | | Gallery | 71 | 5.3s |
+| About | 86 | 3.3s | | Resources | 88 | 3.2s |
+| Story | 88 | 3.7s | | News | 86 | 3.4s |
+| Leadership | 89 | 3.2s | | Get Involved | 89 | 3.3s |
+| Clubs | 88 | 3.4s | | Shop | 83 | 4.3s |
+| Events | 78 | 4.6s | | Contact | 92 | 3.2s |
+| Event detail | 73 | 4.9s | | 404 | 91 | 3.2s |
+
+The earlier "Home 90" (80 to 90) was an older Lighthouse; on 13.6.0 the same build was 72 to 77 before this phase's changes, so the two are not comparable. Nine of 14 routes are at or above the 85 floor; none reach LCP 2.0s (target) or 2.5s (ceiling). Cause: the page is an empty shell until JavaScript runs, so the largest image is not in the first HTML and decorative ring text (Events, Shop empty states) paints only after the page chunk and its reveal. Chromium smoke (14 routes, 360 and 1440): clean.
+
+`npm run verify`: lint, build, bundle, SEO, 57 route checks, style guide, supporting pages and motion leak checks all pass. **One gate is red: the 4x-CPU wipe to `/`, 1129ms against the 1000ms ceiling** (1x passes, worst 715ms). This machine was not quiet (33 Chrome processes, VS Code, a Django server, the EA app, about 2.5GB free), so decision 4's re-measure has not happened yet. Main before this phase failed the same way (1.08 to 1.25s).
+
+### Blocked on you, or needs a decision
+
+**8. Wipe gate re-measure (decision 4).** Close the Django server, the EA app, extra Chrome windows and anything heavy, plug in, and tell me; I run `verify:shell` eight times. Pass at or under 1.0s: no change. Still red: the median-of-three change from decision 4.
+Answer: _
+
+**9. Firefox and WebKit.** The installed Playwright browsers are older than Playwright 1.64 wants, so `verify:browsers` cannot start them. `npx playwright install firefox webkit` downloads about 200 to 300MB (size estimated, from Playwright's own servers). Recommendation: yes. Alternative: skip, and treat real Safari and Firefox as your device pass.
+Answer: _
+
+**10. Slow routes (Events 78, Event detail 73, Gallery 71, Shop 83).** Recommendation: add an early image preload to the prerendered HTML for event, news and gallery pages (small, about 0.3s), then judge the rest on real-phone numbers, since Lighthouse's slow-4G and 4x CPU setting is harsher than the PRD's "4G" wording. Alternative: put a static first screen in the Home HTML (a visible seal and name before JavaScript runs). It would lift LCP most, but it departs from the decision-1 empty shell and needs a hydration-safe swap with the hero, so it is your call.
+Answer: _
+
+### Still to do in Phase 10
+
+Wipe re-measure (8), Firefox and WebKit (9), the image preload (10), the contrast pass on the rust gradient and one `polish` pass, keyboard and reduced-motion passes on event, gallery and the changed pages, then a final `npm run verify`.
+
+### Launch list: only you (unchanged from the plan above)
+
+Real contacts and footer lines (`check:placeholders` lists them), the domain and www or apex, Cloudflare (Pages project, `SEND_EMAIL` binding, `FORM_TO`, `FORM_FROM`, `VITE_FORM_ENDPOINT`, `VITE_SITE_URL`, then `VITE_INDEXABLE=true` after sign-off, Web Analytics), the chairman's sign-off on draft copy, the real-phone pass (which phone?), a real form send and a real WhatsApp share after deploy, dates and venues, the 12 empty photo files, and your go-ahead before any production deploy.
