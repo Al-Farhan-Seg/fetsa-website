@@ -1,7 +1,7 @@
-# Archived phase plans: Phases 0 to 4
+# Archived phase plans: Phases 0 to 9
 
-This is the planning history of Phases 0 to 4 of the FETSA website, kept so you can see why a page, component or token ended up the way it did.
-It is condensed from the versions of `PLAN.md` that lived in git history (commit hashes per phase are in the Sources list at the end), with the recommendation/alternative/answer scaffolding removed.
+This is the planning history of Phases 0 to 9 of the FETSA website, kept so you can see why a page, component or token ended up the way it did.
+It is condensed from the versions of `PLAN.md` that lived in git history (commit hashes per phase are in the Sources list at the end), with the recommendation/alternative/answer scaffolding removed. For Phases 8 and 9 each decision keeps the option that was chosen and names what was rejected.
 Coding agents are not expected to read it; `CLAUDE.md`, `docs/PRD.md` and the current `PLAN.md` are the working documents.
 
 Phase D (Design) happened outside the build, in Claude Design, and produced the CONDUIT file `docs/FETSA Conduit - Standalone.html`. It supplies the token system only, not a pixel target. It references nine or more type families (Archivo, Space Grotesk, IBM Plex Sans, IBM Plex Mono, Source Serif 4, JetBrains Mono, Work Sans, Bricolage Grotesque, DM Mono), so it reads as a type exploration. It contains no vector seal, knockout or lockup. Its notes say the real seal appears only in the footer and the OG images, and that its favicon is a flat rust disc with an ember filament bar (the PRD's favicon rule won over that).
@@ -262,6 +262,136 @@ Goal: the chrome that persists across routes (header, mobile menu, footer), the 
 
 ---
 
+## Phase 5: Data layer (2026-11-07, branch `phase/5-data-layer`, merged)
+
+Goal: the typed content model, one data file per content type and an access layer, so pages read data and never hardcode content. Decisions 1 to 6 went as recommended; decision 5 (the six pillars as placeholders) was overridden after the owner's `PILLARS.md` answers.
+
+### What was decided and built
+
+- `src/types/content.ts` has the nine PRD types plus `ImageRef`, `EventView` and `EmptyStateCopy`; `src/data/{cabinets,pillars,events,news,clubs,resources,gallery,products,emptyStates}.ts` hold the content; `src/lib/content/*` is the access layer; `src/lib/utils/date.ts` is the one date formatter.
+- `events.ts` has ICT Fest 2025 (2025-04-12, flagship, 14 gallery photos) and `pillars.ts` the six draft pillars (`check:pillars` passes with the "no officer has confirmed" warning). Everything else is an empty typed array with designed empty-state copy (`getEmptyState`).
+- Duplicate years, slugs and ids, an officer whose `year` differs from its cabinet, and unknown photo slugs all throw at load, so a data typo cannot reach a page.
+
+### Deviations from the PRD types
+
+- `EventItem.venue` and `summary` are optional (omit rather than guess); `status` is not stored, it is `EventView.status`, derived at runtime (the PRD's own rule).
+- `GalleryItem` holds a photo slug instead of `src, alt, width, height`, and event `cover` and `gallery` are slugs: dimensions and alt come from the photo manifest, since built URLs are hashed.
+- `Pillar.accent` is optional (the six pillars carried none until Phase 7); `EventItem.category` is a plain string until the real categories are known.
+
+### Results
+
+A throwaway fixture with two cabinet years (2025, 2027) listed out of order returned years newest first, officers by `rank`, 2026 absent and `current` = 2027, with no code change. Event status flipped upcoming, ongoing, past across 11 to 13 April 2025, and Home falls back to recent events when none are upcoming. Typecheck, lint, build, `check:bundle` (first visit 157.8KB, unchanged: nothing imported the new modules yet), 54 route checks and the style guide and motion checks passed. `verify:shell` failed one check, the route-wipe ceiling (carried into Phase 6). No pages changed.
+
+---
+
+## Phase 6: Hero sequence (2026-11-07, branch `phase/6-hero-sequence`, merged as f045e8a)
+
+Goal: the Home hero (signature moment 1), proven smooth. Decisions 1 to 8 went as recommended.
+
+### What was built
+
+`components/motion/HeroSequence.tsx` holds all the timeline code (`hero` tokens in `lib/motion.ts`, geometry in `styles/hero.css`, copy in `data/site.ts` `heroCopy`). Load beat: ring hairlines draw (DrawSVG), the seal fades up, the headline rises by line (SplitText), the lamp lights, the cue arrives. Desktop (1024px and up): the hero sticks for 1.5 screens while the seal slides to the centre and grows about its bulb, the ring turns and fades, and the bulb's window outgrows the screen into the paper section with no seam. Phones: no pin; seal and ring scale and fade as the hero leaves. Reduced motion: no pin, no scrub, no turn, one 0.2s fade. The headline is "FETSA" plus the full name inside the `h1`, no tagline. A `<noscript>` block is in `index.html`.
+
+### Deviations
+
+- Desktop uses CSS `position: sticky` in a tall track with a scrubbed ScrollTrigger, not a ScrollTrigger pin: the pin added about 160ms (at 4x CPU) to the route wipe to `/`.
+- No separate paper disc: the seal itself scales until its window fills the screen (it re-rasterises sharply; `will-change` made it blurry), then fades. The ring grows to 1.6x at most and is gone by 35% of the scroll: scaling it further cost frame rate. That was the only fallback-ladder step needed.
+- The `<noscript>` block has no links (without JS the routes do not render); real per-route HTML waits for the Phase 10 pre-render.
+- `Stamp` now repeats its label to the nearest whole fit. The isolated prototype route (`/lab/hero`) was removed once the hero lived on `/`; `npm run proof:hero` stays.
+- Gates: the wipe is under 0.8s at 1x and under 1.0s at 4x CPU; `verify` scripts expect Home's `h1` to be the hero headline; `verify:motion` also runs a leak check with the hero as the page left and returned to.
+
+### Measured and results
+
+Frame rate (median at most 17ms, p95 at most 20ms, jank under 5%, no stall over 50ms), device build of `/`, scroll test: phone 360px at 4x CPU PASS (jank 0.6 to 1.1%); desktop 1440px at 4x CPU PASS (jank 0 to 3%); both PASS at 1x. The first prototype version failed on desktop (12 to 15% jank) because the ring scaled with the seal; capping it fixed that. Home first visit 161.0KB of 180KB; wipe to `/` at 4x 778ms. No leaks over 25 round trips, 15 bursts, 10 back/forward steps and 10 reduced-motion flips; axe 0 violations on `/` at 360, 1440 and reduced motion. Not proven: a real mid-range Android.
+
+---
+
+## Phase 7: Core pages (2026-11-07, branch `phase/7-core-pages`, merged as c519ac2)
+
+Goal: Home after the hero, About, Leadership. Decisions 1 to 12 went as recommended (Phase 6 was merged first, f045e8a, with its report file committed at the owner's request).
+
+### What was built
+
+Home after the hero (identity statement, the pillars sequence, events, leadership teaser, gallery strip, call to action), About, Leadership with `/leadership/:year`. Copy in `src/data/pages.ts` (all draft). Accents and icons in `src/components/ui/pillar-style.tsx` (six existing tokens plus `lucide-react` icons, every pair 5.70:1 or better). The pillars sequence is CSS sticky plus a scrubbed move on desktop (the hero's technique), a snap carousel on phones and a grid under reduced motion. Leadership: year chips are links, the grid swaps by key (out downward, in on a spring), the selected fill slides along the rail, and the shell no longer wipes between years (`PageTransition` updates the page for a same-key change).
+
+### Deviations
+
+- The year switch uses `motion/mini`, not Motion's layout bundle (about 45KB gzipped on Leadership, which broke the budget); the sliding fill is a hand-written FLIP.
+- About's diagram lines are scaled hairlines (transform), not DrawSVG: DrawSVG cannot measure a stretched SVG.
+- The duotone photo lifts to colour on hover only, not on entry.
+- Home's identity statement, pillars and everything after them load in a deferred chunk after idle: without it the route wipe to `/` measured 1000 to 1090ms at 4x CPU and Home's first visit was 182KB.
+- `check:bundle` lists real routes separately from deferred chunks; the `verify:motion` crossfade ceiling is 600ms. Bugs fixed on the way: the header went transparent again past the height measured at load on a lazily loaded page (`useScrolled`); the identity statement carried an `aria-label` on a `<p>` (`SplitHeading`).
+- Left out: Home "By the numbers" and the merch teaser (no real figures, no merchandise), About's faculty paragraph and "congress or council" tier (no source).
+
+### Results
+
+`npm run verify` exit 0 (wipe worst 882ms at 4x, 736ms at 1x). The year switch was run end to end (no wipe, scroll kept, back works, unknown year shows the empty state, same with reduced motion). axe on the full Home at 360, 1440 and reduced motion: 0 violations. The impeccable detector reported nothing.
+
+---
+
+## Phase 8: Supporting pages (2026-11-08, branch `phase/8-supporting-pages`, merged as 2abf19f)
+
+Goal: Events with detail, Gallery with lightbox, Resources, Clubs, Get Involved and Contact. Only Events and Gallery had content (ICT Fest 2025 and its 14 photos), so the rest shipped as designed empty states or were left out, and every page was proven with dev-only `?fixture=` data (the cabinets pattern). All nine decisions were accepted as recommended.
+
+### What was decided
+
+1. **Forms:** one `submitForm` adapter in `src/lib/forms/` that POSTs JSON to `VITE_FORM_ENDPOINT`, no npm dependency, behind it a Cloudflare Pages Function in `functions/api/form.ts` that validates and emails the FETSA inbox (no third-party form vendor holds student data). Spam control is a hidden honeypot plus a minimum-fill-time check, no CAPTCHA or cookie. Proven end to end against a dev-only mock; a production build without an endpoint shows "This form is not open yet" and `check:placeholders` fails until it is set. Rejected: a hosted form service (Formspree and similar), and `mailto:` (no success or error state).
+2. **Fields:** Get Involved as the PRD says plus a required email (a reply channel); programme is free text, year of study Year 1 to 5 plus Other, interest areas Join, Volunteer, Run for office, Start a club, Other. Contact: name, email, topic (General, Photo removal, Cabinet records, Other), message. A notice under each form says who receives it.
+3. **Lightbox:** hand-built on the native `<dialog>`, arrow keys, pointer swipe, a hand-written FLIP open with `motion/mini`, Lenis paused while open, loaded by dynamic import on first open. Rejected: a lightbox library (about 10 to 15KB).
+4. **Gallery layout:** justified rows from each photo's width and height, grouped under year and event headings (rejected: CSS-columns masonry).
+5. **Events with no photo (Freshers' Gala, FETSA Dinner):** not added to the data (no dates); the `NoPhoto` fallback is proven with a dev fixture.
+6. **Resource files:** about 2MB or smaller live in `public/resources/`, larger ones use an external URL; nothing is committed without the owner's say-so; "useful university links" omitted until given.
+7. **Get Involved facts that do not exist:** headings with designed empty states ("No roles are listed yet", "Election dates have not been announced"); the membership how-to is omitted.
+8. **Photo removal:** a "Photos and names" block on Contact, a "Photo removal" topic, and an "Ask to remove this photo" link in every lightbox view; no response time is promised. To act: set the photo's `consent` to `pending` in `scripts/images/manifest.json`, run `npm run images`, redeploy.
+9. **Contact content that does not exist** (role emails, faculty location, static map, office hours): omitted, each appears from a data edit.
+
+### What was built
+
+Events (`/events`: Upcoming with a branded empty state pointing to the archive; a lazy archive with year and category filters that appear only from two of either; `/events/:slug`: cover, date, venue and text only where the data has them, share by Web Share, copy link and WhatsApp, add to calendar as an all-day `.ics` plus a Google Calendar link for events still to come, the event's photos). Gallery (grouped by event, all 14 ICT Fest frames, lightbox). Resources (grouped by category, type and size before the download and in the button's name, search from 8 files). Clubs (type filter, expand in place, "Start a club"). Get Involved (invitation, empty states, the form, interest preselected from "Start a club"). Contact (form, channels, "Photos and names"). Forms: `src/lib/forms/` (schema shared with the browser and the function, `submitForm`, a dev-only mock), `components/sections/forms/`, `functions/api/form.ts`. Fixtures: `?fixture=events|clubs|resources|all` and `?formmock=fail|offline|slow`; none of it is in the production build (`verify:routes` greps `dist`).
+
+### Deviations
+
+- **The bundle estimate was wrong:** Gallery first visit was 178.6KB, not the 166 to 168KB estimated; the photo manifest was left out of the estimate. Events and Event detail went over 180KB on the first build and were brought back by lazy-loading the archive and the event photos (fixed in Phase 9).
+- Justified rows are even rows today: every photo is 3:2, so the layout is a uniform grid that would take another shape correctly.
+- Contact "Find us" comes before the form on a phone (shared column order).
+- The lightbox traps Tab itself (the native dialog alone let focus out to the browser chrome); the shot script names files for URLs with a query.
+- "Ask to remove this photo" goes to the contact form while the email is a placeholder; it becomes a prefilled email once `contacts.ts` has a real `href`.
+
+### Results
+
+`npm run verify` exit 0 with 57 route checks, plus `verify:supporting` (lightbox in both motion modes; forms: errors, bad email, sending, success, server and network failure with answers kept, honeypot, prefill; filters, calendar file dates, search, size before download, empty states; axe 0 violations on 11 pages and states at 360 and 1440px). The Function's validation was smoke-tested in Node; the email step was not run (needs the Cloudflare account). Lighthouse was not run.
+
+---
+
+## Phase 9: Story, News, Shop (2026-11-08, branch `phase/9-story-news-shop`, pushed, merge awaiting the owner's go-ahead)
+
+Goal: Our Story timeline, News index and article, Shop, and first-visit JS headroom back on the photo pages. Our Story, News and Shop had almost no real content, so each shipped with designed empty or draft states, proven with dev-only fixtures. All five decisions were accepted as recommended.
+
+### What was decided
+
+1. **Manifest split:** the Our Story photos go to their own `archive.json`, the browser reads slim files (`runtime.json`; no file names, byte sizes or quality), and the blur placeholders drop from 24px to 16px (`scripts/images/convert.py`, `src/lib/content/photos.ts`); the full `manifest.json` stays the gate's input. Rejected: archive split and slim files only, and one average colour per photo in place of blurs (drops the PRD's blurred placeholders).
+2. **Our Story content:** four draft beats from what the owner confirmed on 2026-10-17 (the Faculty of Science with FOSA, the rename and FETSA, the seal as drawn, ICT Fest 2025 on 12 April 2025). Unknown dates read "Date to confirm"; what drove the rename, the seal's meaning and where FETSA is heading are open lines or omitted. The five "archive" photos are ICT Fest 2025 frames with the old FOSSA decor, captioned as that, not as FOSA-era pictures. A closing panel invites contributions to Contact (topic "Cabinet records"). Rejected: a single empty panel until dates arrive.
+3. **News:** ships as an empty state, with the index and article built and proven by `?fixture=news` (the only post that could be written, an ICT Fest recap, would be invented).
+4. **Shop wording:** "No merchandise is listed yet", never "coming soon" (it is not confirmed that FETSA sells anything); the order action opens Contact with the topic "Merchandise" and the product named. Rejected: the PRD's "coming soon".
+5. **Notify action:** a one-field "Tell me when there is something" form on the existing form kit and the same `VITE_FORM_ENDPOINT` function (a new `notify` kind), no new dependency, nothing stored. Rejected: no capture at all, and a mailing-list service.
+
+### What was built
+
+Our Story (`/story`: beats from `src/data/story.ts`; a pinned stage on desktop with the spine drawn by DrawSVG and one beat in view at a time; a plain list with reveals on phones, tablets and reduced motion; a progress line along the top). News (`/news`, `/news/:slug`: featured lead, list, category filter from two categories, a 65-character article with date, author, cover, share and related posts; an unknown post shows "Post not found"). Shop (`/shop`: the empty state, the notify form, and the catalogue with price in UGX, variants, an unavailable state, a link to the event and the order link, behind `?fixture=products`). `ShareActions` moved to `components/ui` and is shared. The scaffold (`PlaceholderPage`, `scaffold.ts`) is deleted. `verify:supporting` covers all three pages; `check:images` also checks the slim files against the full manifest.
+
+### Deviations
+
+- The manifest saving was 2.3 to 2.6KB per photo page, not the roughly 3KB estimated. Shop first went over the budget (180.3KB) because the archive photos were still in the shared photo chunk and every route shipped all page copy; fixed with one copy module per new page, the archive in its own module (only Story may import it), and lazy loading of the Shop form and the share buttons.
+- Year markers do not count up (the one confirmed year sits in a pinned beat, so a count-up would run while it is hidden); dated beats show the date as text.
+- The scroll progress line is a thin ember bar over the top edge and is not drawn under reduced motion.
+- The dev-only style guide used one archive photo for a motion sample; it now uses a site photo (the check caught it).
+
+### Results
+
+First visit (gzip, 180KB target): Event detail 177.1KB (was 179.7), Events 176.7 (179.0), Gallery 176.3 (178.6), News 174.6, Shop 173.6, News article 173.6, Story 172.8, Home 163.7; everything a route can reach 225.1KB of 250KB. `npm run verify` passed typecheck, lint, build, all gates, 57 route checks, the style guide, `verify:supporting` (axe 0 violations on every Phase 9 page and state at 360 and 1440px) and the motion leak checks. `verify:shell` failed one check on this machine and on `main`: the 4x-CPU route wipe to `/` (1.03 to 1.25s against 1.0s), which passed at about 0.88s in earlier phases (still open in `PLAN.md`). The impeccable detector reported nothing. Not done: a real phone, Lighthouse.
+
+---
+
 ## Notes on gaps and inconsistencies in the history
 
 - Phase 0 results call the initial JS 83KB and the following status line says total JS about 93KB; read the first as the initial bundle and the second as everything after the verify tooling.
@@ -269,6 +399,8 @@ Goal: the chrome that persists across routes (header, mobile menu, footer), the 
 - Phase 3 planned the wipe at 0.70s but measured 770 to 797ms in dev; the history attributes the difference to page mount time during the cover, not to the tokens.
 - The Phase 1 triage questions 2a and 2b were recorded as unanswered at merge, and later as "confirmed 2026-10-17" with no record of the owner's answer; the 12 empty photos were never recovered.
 - Phase 3 is recorded as "awaiting your go-ahead to merge" in the last PLAN.md version; the merge commit 9a9403f exists but the go-ahead is not written down.
+- The Phase 6 and 7 entries in `PLAN.md` were already condensed results (their numbered decisions were not kept there), so those two sections have deviations and results but no decision list; the decisions were all "as recommended".
+- Phase 9 is archived while its merge into `main` is still pending the owner's go-ahead.
 - The 2c030c4 version (the fullest) is a Phase 2 plan stacked on Phase 1 history; the Phase 2 content was taken from it and from f40c626 and 0759ff0.
 
 ## Sources
@@ -280,4 +412,9 @@ Commit hashes of `PLAN.md` versions used (`git show <hash>:PLAN.md`):
 - Phase 2: 2c030c4 (plan), f40c626 (decisions), 0759ff0 (results), 6dcc9c7 (PILLARS gate).
 - Phase 3: 26263c4 (plan), 913f719 (approved decisions), 72795f1 (results), 634e44b (phone result), efaaafe (scripted run).
 - Phase 4: aa542f7 (plan), 5d373bf (approved decisions), 79df523 (results).
-- Cross-checked against commit messages from 930f758 to 79df523.
+- Phase 5: ebd49e6 (plan), 55436b0 and cad03ad (build), 14dcea2 (merged).
+- Phase 6: ddd5441 (plan), 4bcf1a2 (results).
+- Phase 7: 250b81e (plan), 9dd1c04 (results).
+- Phase 8: 6b51bc9 (plan), 8043d96 (results).
+- Phase 9: ed7eb87 (plan), 4714104 (answers), e589d48 (results).
+- Cross-checked against commit messages from 930f758 to e589d48.
