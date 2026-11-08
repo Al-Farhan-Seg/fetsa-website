@@ -89,7 +89,7 @@ Cut `phase/10-hardening-launch` from an up-to-date main. Plan first and do not b
 
 ## 2026-11-08 — Phase 10 plan: hardening and launch
 
-Status: **awaiting answers**. Branch `phase/10-hardening-launch`, cut from `main` at 173c48a. Phase 9 is merged into `main` (merge 173c48a, pushed, 2026-11-08) with your go-ahead, after `npm run verify` failed only the 4x wipe gate. Nothing is built yet. Superpowers and impeccable were both loaded.
+Status: **approved, in build (all seven recommendations taken, 2026-11-08)**. Branch `phase/10-hardening-launch`, cut from `main` at 173c48a. Phase 9 is merged into `main` (merge 173c48a, pushed, 2026-11-08) with your go-ahead, after `npm run verify` failed only the 4x wipe gate. Nothing is built yet. Superpowers and impeccable were both loaded.
 
 ### Where things stand (measured today, not assumed)
 
@@ -102,37 +102,37 @@ Status: **awaiting answers**. Branch `phase/10-hardening-launch`, cut from `main
 **1. How per-route metadata, sitemap, robots and structured data are produced.**
 Recommendation: **a post-build script with no new dependency.** It loads `src/data` through Vite's own `ssrLoadModule`, then writes `dist/<route>/index.html` for every route in the route table, every event and every news slug (plus `404.html`). Each file is the normal shell plus its own `<title>`, description, canonical, Open Graph and Twitter tags, JSON-LD, and a short `<noscript>` text summary from the same data (this is the "no-JS case" item). The same script writes `sitemap.xml` and `robots.txt`. A small client hook keeps `document.title` right while navigating. Nothing is server-rendered, so no hydration mismatch with GSAP and Lenis, and no layout shift. Structured data only from confirmed fields: `Organization` (Home; `sameAs` only real profiles, so none until the placeholders are replaced), `BreadcrumbList` on nested routes, `Event` only for an event that has a venue (ICT Fest 2025 has none yet, so it is skipped until you give one).
 Alternative: `vite-react-ssg` (or `vite-plugin-ssg`) for full HTML per route. New dependency, and real risk with the hero, pinning and the route wipe (hydration, flashes). Or a Pages Function that injects tags at the edge: no build step, but runtime code that duplicates the data.
-Answer: _
+Answer: Take the recommendation (2026-11-08).
 
 **2. Open Graph images.**
 Recommendation: **one branded default (seal and name, 1200x630) plus, for events and news, the post's own photo cropped to 1200x630, all generated at build, each under 250KB.** Some link-preview crawlers handle WebP unreliably, so I would make these **JPEG** and record that as a documented exception to "all shipped images are WebP" (OG images only). I would check it with a real WhatsApp share before launch. Needs your OK on the exception.
 Alternative: keep WebP everywhere and accept some previews without an image; or one shared image for every route.
-Answer: _
+Answer: Take the recommendation (2026-11-08).
 
 **3. Indexing before the chairman signs off.**
 The site is unofficial until FETSA adopts it, and the pillars, the Home and About lines and all of Our Story are still draft. Recommendation: **ship with `noindex` (a `robots.txt` that disallows everything, plus `X-Robots-Tag` in `_headers`) until the chairman's sign-off and a real domain, then flip one build variable (`VITE_INDEXABLE=true`).** Canonical and sitemap URLs come from `VITE_SITE_URL`, so no domain is guessed.
 Alternative: index from day one on the `pages.dev` address (faster discovery, but draft copy is public and search results would carry the temporary address).
-Answer: _
+Answer: Take the recommendation (2026-11-08).
 
 **4. The 4x-CPU route-wipe gate.**
 Recommendation: **first, you quiet the machine (close the Django server, the EA app and extra Chrome windows; plugged in, nothing else running) and I re-run `verify:shell` eight times. If it passes at or under 1.0s, change nothing.** If it is still red or flaky: make the gate report the **median of three runs per route** instead of the worst single sample (the PRD limit is 0.8s at normal speed, which always passes; 4x is our own stress proxy), keep the 1.0s ceiling, and only then look at Home's deferred chunk.
 Alternative: raise the 4x ceiling to 1.2s now (hides a real regression), or optimise Home's chunk first (spends the phase on noise we have not ruled out).
-Answer: _
+Answer: Take the recommendation (2026-11-08).
 
 **5. Lighthouse and real-device plan.**
 Recommendation: after the SEO step, Lighthouse mobile (simulated 4G, throttled CPU) on the production preview for **all 14 routes plus one event and one news fixture**, three runs each, median recorded here. Targets from the PRD: performance 90 (hard floor 85), accessibility 95 or better (it is 100 now), CLS 0, LCP under 2.0s; SEO should move from 83 to the high 90s with meta and `robots.txt`. A second run on the **live URL** after deploy. The real-device pass is yours, on a mid-range Android: hero frame rate (`build:device`, `/?fps`), fonts and fallback shift, menu and lightbox touch, lightbox swipe, Web Share, `.ics` download, the blank gap below Home's hero, and Lighthouse over USB or on mobile data. I will write the one-page script and the JSON to paste back. Open numbers it closes: Home's 80 to 90 spread, the 109.6KB entry chunk, the three photo pages at 176 to 177KB of 180KB.
 Question: **which phone, and can you run it before launch?** (A third-party tester such as PageSpeed Insights is read-only and optional; I will not use one unless you say so.)
-Answer: _
+Answer: Take the recommendation (2026-11-08).
 
 **6. Headers, redirects, CSP and CI.**
 Recommendation: add `public/_headers` (immutable cache on `/assets/*`, short on HTML, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a **Content-Security-Policy in report-only first**, enforced after a clean pass). `_redirects` is not needed once every route has its own HTML and `404.html` exists (unknown paths get a real 404). Add a minimal GitHub Actions workflow (typecheck, lint, build). No Vercel mirror until needed.
 Alternative: also add a Vercel preview mirror (PRD option; a second platform to maintain).
-Answer: _
+Answer: Take the recommendation (2026-11-08).
 
 **7. Analytics.**
 Recommendation: **Cloudflare Web Analytics, enabled from the Pages dashboard** (no cookies, no banner, no code). The PRD launch checklist needs it "confirmed receiving data".
 Alternative: none at launch.
-Answer: _
+Answer: Take the recommendation (2026-11-08).
 
 ### Launch checklist
 

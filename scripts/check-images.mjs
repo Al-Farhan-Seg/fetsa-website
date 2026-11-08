@@ -1,6 +1,8 @@
 // Enforces the image rules from CLAUDE.md and the PRD's Asset & Image Pipeline:
 //   - no shipped image over 250KB (the hero's largest rendition: 400KB)
-//   - shipped photographs are WebP; the only other rasters are the favicon and touch icons
+//   - shipped photographs are WebP; the only other rasters are the favicon and touch icons, and the
+//     JPEG share images in public/og (Phase 10, decision 2: some link-preview crawlers read WebP
+//     unreliably), which keep the same size cap
 //   - every photo in the generated manifest has alt text, consent "cleared", files that exist,
 //     and width, height and byte size that match the files on disk
 //   - no original (large JPG, PNG, TIFF, RAW, HEIC) and nothing from .photo-staging is tracked in git
@@ -43,6 +45,7 @@ const ORIGINAL = new Set([
   '.dng',
 ])
 const ICON = /^(favicon\.ico|apple-touch-icon\.png|icon-\d+\.png)$/
+const SHARE_IMAGE = /^public\/og\/.+\.jpg$/
 const PHOTO_DIR = 'src/assets/images/photos'
 
 const problems = []
@@ -97,7 +100,8 @@ for (const file of shipped) {
   const size = statSync(join(root, file)).size
   const name = file.split('/').pop()
   const isIcon = file.startsWith('public/') && ICON.test(name)
-  if (!isIcon && ext !== '.webp') fail(`${file}: shipped photographs must be WebP`)
+  const isShare = SHARE_IMAGE.test(file)
+  if (!isIcon && !isShare && ext !== '.webp') fail(`${file}: shipped photographs must be WebP`)
   const cap = heroFiles.has(file) ? HERO_CAP : CAP
   if (size > cap) fail(`${file}: ${kb(size)} exceeds the ${kb(cap)} cap`)
 }
