@@ -1,22 +1,30 @@
 import runtimeFile from '@/assets/images/photos/runtime.json'
 import { cabinets as realCabinets } from '@/data/cabinets'
 import { socials } from '@/data/contacts'
+import { gallery as realGallery } from '@/data/gallery'
 import { events as realEvents } from '@/data/events'
 import { news as realNews } from '@/data/news'
+import { photoSizes } from '@/data/photoSizes'
 import { routes, type RouteId } from '@/data/routes'
 import { seoCopy } from '@/data/seo'
 import { heroCopy, siteCopy } from '@/data/site'
 import { formatDate } from '@/lib/utils/date'
-import type { CabinetYear, EventItem, NewsItem } from '@/types/content'
+import type { CabinetYear, EventItem, GalleryItem, NewsItem } from '@/types/content'
 
 /** The content a page list is built from. Injected so a test can pass synthetic records. */
 export interface SeoData {
   events: readonly EventItem[]
   news: readonly NewsItem[]
   cabinets: readonly CabinetYear[]
+  gallery: readonly GalleryItem[]
 }
 
-export const seoData: SeoData = { events: realEvents, news: realNews, cabinets: realCabinets }
+export const seoData: SeoData = {
+  events: realEvents,
+  news: realNews,
+  cabinets: realCabinets,
+  gallery: realGallery,
+}
 
 /** The share image one page asks for. The file is `public/og/...`, made by `npm run og`. */
 export interface OgImage {
@@ -47,6 +55,11 @@ export interface SeoEntry {
   noscript: { heading: string; paragraphs: readonly string[] }
   /** Structured data. Empty when the site address is not known: Google needs absolute URLs. */
   jsonLd: readonly Record<string, unknown>[]
+  /**
+   * The photo that is the page's largest first-screen image, which the prerender preloads so the
+   * browser fetches it beside the scripts instead of after them. `sizes` is the page's own string.
+   */
+  lcpPhoto?: { slug: string; sizes: string }
   /** ISO date for the sitemap, when the data has one. */
   lastmod?: string
 }
@@ -152,7 +165,7 @@ function eventLd(ctx: SeoContext, event: EventItem, imagePath: string): Record<s
   ]
 }
 
-function staticEntry(ctx: SeoContext, id: keyof typeof seoCopy.pages): SeoEntry {
+function staticEntry(ctx: SeoContext, id: keyof typeof seoCopy.pages, data: SeoData): SeoEntry {
   const route = routes.find((entry) => entry.id === id)
   if (!route) throw new Error(`No route with id ${id}`)
   const description: string = seoCopy.pages[id]
@@ -168,7 +181,14 @@ function staticEntry(ctx: SeoContext, id: keyof typeof seoCopy.pages): SeoEntry 
     indexable: true,
     noscript: { heading: isHome ? siteCopy.name : route.title, paragraphs: [description] },
     jsonLd: isHome ? organization(ctx) : [],
+    ...(id === 'gallery' ? galleryLcp(data) : {}),
   }
+}
+
+/** The Gallery's first frame, newest year first and in data order inside a year (as the page sorts). */
+function galleryLcp(data: SeoData): Pick<SeoEntry, 'lcpPhoto'> {
+  const first = [...data.gallery].sort((a, b) => b.year - a.year)[0]
+  return first ? { lcpPhoto: { slug: first.photo, sizes: photoSizes.galleryGrid } } : {}
 }
 
 const STATIC_IDS = Object.keys(seoCopy.pages) as (keyof typeof seoCopy.pages)[]
@@ -178,7 +198,7 @@ const STATIC_IDS = Object.keys(seoCopy.pages) as (keyof typeof seoCopy.pages)[]
  * route table and the data files, so a new event, post or cabinet year needs no code change.
  */
 export function buildSeoEntries(ctx: SeoContext, data: SeoData = seoData): SeoEntry[] {
-  const entries: SeoEntry[] = STATIC_IDS.map((id) => staticEntry(ctx, id))
+  const entries: SeoEntry[] = STATIC_IDS.map((id) => staticEntry(ctx, id, data))
 
   for (const cabinet of data.cabinets) {
     const description = `The FETSA cabinet for ${String(cabinet.year)}${cabinet.theme ? `: ${cabinet.theme}` : ''}.`
@@ -221,6 +241,7 @@ export function buildSeoEntries(ctx: SeoContext, data: SeoData = seoData): SeoEn
           ...paragraphsOf(event.body),
         ],
       },
+      ...(event.cover ? { lcpPhoto: { slug: event.cover, sizes: photoSizes.eventCover } } : {}),
       jsonLd: [
         ...eventLd(ctx, event, og.path),
         ...breadcrumb(ctx, [
@@ -241,6 +262,7 @@ export function buildSeoEntries(ctx: SeoContext, data: SeoData = seoData): SeoEn
       title: titleOf(item.title),
       description: item.excerpt,
       og: coverOg('news', item.slug, item.cover, item.title, dated),
+      ...(item.cover ? { lcpPhoto: { slug: item.cover, sizes: photoSizes.newsCover } } : {}),
       kind: 'article',
       indexable: true,
       noscript: {

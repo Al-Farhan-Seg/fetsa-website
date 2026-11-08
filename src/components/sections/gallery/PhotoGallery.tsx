@@ -5,6 +5,7 @@ import type { LightboxFrame } from '@/components/motion/Lightbox'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterBar } from '@/components/ui/FilterBar'
 import { Photo } from '@/components/ui/Photo'
+import { photoSizes } from '@/data/photoSizes'
 import { getEmptyState } from '@/lib/content/emptyStates'
 import { getGalleryCopy } from '@/lib/content/pages'
 import { getPhotoRemovalHref } from '@/lib/content/site'
@@ -153,7 +154,7 @@ export function PhotoGallery({
                     >
                       <Photo
                         photo={frame.photo}
-                        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                        sizes={photoSizes.galleryGrid}
                         aspect="native"
                         overlay="duotone"
                         priority={position < eagerCount}

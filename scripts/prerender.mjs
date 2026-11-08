@@ -136,6 +136,31 @@ function preloadsFor(routeId) {
   return [...seen].map((name) => `/${manifest[name].file}`).filter((file) => !inShell.has(file))
 }
 
+// The photo that is a page's biggest first-screen image is preloaded with the page's own srcset and
+// sizes, so it is fetched beside the scripts. Hashed file names come from the manifest.
+const photoRecords = JSON.parse(
+  readFileSync(join(root, 'src/assets/images/photos/runtime.json'), 'utf8'),
+).photos
+function photoPreload(photo) {
+  if (!manifest) return undefined
+  const record = photoRecords.find((entry) => entry.slug === photo.slug)
+  if (!record) {
+    console.error(`Preload photo ${photo.slug} is not in runtime.json.`)
+    process.exit(1)
+  }
+  const srcset = ['sm', 'md', 'lg']
+    .map((name, index) => {
+      const file = manifest[`src/assets/images/photos/${photo.slug}-${name}.webp`]?.file
+      if (!file) {
+        console.error(`No manifest entry for ${photo.slug}-${name}.webp.`)
+        process.exit(1)
+      }
+      return `/${file} ${record.sizes[index][0]}w`
+    })
+    .join(', ')
+  return `<link rel="preload" as="image" imagesrcset="${esc(srcset)}" imagesizes="${esc(photo.sizes)}" fetchpriority="high" />`
+}
+
 const links = routes
   .filter((route) => !route.path.includes(':') && route.path !== '*')
   .map((route) => `<li><a href="${esc(route.path)}">${esc(route.title)}</a></li>`)
@@ -181,6 +206,8 @@ function headTags(entry) {
     `<meta name="twitter:image" content="${esc(image)}" />`,
     `<meta name="twitter:image:alt" content="${esc(entry.og.alt)}" />`,
   )
+  const photoTag = entry.lcpPhoto ? photoPreload(entry.lcpPhoto) : undefined
+  if (photoTag) tags.push(photoTag)
   for (const file of preloadsFor(entry.routeId)) {
     tags.push(`<link rel="modulepreload" crossorigin href="${file}" />`)
   }

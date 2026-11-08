@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Photo } from '@/components/ui/Photo'
 import { Tag } from '@/components/ui/Tag'
 import { TextLink } from '@/components/ui/TextLink'
+import { photoSizes } from '@/data/photoSizes'
 import { useNearViewport } from '@/hooks/useNearViewport'
 import { getEvent } from '@/lib/content/events'
 import { getEventsCopy } from '@/lib/content/pages'
@@ -113,7 +114,7 @@ export default function EventDetailPage() {
           <Reveal variant="scale">
             <Photo
               photo={cover}
-              sizes="(min-width: 1280px) 80rem, 100vw"
+              sizes={photoSizes.eventCover}
               aspect="landscape"
               priority
               className="rounded-md"

@@ -114,6 +114,7 @@ try {
       },
     ],
     cabinets: [{ year: 2099, theme: 'Sample theme', officers: [] }],
+    gallery: [{ id: 'g1', photo: 'ict-fest-2025-audience', eventSlug: 'sample-night', year: 2030 }],
   }
   const entries = seo.buildSeoEntries({ siteUrl: SITE }, data)
   const find = (path) => entries.find((entry) => entry.path === path)
@@ -138,6 +139,14 @@ try {
   check(
     find('/leadership/2099')?.description === 'The FETSA cabinet for 2099: Sample theme.',
     'a cabinet year gets a route with no code change',
+  )
+  check(
+    find('/gallery')?.lcpPhoto?.slug === 'ict-fest-2025-audience',
+    'the gallery preloads its first frame (newest year first)',
+  )
+  check(
+    find('/events/sample-night')?.lcpPhoto === undefined,
+    'an event with no cover has no image preload',
   )
   const crumbs = find('/leadership/2099')?.jsonLd[0]
   check(crumbs?.itemListElement?.length === 3, 'a cabinet year carries a three-step BreadcrumbList')

@@ -116,6 +116,15 @@ for (const entry of entries) {
     fail(`${label}: noscript has no <h1>`)
   if (!html.includes('<div id="root"></div>')) fail(`${label}: the app shell root is missing`)
 
+  if (entry.lcpPhoto) {
+    const tag = /<link rel="preload" as="image"[^>]*>/.exec(html)?.[0]
+    if (!tag) fail(`${label}: no image preload for ${entry.lcpPhoto.slug}`)
+    else if (!tag.includes(`imagesizes="${entry.lcpPhoto.sizes}"`))
+      fail(`${label}: the image preload's sizes differ from the page's`)
+  } else if (/<link rel="preload" as="image"/.test(html)) {
+    fail(`${label}: image preload on a page that has no first-screen photo`)
+  }
+
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
   if (blocks.length !== entry.jsonLd.length)
     fail(`${label}: ${blocks.length} JSON-LD block(s), expected ${entry.jsonLd.length}`)
