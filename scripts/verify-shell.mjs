@@ -11,7 +11,7 @@
 //                  inert and cannot scroll, a link to the current page closes it, resizing past lg
 //                  closes it, reduced motion still works
 //   header         transparent over a dark first section, solid once scrolled
-//   wipe           every real route, warm: under 0.8s at normal speed (PRD), under 1.0s at 4x CPU
+//   wipe           every real route, warm, median of three: under 0.8s at normal speed (PRD), under 1.0s at 4x CPU
 //   placeholders   contact entries are plain text: nothing leads anywhere
 //   axe            WCAG 2.2 A/AA on /about and the 404 at 360 and 1440, and on the open menu
 //   layout shift   0 across load, menu open and close, and three route changes
@@ -34,6 +34,8 @@ const BASE = `http://localhost:${PORT}`
 // swings by machine (850 to 914ms on the same build in Phase 5), so 800ms there is not a rule.
 const WIPE_CEILING_MS = 800
 const WIPE_CEILING_4X_MS = 1000
+// Decision 4 (Phase 10): the figure for a route is the median of this many measurements.
+const WIPE_PASSES = 3
 const MAX_CLS = 0.001
 
 // Route titles by path, read from the data file so a new route is covered without editing this.
@@ -242,32 +244,36 @@ try {
   }
   const measureWipes = async (rate) => {
     await client.send('Emulation.setCPUThrottlingRate', { rate })
-    const wipes = []
-    for (const path of [...linkable, '/no-such-page', '/about']) {
-      const ms = await d.evaluate(
-        (to) =>
-          new Promise((resolve) => {
-            performance.clearMarks()
-            const started = performance.now()
-            history.pushState({}, '', to)
-            dispatchEvent(new PopStateEvent('popstate'))
-            const check = () => {
-              if (
-                !document.documentElement.dataset.wipe &&
-                performance.getEntriesByName('wipe:cleared').length > 0
-              )
-                resolve(performance.now() - started)
-              else requestAnimationFrame(check)
-            }
-            requestAnimationFrame(check)
-          }),
-        path,
-      )
-      wipes.push({ path, ms: Math.round(ms) })
-      await d.waitForTimeout(150)
-    }
+    const samples = new Map()
+    // Three passes over every route; a route's figure is the median of its three, so one slow
+    // frame from the machine (browser, antivirus, another app) cannot fail or pass the gate alone.
+    for (let pass = 0; pass < WIPE_PASSES; pass += 1)
+      for (const path of [...linkable, '/no-such-page', '/about']) {
+        const ms = await d.evaluate(
+          (to) =>
+            new Promise((resolve) => {
+              performance.clearMarks()
+              const started = performance.now()
+              history.pushState({}, '', to)
+              dispatchEvent(new PopStateEvent('popstate'))
+              const check = () => {
+                if (
+                  !document.documentElement.dataset.wipe &&
+                  performance.getEntriesByName('wipe:cleared').length > 0
+                )
+                  resolve(performance.now() - started)
+                else requestAnimationFrame(check)
+              }
+              requestAnimationFrame(check)
+            }),
+          path,
+        )
+        samples.set(path, [...(samples.get(path) ?? []), Math.round(ms)])
+        await d.waitForTimeout(150)
+      }
     await client.send('Emulation.setCPUThrottlingRate', { rate: 1 })
-    return wipes
+    const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+    return [...samples].map(([path, values]) => ({ path, ms: median(values) }))
   }
   for (const [rate, ceiling] of [
     [1, WIPE_CEILING_MS],
@@ -278,7 +284,7 @@ try {
     const worst = wipes.reduce((a, b) => (b.ms > a.ms ? b : a))
     report(
       slow.length === 0,
-      `wipe: ${wipes.length} routes at ${rate}x CPU, worst ${worst.ms}ms (${worst.path}), ceiling ${ceiling}ms`,
+      `wipe: ${wipes.length} routes at ${rate}x CPU, worst median of ${WIPE_PASSES} ${worst.ms}ms (${worst.path}), ceiling ${ceiling}ms`,
       slow.map((w) => `${w.path}: ${w.ms}ms`),
     )
   }
