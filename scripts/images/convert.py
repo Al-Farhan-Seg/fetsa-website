@@ -32,7 +32,7 @@ OUT_STAGING = ROOT / ".photo-staging"
 DEFAULT_SOURCE = ROOT.parent / "FOSSA_WEB" / "images"
 
 LADDER = (("sm", 640, 78), ("md", 1280, 80), ("lg", 1920, 80))  # name, width px, start quality
-BLUR_WIDTH, BLUR_QUALITY = 24, 40
+BLUR_WIDTH, BLUR_QUALITY = 16, 40  # 16px is 1.4KB gzip lighter than 24px across the set
 CAP_BYTES, HERO_CAP_BYTES = 250_000, 400_000
 MIN_QUALITY, QUALITY_STEP = 60, 2
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -131,7 +131,7 @@ def convert_photo(photo, source_dir, out_dir):
 
 
 def write_output(entries, out_dir):
-    wanted = {"manifest.json"}
+    wanted = {"manifest.json", "runtime.json", "archive.json"}
     for entry in entries:
         wanted.update(v["file"] for v in entry["variants"].values())
     for stale in out_dir.glob("*.webp"):
@@ -140,6 +140,27 @@ def write_output(entries, out_dir):
     (out_dir / "manifest.json").write_text(
         json.dumps({"photos": entries}, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
+    # What the browser reads: no file names, byte sizes or quality (the file is `<slug>-<size>.webp`),
+    # and the archive (Our Story) photos in their own file, so only that page downloads them.
+    for name, wanted_class in (("runtime.json", "keep"), ("archive.json", "archive")):
+        slim = [
+            {
+                "slug": e["slug"],
+                "class": e["class"],
+                "hero": e["hero"],
+                "alt": e["alt"],
+                "focal": e["focal"],
+                "width": e["width"],
+                "height": e["height"],
+                "sizes": [[e["variants"][k]["width"], e["variants"][k]["height"]] for k in ("sm", "md", "lg")],
+                "blur": e["blur"],
+            }
+            for e in entries
+            if e["class"] == wanted_class
+        ]
+        (out_dir / name).write_text(
+            json.dumps({"photos": slim}, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n"
+        )
 
 
 def main():
