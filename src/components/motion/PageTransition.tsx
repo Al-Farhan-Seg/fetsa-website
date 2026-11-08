@@ -96,7 +96,16 @@ export function PageTransition<T>({
 
   useEffect(() => {
     latest.current = value
-    if (busy.current || keyOf(value) === keyOf(shownRef.current)) return
+    if (busy.current) return
+    if (keyOf(value) === keyOf(shownRef.current)) {
+      // The same page with a new value (for example /leadership/2026 to /leadership/2025): no
+      // wipe, but the page must still see the new value, and it animates the change itself.
+      if (value !== shownRef.current) {
+        shownRef.current = value
+        setShown(value)
+      }
+      return
+    }
     const panel = panelRef.current
     const content = contentRef.current
     const seal = sealRef.current

@@ -1,15 +1,24 @@
-import { Section } from '@/components/layout/Section'
+import { lazy, Suspense } from 'react'
+
 import { HeroSequence } from '@/components/motion/HeroSequence'
+import { useIdle } from '@/hooks/useIdle'
 import { getHeroCopy, getSiteCopy } from '@/lib/content/site'
-import { getScaffoldCopy } from '@/lib/content/scaffold'
+
+// Below the fold: fetched once the browser is idle after the first paint, and not part of the
+// route's initial JS, so it does not compete with the hero for bandwidth.
+const LowerHome = lazy(() =>
+  import('@/components/sections/home/LowerHome').then((module) => ({ default: module.LowerHome })),
+)
 
 /**
- * Phase 6 lands the hero. The rest of Home (identity statement, pillars, events, leadership,
- * gallery, call to action) is Phase 7; the paper section below is scaffolding that stands in for
- * the identity statement the hero hands off to.
+ * The PRD's Home, in order: hero, then (deferred) identity statement, pillars, events, leadership teaser, gallery
+ * strip, call to action. Left out on purpose: "By the numbers" (no real figures exist) and the
+ * merch teaser (no merchandise exists). The leadership teaser and the gallery strip render
+ * nothing while their data is empty, so a data edit brings them back.
  */
 export default function HomePage() {
   const hero = getHeroCopy()
+  const idle = useIdle()
   return (
     <>
       <HeroSequence
@@ -18,9 +27,13 @@ export default function HomePage() {
         ring={hero.ring}
         cue={hero.cue}
       />
-      <Section surface="paper" className="min-h-dvh">
-        <p className="max-w-prose text-lead text-muted">{getScaffoldCopy().building}</p>
-      </Section>
+      {idle ? (
+        <Suspense fallback={<div aria-hidden data-surface="paper" className="min-h-svh" />}>
+          <LowerHome />
+        </Suspense>
+      ) : (
+        <div aria-hidden data-surface="paper" className="min-h-svh" />
+      )}
     </>
   )
 }
