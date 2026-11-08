@@ -24,6 +24,8 @@ const fail = (message) => problems.push(message)
 
 const server = await createServer({
   root,
+  // Its own cache folder: sharing the dev server's would mark that cache outdated (a 504 on its next load).
+  cacheDir: join(root, 'node_modules', '.vite-node'),
   logLevel: 'error',
   appType: 'custom',
   server: { middlewareMode: true },

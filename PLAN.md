@@ -217,3 +217,39 @@ Answer to 8: you closed one Django process; the machine was still not fully quie
 ### 2026-11-08, later: decision 9 (Firefox and WebKit) outcome
 
 Answer to 9: yes. Downloaded Firefox 157 (123.8MiB) and WebKit 27.2 (60.2MiB) from Playwright's CDN. `npm run verify:browsers`: Chromium, Firefox and WebKit all pass on 14 routes at 360 and 1440 (no console errors, failed requests, sideways overflow, missing h1 or wrong titles). This is the engine, not a real iPhone or Samsung Internet: those stay in your device pass.
+
+---
+
+## 2026-11-08 — Phase 10 close-out: what is done, what is left before launch
+
+Status: **built and verified except one red gate; not deployed; waiting on you for the items below.** Branch `phase/10-hardening-launch`, pushed.
+
+### Final verification (`npm run verify`, one clean pass)
+
+Passes: lint, build (tokens, contrast, images, typecheck, vite build, prerender, `check:seo`), `check:bundle` (entry 111.3KB, largest route 177.9KB of 180KB), `verify:seo` (indexable build and synthetic records), 57 route checks, style guide, supporting pages, motion leak checks, shell checks except the one below. `verify:browsers`: Chromium, Firefox, WebKit clean on 14 routes at 360 and 1440.
+**Red: the 4x-CPU wipe on `/`: 1113ms against 1000ms** (median of three). 1x passes (worst 707ms). Across all runs this session `/` at 4x sat between 0.86 and 1.13s, and `main` before this phase was 1.08 to 1.25s. Not a Phase 10 regression and not a PRD rule (the PRD's 0.8s is the 1x figure, which passes). Open choice, not mine to make silently: (a) accept it as a known stress-proxy miss, (b) I take Home's deferred chunk, (c) raise the 4x ceiling to 1.2s.
+Answer: _
+
+Also fixed in passing: the dev-server "Outdated Optimize Dep" 504 in `verify:styleguide` (the new Vite scripts now use their own cache folder).
+
+### Performance, honestly
+
+Lighthouse 13.6.0, mobile, simulated slow 4G and 4x CPU, median of 3 (table above in this file): 9 of 14 routes at 86 to 92; Events 78, Event detail 73, Gallery 71, Shop 83. LCP 3.2 to 5.3s on every route against the PRD's 2.0s target and 2.5s ceiling. Accessibility, best practices 100, CLS 0 and SEO 100 everywhere (404 is 66 on purpose). The image preload (decision 10) is in but changed nothing measurable. The remaining cause is the empty shell: nothing is painted until JavaScript runs. **The PRD budget (LCP under 2.5s, Lighthouse 85 floor on every route) is therefore not fully met on this tool and setting.** The one lever left that moves it is a static first screen in the Home HTML (and the equivalent on photo pages), which departs from decision 1's empty shell. Real-phone numbers will show whether it is needed (Lighthouse's slow-4G and 4x CPU is harsher than the PRD's "4G").
+**11. Static first screen: do it now, or wait for real-phone numbers?** Recommendation: wait for the real-phone pass, then decide. Alternative: I build it now (a visible seal and name in the Home HTML, swapped out by the app on mount, checked for layout shift and the hero's timing).
+Answer: _
+
+### Before launch: only you
+
+1. Real contacts and footer lines in `src/data/contacts.ts` and `src/data/site.ts` (`npm run check:placeholders` lists them).
+2. The domain, and www or apex (one canonical host, the other redirects).
+3. Cloudflare Pages: connect the repo, Node 22, build `npm run build`, output `dist`; Email Routing `send_email` binding `SEND_EMAIL` (verified inbox), variables `FORM_TO`, `FORM_FROM`, build variables `VITE_FORM_ENDPOINT=/api/form` and `VITE_SITE_URL`; Web Analytics on; the custom domain. Then, only after the chairman's sign-off, `VITE_INDEXABLE=true`.
+4. The chairman's sign-off on the draft copy (pillars, Home identity statement, About lines, proposed structure, faculty wording, vision, mission and values, "Why take part", removal wording, every Our Story beat), and officer names before any cabinet year is seeded.
+5. The real-phone pass on a mid-range Android: `npm run build:device && npm run preview:device`, `http://<this PC>:4173/?fps`, Run scroll test and paste the JSON; fonts and fallback shift; menu and lightbox touch; lightbox swipe; Web Share; `.ics` download; the blank gap below Home's hero; Lighthouse on the phone. Plus real iPhone Safari and Samsung Internet if you can.
+6. After deploy: a real form send, a real WhatsApp share of an event link (checks the JPEG share image), Lighthouse on the live URL, 404 on the live site, analytics receiving.
+7. Dates for Freshers' Gala and FETSA Dinner, a venue for ICT Fest, news posts, clubs, resources, products, officer portraits with consent: all stay designed empty states until given.
+8. Delete the 12 empty photo files in `FOSSA_WEB\images`.
+9. Your go-ahead before any production deploy, and your go-ahead to merge this branch into `main`.
+
+### What I can still do on request
+
+Take Home's deferred chunk for the wipe gate (a above); build the static first screen (11); run Lighthouse on the live URL after you deploy; update the Open items table at the next cleanup.
