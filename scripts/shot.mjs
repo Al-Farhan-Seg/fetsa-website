@@ -85,7 +85,8 @@ for (const width of widths) {
       overflow: document.documentElement.scrollWidth > window.innerWidth,
     }))
 
-    const name = (path === '/' ? 'home' : path.replace(/^\//, '').replace(/\//g, '_')) + `-${width}`
+    const name =
+      (path === '/' ? 'home' : path.replace(/^\//, '').replace(/[/?=&,]/g, '_')) + `-${width}`
     const file = `.shots/${name}${reduced ? '-reduced' : ''}${tabs ? `-tab${tabs}` : ''}.png`
     await page.screenshot({ path: file, fullPage: full })
 
