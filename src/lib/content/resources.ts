@@ -1,7 +1,13 @@
-import { resources } from '@/data/resources'
+import { resourcesFixture } from '@/data/fixtures/resources.fixture'
+import { resources as realResources } from '@/data/resources'
 import type { ResourceItem } from '@/types/content'
 
+import { fixtureOn } from './fixture'
 import { assertUnique } from './validate'
+
+// Dev only: `?fixture=resources` (see fixture.ts). Literal false in production.
+const resources: readonly ResourceItem[] =
+  import.meta.env.DEV && fixtureOn('resources') ? resourcesFixture : realResources
 
 assertUnique(
   'resource id',

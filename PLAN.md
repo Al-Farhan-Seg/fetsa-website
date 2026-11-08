@@ -6,9 +6,9 @@ Last cleanup: 2026-10-17. The plans, decisions and results of Phases 0 to 4 now 
 
 ---
 
-## Status — 2026-11-07
+## Status — 2026-11-08
 
-Phases 0 to 6 are merged into `main`; Phase 7 is done on `phase/7-core-pages`, pushed, merge waits for your go-ahead. JS budget now: entry 109.6KB gzip, first visit 161.4KB for a placeholder route, Home 162.3KB, Leadership 166.4KB, About 168.4KB (the largest) against the 180KB target, so about 12KB of headroom for Phases 8 to 10; everything a route can reach is at most 191.4KB against the 250KB ceiling. `npm run verify` covers lint, build with the token, contrast and image gates, the bundle gate, 54 route checks at 360, 768 and 1440px, the style guide checks, the motion leak checks and the shell checks.
+Phases 0 to 7 are merged into `main`; Phase 8 is done on `phase/8-supporting-pages`, pushed, merge waits for your go-ahead. JS budget now: entry 110.8KB gzip; first visit Events 179.0KB, Event detail 179.7KB, Gallery 178.6KB (the largest three), Clubs 172.2KB, About 172.1KB, Home 163.9KB, against the 180KB target. **Headroom is now under 2KB on the photo pages**: see Open items. Everything a route can reach is at most 216.7KB against the 250KB ceiling. `npm run verify` now also runs `verify:supporting` (lightbox, forms, filters, calendar file, empty states, axe on every Phase 8 page and state at 360 and 1440px) and covers 57 route checks.
 
 | Phase | Name | State |
 | --- | --- | --- |
@@ -20,9 +20,9 @@ Phases 0 to 6 are merged into `main`; Phase 7 is done on `phase/7-core-pages`, p
 | 4 | Shell | **Done**, merged |
 | 5 | Data layer | **Done**, merged into `main` |
 | 6 | Hero sequence (high risk) | **Done**, merged into `main` (f045e8a, 2026-11-07). Real-phone run pending (see Open items) |
-| 7 | Core pages | **Done** on `phase/7-core-pages`, pushed; merge waits for your go-ahead. Pillar copy is still a draft |
-| 8 | Supporting pages | **Next**, in a fresh session (prompt in Next) |
-| 9 | Story, News, Shop | |
+| 7 | Core pages | **Done**, merged into `main` (c519ac2). Pillar copy is still a draft |
+| 8 | Supporting pages | **Done** on `phase/8-supporting-pages`, pushed; merge waits for your go-ahead. Forms are proven against a dev mock only (see Open items) |
+| 9 | Story, News, Shop | **Next**, in a fresh session (prompt in Next) |
 | 10 | Hardening and launch | |
 
 Scope and exit criteria per phase: `docs/PRD.md`, "Build Phases & Milestones". The working agreement is one phase per session: a phase closes with `npm run verify`, a push and results here, then the next phase starts in a new session.
@@ -39,15 +39,20 @@ PRD inconsistencies still unresolved:
 | --- | --- |
 | **Chairman verifies the whole build at once** (your note, 2026-11-07). Draft strings to confirm: the six pillars (`src/data/pillars.ts`), and in `src/data/pages.ts` the Home identity statement, the About hero line, the proposed structure (executive, course and year representatives, supporting committees: it is captioned as proposed on the page), the faculty relationship wording, and the vision, mission and values. Also the officer list in `officers.local`. Keep them marked as drafts until then. | You and the chairman |
 | **Delete the 12 empty photo files** in `FOSSA_WEB\images` (`DSC_1913`, `1937`, `1974`, `1976`, `1979`, `1985`, `1990`, `1991`, `1992`, `2031`, `2059`, `2060`; all 0 bytes). You asked for this; the shell's permission check blocked the delete, so it is not done. Either allow it and I run it, or delete them yourself. | You |
-| Designed no-photo states for Freshers' Gala and FETSA Dinner (`EventCard` already falls back to the `NoPhoto` tile; the events themselves are not in the data) | Phase 8 |
+| Freshers' Gala and FETSA Dinner are still not in `src/data/events.ts` (no dates). The no-photo state is built and checked with the dev fixture (`/events?fixture=events`); add the two events when you give me real dates. | You |
 | **Replace the placeholder contacts and footer lines** (`src/data/contacts.ts`, `src/data/site.ts`: made-up handles, an `.example` mailbox, credit and copyright lines). `npm run check:placeholders` fails until every `placeholder: true` is real. | You, before launch (Phase 10 checklist) |
 | Menu circle memory and `lg` backdrop blur on a low-end Android (frame times are fine headless) | Phase 10 |
 | **Real-phone frame rate of the hero.** Proved only in headless Chromium at 4x CPU. On a mid-range Android: `npm run build:device && npm run preview:device`, open `http://<this PC>:4173/?fps` on the phone, press Run scroll test and paste the JSON. Also touch targets on real pages. | You, before launch (Phase 10 at the latest) |
 | Fonts on a real mid-range Android phone. Fallbacks are matched to Arial and Courier New, which Android does not ship, so zero layout shift is proven on Windows only. | Phase 10 |
 | The rust-gradient surface is covered by `check:contrast` only; axe cannot sample gradients | Phase 10 (a human pass) |
-| Photo `consent` lives in the manifest; the removal route is the contact-page email | Phase 8 |
+| Photo removal is built: the Contact "Photos and names" block, a "Photo removal" topic, and an "Ask to remove this photo" link in every lightbox view (it opens the contact form with the photo named, or a prefilled email once the address is real). To act on a request: set that photo's `consent` to `pending` in `scripts/images/manifest.json`, run `npm run images`, redeploy. No response time is promised on the page (your call). | You, when a request arrives |
+| **Forms are not connected to anything yet.** The Get Involved and Contact forms POST to `VITE_FORM_ENDPOINT`; the Cloudflare Pages Function that emails the inbox is in `functions/api/form.ts` and its validation paths are smoke-tested, but the email step needs your Cloudflare account. To open the forms: Pages project settings, add an Email Routing `send_email` binding named `SEND_EMAIL` (limited to your inbox, which must be a verified destination), variables `FORM_TO` and `FORM_FROM`, and the build variable `VITE_FORM_ENDPOINT=/api/form` (see `.env.example`). Until then a production build shows "This form is not open yet". `check:placeholders` fails until the endpoint is set. Untested against Cloudflare. | You, then Phase 10 (first real send) |
+| **Phase 8 content that does not exist, left out or empty on purpose:** clubs (empty state, with "Start a club"), resource files (empty state), open roles and election dates (empty states on Get Involved), the membership how-to (omitted), role emails, faculty location, static map and office hours on Contact (omitted), venue and write-up for ICT Fest 2025. Give any of them and it is a data edit. The "Why take part" line and the removal wording in `src/data/pages.ts` are drafts until the chairman confirms them. | You and the chairman |
+| **JS budget headroom is almost gone on the photo pages** (Events 179.0KB, Event detail 179.7KB, Gallery 178.6KB). The cause: the photo manifest (about 5.4KB gzip, of which the blur placeholders are 3.3KB and the 5 Our Story photos 1.3KB) now ships with the first visit of any page that shows a photo, and Phase 8 added 1.2KB to the entry (shared icon code moved into it). I estimated Gallery at 166 to 168KB in the plan and missed the manifest: that estimate was wrong. The Event photos and the archive are lazy-loaded to fit. Phases 9 and 10 need room: the next lever is splitting the manifest (the Our Story photos into their own file) and, if still needed, smaller blur placeholders (needs `npm run images` and the source photos). | Phase 9 (first thing) |
+| **Gallery photos sit in rust duotone and lift to colour only on hover**, as on the Home strip, so on a phone they never show in colour until opened in the lightbox. It is a one-word change per layout (`overlay="none"`) if you would rather the Gallery showed colour. | You |
+| Real-device checks for Phase 8: the lightbox swipe and the Web Share button on a real phone, the `.ics` download on iOS and Android, and focus order in the lightbox with a screen reader. | You, before launch (Phase 10) |
 | Replace the traced logo if the original vector turns up (`src/assets/logo/`, then `npm run icons`) | Any |
-| `PlaceholderPage`, `src/data/scaffold.ts` and `src/lib/content/scaffold.ts` are scaffolding for the 11 routes still on it (Home, About and Leadership no longer use it). Delete them when the last real page lands. | Phase 8 to 9 |
+| `PlaceholderPage`, `src/data/scaffold.ts` and `src/lib/content/scaffold.ts` are scaffolding for the 4 routes still on it (Our Story, News, News article, Shop). Delete them when the last real page lands. | Phase 9 |
 | ESLint is pinned to v9 because `eslint-plugin-jsx-a11y` does not support v10. Revisit when it does. | Any |
 | A newer impeccable (v4.6.0; installed 4.5.2) exists. Say so if you want `npx impeccable update`. | You |
 | **Lighthouse (mobile, simulated, on this machine, production preview):** About 91, Leadership 94, Home 90 (80 to 90 across seven runs; it varies). Accessibility 100 on all three, CLS 0. SEO 83 on each: no meta description or `robots.txt` yet. A real-phone Lighthouse and the entry chunk (109.6KB, mostly shared) are the next levers. | Phase 10 |
@@ -63,18 +68,18 @@ PRD inconsistencies still unresolved:
 
 ## Next
 
-**Phase 8, Supporting pages.** Scope (PRD): Events with detail pages, Gallery with a lightbox, Resources, Get Involved, Contact, Clubs. Exit: forms submit and handle errors, the lightbox is accessible, Gallery meets the image budget. Reuse from Phase 7: `EventCard`, `OfficerCard`'s monogram approach, the `Section`/`SectionHeader`/`Reveal` page pattern, `gallery.ts` (8 frames seeded). The forms need a decision first (where submissions go: there is no backend in v1).
+**Phase 9, Story, News, Shop.** Scope (PRD): Our Story scroll timeline (pinned panels, SVG path drawing, year markers, image masks; the 5 archive photos), News index and article (a stub with layout and one seed post only if there is real content), Shop catalogue (a branded "coming soon" with a notify action if no merchandise exists). One pinned sequence per page. First, before any page: split the photo manifest so the photo pages get headroom back (see Open items). Reuse from Phase 8: `FilterBar`, `FadeSwap`, `PhotoGallery`/`Lightbox`, the form kit (`FormFrame`, `useFormController`) for a Shop "notify" form, the fixture pattern (`src/lib/content/fixture.ts`).
 
-### Start prompt for the Phase 8 session
+### Start prompt for the Phase 9 session
 
 Open a new Claude Code session in this folder and paste:
 
 ```
-Read CLAUDE.md, PLAN.md (Status, Open items and Next), PRODUCT.md and docs/PRD.md ("Page Specifications - Supporting Pages" for Clubs, Events, Gallery, Resources, Get Involved and Contact, "Motion by page", "Consent and privacy", and the Phase 8 row of "Build Phases & Milestones"). We are on Phase 8: Supporting pages. Phase 7 should be merged into main by now; confirm that with git log and tell me. If it is not merged, say so before acting.
+Read CLAUDE.md, PLAN.md (Status, Open items and Next), PRODUCT.md and docs/PRD.md ("Page Specifications - Core Pages" for Our Story, "Page Specifications - Supporting Pages" for News and Merchandise, "Motion by page", "Signature moments", and the Phase 9 row of "Build Phases & Milestones"). We are on Phase 9: Story, News, Shop. Phase 8 should be merged into main by now; confirm that with git log and tell me. If it is not merged, say so before acting.
 
-Say at the start whether superpowers and impeccable are loaded; if superpowers is not, follow the PRD's written procedure by hand and tell me. Do not invent events, clubs, resources, contacts, dates or numbers: use designed empty states for anything without data. Run npm run check:pillars only if you touch pillar copy.
+Say at the start whether superpowers and impeccable are loaded; if superpowers is not, follow the PRD's written procedure by hand and tell me. Do not invent history, dates, news, products, prices or numbers: Our Story, News and Shop have almost no real content, so use designed empty and coming-soon states for anything without data. Run npm run check:pillars only if you touch pillar copy.
 
-Cut `phase/8-supporting-pages` from an up-to-date main. Plan first and do not build: use superpowers brainstorming and impeccable `shape` per page, and write the plan into PLAN.md as a dated entry with each decision as a numbered question (recommendation, alternative, empty `Answer: _` line), and keep it short. Include where form submissions go (Get Involved interest form, Contact form: there is no backend in v1; a new dependency or third party is my decision), the lightbox approach and its bundle cost (Gallery chunk must stay inside the 180KB first-visit budget), and photo removal by contact email (Photo consent open item). Show me the plan and wait for my answers before building. Always run the dev server and look at every visual change in the in-app browser. When the phase closes, run npm run verify, push the branch, record the results in PLAN.md, and give me the start prompt for Phase 9. Do not start Phase 9 in this session.
+Cut `phase/9-story-news-shop` from an up-to-date main. Plan first and do not build: use superpowers brainstorming and impeccable `shape` per page, and write the plan into PLAN.md as a dated entry with each decision as a numbered question (recommendation, alternative, empty `Answer: _` line), and keep it short. Include: how the photo manifest is split to win back first-visit JS headroom (Phase 8 left Events, Event detail and Gallery under 2KB from the 180KB budget; measure before and after), what Our Story can truthfully say with only 5 archive photos and no confirmed timeline, whether News ships as an empty state or with one real post, and the Shop notify action (it needs the form endpoint; a new dependency or third party is my decision). Show me the plan and wait for my answers before building. Always run the dev server and look at every visual change in the in-app browser. When the phase closes, run npm run verify, push the branch, record the results in PLAN.md, and give me the start prompt for Phase 10. Do not start Phase 10 in this session.
 ```
 
 ---
@@ -133,4 +138,85 @@ Deviations, for your attention:
 - Left out, and why: see Open items (numbers, merch, faculty paragraph, congress tier).
 
 Verification: typecheck, lint (0 warnings), build, all gates, `check:bundle`, 54 route checks, style guide, motion leak checks (hero run too), shell checks: `npm run verify` exits 0 (4x CPU wipe worst 882ms, 1x worst 736ms). The year switch was run end to end in Chromium (no wipe, scroll kept, back works, unknown year shows the empty state, same with reduced motion) and the indicator was sampled mid-flight. axe on the full Home at 360, 1440 and reduced motion: 0 violations; Lighthouse in Open items. Screenshots of every section of Home at 360 and 1440, About at 360 and 1440, Leadership empty and with the fixture, and reduced-motion Home were read. The impeccable detector reports no findings.
+
+
+---
+
+## 2026-11-08 Phase 8: supporting pages
+
+Status: done on `phase/8-supporting-pages` (pushed, not merged). You answered "Accept all", so decisions 1 to 9 went as recommended; deviations and results are at the end of this entry. Branch cut from `main` (c519ac2, Phase 7 merged). Superpowers and impeccable were both loaded.
+
+**What the data allows.** Only Events and Gallery have content (ICT Fest 2025, its 14 photos). Clubs, Resources, open roles, elections, membership, role emails, address, map and hours are all absent, so those ship as designed empty states or are left out, never invented. Pages are built to the PRD in full and verified with dev-only fixtures (`?fixture=`, the cabinets pattern), so filters, expand-in-place and the year filter are proven without fake data in production.
+
+**Per page (shape).**
+- **Events** (`/events`, `/events/:slug`): Upcoming (branded empty state pointing to the archive) and Past archive using `EventCard`. Year and category filters appear only once the data has two or more of either. Detail: cover, date, venue and body only when present, the event's gallery, share (Web Share where available, copy link, a WhatsApp link), and add-to-calendar (an `.ics` download plus a Google Calendar link) only for upcoming or ongoing events. No related events until a second event exists. Motion: card stagger, filter crossfade.
+- **Gallery**: justified rows from the manifest's known dimensions (no layout shift), grouped by year and event, chips shown only with two or more groups. All 14 ICT Fest frames; the 5 Our Story photos stay for Phase 9. Reveal stagger only; no scale-on-scroll (budget).
+- **Resources**: calm list grouped by category, size and type shown before the download (`3.2 MB PDF`, also in the link's accessible name), filter and search appear once there are enough items. Empty state until files exist. Light motion.
+- **Clubs**: card grid with category filter and expand-in-place, plus the "start a club" CTA to Get Involved. Empty state until clubs are confirmed.
+- **Get Involved**: why get involved (invitation copy, marked draft), how to join, open roles, elections, and the working form. Anything without a confirmed fact is an empty state or omitted.
+- **Contact**: form, socials from `contacts.ts` (still placeholders), the photo and name removal section. Role emails, location, static map and office hours are omitted until you supply them.
+
+**Build order (commits on the branch):** shared pieces (form kit and submit adapter, filter chips, fixtures), then Events, Gallery with lightbox, Resources and Clubs, Get Involved and Contact. `PlaceholderPage` and the scaffold stay until Phase 9 (Story, News, Shop still use them). Per-route Open Graph, `Event` structured data and sitemap are Phase 10; Phase 8 keeps the data they need.
+
+### Decisions
+
+1. **Where do form submissions go?** (Get Involved interest form and Contact form; no backend in v1, and a new dependency or third party is yours to decide.)
+   Recommendation: one `submitForm` adapter in `src/lib/forms/` that POSTs JSON to a configurable endpoint (`VITE_FORM_ENDPOINT`), no npm dependency. Behind it, a Cloudflare Pages Function in the repo (`functions/api/`) that validates and emails the FETSA inbox, since the PRD's host is Cloudflare Pages: no third-party form vendor holds student data. Spam control is a hidden honeypot plus a minimum-fill-time check, no CAPTCHA and no cookie. Honest limit: the function needs your Cloudflare account and a real destination mailbox, so it is proven only at deploy (Phase 10). In Phase 8 the forms are proven end to end (validation, sending, success, failure, retry) against a dev-only mock endpoint; a production build without an endpoint shows a designed "form not open yet" note pointing to the email, and `check:placeholders` fails until it is set.
+   Alternative: a hosted form service (Formspree, Web3Forms or similar): works the moment you create an account and paste a key, but a third party stores the students' names and messages, it adds a privacy line to disclose, and free tiers have limits. A `mailto:` link is the no-service fallback, but it has no success or error state, so it does not meet the exit criterion.
+   Answer: accept recommendation (2026-11-08)
+
+2. **Form fields and the reply channel.**
+   Recommendation: Get Involved as the PRD says (name, programme, year of study, interest area, message) plus a required email, because without a reply channel the form is a dead end; message optional. Programme is free text (no invented programme list), year of study is Year 1 to 5 plus "Other", interest areas are Join, Volunteer, Run for office, Start a club, Other (not the draft pillars). Contact: name, email, topic (General, Photo removal, Cabinet records, Other), message. A one-line notice under each form says who receives it and that it is used only to reply.
+   Alternative: email optional, with a phone or WhatsApp field instead. More inclusive for students without email, but it collects a phone number.
+   Answer: accept recommendation (2026-11-08)
+
+3. **Lightbox approach and bundle cost.**
+   Recommendation: hand-built on the native `<dialog>` (`showModal` gives the focus trap, Escape and focus restore), arrow keys, pointer-event swipe on touch, a hand-written FLIP open from the thumbnail with `motion/mini` (already in the bundle, as in Phase 7's year switch), Lenis paused while open. Loaded by dynamic import on first open, so it is not in the Gallery's first-visit weight. My estimate (measured at build, not yet known): about 4 to 5KB gzip for the lightbox and about 5KB for the page. Headroom today is 18.6KB for a placeholder route and 11.6KB against the largest real route, so Gallery should land near 166 to 168KB of the 180KB budget.
+   Alternative: a library (yet-another-react-lightbox or PhotoSwipe). Less code to own and more features (zoom), but a new dependency; I expect roughly 10 to 15KB gzip (an estimate from memory, not measured), which would take Gallery to about 175 to 180KB and use most of the headroom Phases 9 and 10 need.
+   Answer: accept recommendation (2026-11-08)
+
+4. **Gallery layout.**
+   Recommendation: justified rows (flex rows sized from each photo's width and height, so reading and tab order follow the data and nothing shifts), grouped under year and event headings.
+   Alternative: CSS-columns masonry. Looks looser but reads and tabs down the columns rather than across, and heights are less predictable.
+   Answer: accept recommendation (2026-11-08)
+
+5. **Events with no photo (Freshers' Gala, FETSA Dinner).** The open item asks for designed no-photo states, but those two events are not in the data and have no dates.
+   Recommendation: do not add them. Prove the `NoPhoto` fallback on the Events page and an event detail with a dev-only fixture event, and add the two events when you give me real dates.
+   Alternative: add them now as undated "annual" events. That needs a data-model change (`date` is required) and a claim you have not confirmed, so I do not recommend it.
+   Answer: accept recommendation (2026-11-08)
+
+6. **Resource files and university links.**
+   Recommendation: small files (about 2MB or less each, since students pay for data) live in `public/resources/` and are committed; larger ones use an external `url`. No file is committed without your say-so. "Useful university links" is omitted until you give me the links.
+   Alternative: all files external (Drive or the university site): keeps the repo light, but links can break and the size shown can drift from the real file.
+   Answer: accept recommendation (2026-11-08)
+
+7. **Get Involved facts that do not exist yet.** Membership process, open roles, election cycle.
+   Recommendation: show each section's heading with a designed empty state in your voice ("No roles are listed yet. Tell us what you would like to do in the form."; "Election dates have not been announced."), and omit the membership how-to until you tell me how someone joins. The empty states say only what is true: nothing is listed, not that nothing exists.
+   Alternative: omit the three sections entirely until facts arrive. Shorter page, but the PRD's structure disappears and the form has less context.
+   Answer: accept recommendation (2026-11-08)
+
+8. **Photo removal by contact email.** (Open item: Photo consent.)
+   Recommendation: a "Photos and names" block on Contact that says how to ask for removal (email, or the form with the Photo removal topic, naming the photo or the page), plus an "Ask to remove this photo" link in each lightbox that opens an email prefilled with the photo's slug. When a request comes in, the photo's `consent` in the manifest goes to `pending` and the images are rebuilt. The block makes no promise of a response time unless you choose one.
+   Alternative: the same block with a stated target (for example "within 7 days"). It reassures people, but it is a commitment someone must keep, so it is your call.
+   Answer: accept recommendation (2026-11-08)
+
+9. **Contact content that does not exist.** Role emails, faculty building location, static map image, office hours.
+   Recommendation: omit all four, and build the section so each appears from a data edit when supplied. Only the general email and socials show, still placeholders, so `check:placeholders` keeps failing until they are real.
+   Alternative: show a "Find us" empty state with no address. Honest, but adds a block that says nothing.
+   Answer: accept recommendation (2026-11-08)
+
+**Not decisions (will follow the PRD):** every page keeps one h1 and the Phase 7 section pattern; forms use `Field`, `Input`, `Select`, `Textarea` with inline errors announced to screen readers and never colour-only; all pages checked at 360, 768 and 1440px in the in-app browser; exit is `npm run verify`.
+
+### Results
+
+Built: Events (`/events`: Upcoming with a branded empty state that points to the archive, a lazy archive with year and category filters that appear only with two or more of either; `/events/:slug`: cover, date, venue and text only where the data has them, share by Web Share, copy link and WhatsApp, add to calendar as an all-day `.ics` and a Google Calendar link for events still to come, the event's photos); Gallery (grouped by event, all 14 ICT Fest frames, lightbox); Resources (grouped by category, type and size shown before the download and in the button's name, search from 8 files); Clubs (type filter, expand in place, "Start a club"); Get Involved (invitation, empty states for roles and elections, the form, interest preselected from "Start a club"); Contact (form, channels, "Photos and names"). Forms: `src/lib/forms/` (schema shared with the browser and the function, `submitForm`, a dev-only mock), `components/sections/forms/`, `functions/api/form.ts`. Dev-only fixtures: `?fixture=events|clubs|resources|all` and `?formmock=fail|offline|slow`; none of it is in the production build (`verify:routes` greps `dist`).
+
+Deviations, for your attention:
+- **The bundle estimate was wrong** (Open items): Gallery first visit is 178.6KB, not the 166 to 168KB I gave; the photo manifest was left out of it. Events and Event detail went over 180KB on the first build and were brought back by lazy-loading the archive and the event photos, so both are still under 2KB of the limit.
+- **Justified rows are even rows today**: every photo is converted to 3:2, so the "justified" layout is a uniform grid. It takes each photo's real ratio, so another shape would lay out correctly.
+- **Contact "Find us" comes before the form on a phone**, since the two share one column order. Easy to reorder if you want the form first.
+- The lightbox traps Tab itself (the native dialog alone let focus out to the browser chrome in a test), and the shot script now names files for URLs with a query (`/events?fixture=events`).
+- The "Ask to remove this photo" link goes to the contact form with the photo named while the email is a placeholder; it becomes a prefilled email as soon as `contacts.ts` has a real `href`.
+
+Verification: typecheck, lint (0 warnings), build, all gates, `check:bundle` ok, 57 route checks, style guide, `verify:supporting` (lightbox in both motion modes: open from a thumbnail, focus in and trapped, arrows and swipe wrap, Escape and an empty-space click close, focus returns, page unlocks; forms: errors, bad email, sending, success, server and network failure with answers kept, honeypot sends nothing, prefill; Events filters and calendar file dates; Clubs filter and expand; Resources search and size before download; empty states; axe 0 violations on 11 pages and states at 360 and 1440px), motion leak checks (hero run too) and shell checks (wipe worst 716ms at 1x, 860ms at 4x CPU): `npm run verify` exits 0. The impeccable detector reports no findings. The Function's validation was smoke-tested in Node (bad shapes, invalid fields, honeypot and fast-fill dropped, no email sent); the email step itself was not run. Screenshots of Events (empty and fixture), event detail, Gallery, the lightbox, Clubs, Resources, Get Involved and Contact at 360 and 1440px, and reduced motion, were read. Lighthouse was not run this phase.
 

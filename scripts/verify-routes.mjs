@@ -41,6 +41,15 @@ const leadershipYear = routes.find(
 )
 const leadershipPage = routes.find((route) => route.url === '/leadership')
 if (leadershipYear && leadershipPage) leadershipYear.title = leadershipPage.title
+// Event detail (Phase 8): an address with no event shows "Event not found"; a real event shows its title.
+const pagesSource = readFileSync('src/data/pages.ts', 'utf8')
+const eventDetail = routes.find((route) => route.url.startsWith('/events/'))
+if (eventDetail)
+  eventDetail.title = pagesSource.match(/notFoundTitle:\s*'([^']+)'/)?.[1] ?? 'Event not found'
+for (const match of readFileSync('src/data/events.ts', 'utf8').matchAll(
+  /slug:\s*'([^']+)',\s*title:\s*'([^']+)'/g,
+))
+  routes.push({ title: match[2], url: `/events/${match[1]}` })
 if (routes.length === 0) {
   console.error('No routes parsed from src/data/routes.ts')
   process.exit(1)
@@ -62,11 +71,15 @@ const shipped = readdirSync('dist/assets')
   .map((file) => ({ file, text: readFileSync(`dist/assets/${file}`, 'utf8') }))
 const leaked = shipped.filter(
   ({ file, text }) =>
-    /styleguide/i.test(file) || text.includes('Sample content for judging the system'),
+    /styleguide/i.test(file) ||
+    text.includes('Sample content for judging the system') ||
+    // Phase 8 dev-only fixtures and the form mock must not ship either.
+    text.includes('(fixture)') ||
+    text.includes('formmock'),
 )
 if (leaked.length > 0) {
   console.error(
-    `Style guide code is in the production build: ${leaked.map((l) => l.file).join(', ')}`,
+    `Dev-only code (style guide, fixtures or the form mock) is in the production build: ${leaked.map((l) => l.file).join(', ')}`,
   )
   process.exit(1)
 }
