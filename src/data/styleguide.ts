@@ -291,7 +291,7 @@ export const motionSamples = {
     { to: 98.6, prefix: '', suffix: '%', label: 'Sample percentage', decimals: 1 },
   ],
   photos: {
-    reveal: 'ict-fest-2025-group-wide',
+    reveal: 'ict-fest-2025-competitors-reading',
     parallax: 'ict-fest-2025-hardware-huddle',
     parallaxSubtle: 'ict-fest-2025-medal-ceremony',
   },
