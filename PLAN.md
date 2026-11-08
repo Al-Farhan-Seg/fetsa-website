@@ -20,8 +20,8 @@ Phases 0 to 6 are merged into `main`; Phase 7 is done on `phase/7-core-pages`, p
 | 4 | Shell | **Done**, merged |
 | 5 | Data layer | **Done**, merged into `main` |
 | 6 | Hero sequence (high risk) | **Done**, merged into `main` (f045e8a, 2026-11-07). Real-phone run pending (see Open items) |
-| 7 | Core pages | **Done** on `phase/7-core-pages`, pushed; merge waits for your go-ahead. Pillar copy is still a draft |
-| 8 | Supporting pages | **Next**, in a fresh session (prompt in Next) |
+| 7 | Core pages | **Done**, merged into `main` (c519ac2). Pillar copy is still a draft |
+| 8 | Supporting pages | **Planning** on `phase/8-supporting-pages`; waiting for your answers (2026-11-08 entry) |
 | 9 | Story, News, Shop | |
 | 10 | Hardening and launch | |
 
@@ -134,3 +134,70 @@ Deviations, for your attention:
 
 Verification: typecheck, lint (0 warnings), build, all gates, `check:bundle`, 54 route checks, style guide, motion leak checks (hero run too), shell checks: `npm run verify` exits 0 (4x CPU wipe worst 882ms, 1x worst 736ms). The year switch was run end to end in Chromium (no wipe, scroll kept, back works, unknown year shows the empty state, same with reduced motion) and the indicator was sampled mid-flight. axe on the full Home at 360, 1440 and reduced motion: 0 violations; Lighthouse in Open items. Screenshots of every section of Home at 360 and 1440, About at 360 and 1440, Leadership empty and with the fixture, and reduced-motion Home were read. The impeccable detector reports no findings.
 
+
+---
+
+## 2026-11-08 Phase 8: supporting pages
+
+Status: awaiting answers. Branch `phase/8-supporting-pages` cut from `main` (c519ac2, Phase 7 merged). Superpowers and impeccable are both loaded. Nothing is built.
+
+**What the data allows.** Only Events and Gallery have content (ICT Fest 2025, its 14 photos). Clubs, Resources, open roles, elections, membership, role emails, address, map and hours are all absent, so those ship as designed empty states or are left out, never invented. Pages are built to the PRD in full and verified with dev-only fixtures (`?fixture=`, the cabinets pattern), so filters, expand-in-place and the year filter are proven without fake data in production.
+
+**Per page (shape).**
+- **Events** (`/events`, `/events/:slug`): Upcoming (branded empty state pointing to the archive) and Past archive using `EventCard`. Year and category filters appear only once the data has two or more of either. Detail: cover, date, venue and body only when present, the event's gallery, share (Web Share where available, copy link, a WhatsApp link), and add-to-calendar (an `.ics` download plus a Google Calendar link) only for upcoming or ongoing events. No related events until a second event exists. Motion: card stagger, filter crossfade.
+- **Gallery**: justified rows from the manifest's known dimensions (no layout shift), grouped by year and event, chips shown only with two or more groups. All 14 ICT Fest frames; the 5 Our Story photos stay for Phase 9. Reveal stagger only; no scale-on-scroll (budget).
+- **Resources**: calm list grouped by category, size and type shown before the download (`3.2 MB PDF`, also in the link's accessible name), filter and search appear once there are enough items. Empty state until files exist. Light motion.
+- **Clubs**: card grid with category filter and expand-in-place, plus the "start a club" CTA to Get Involved. Empty state until clubs are confirmed.
+- **Get Involved**: why get involved (invitation copy, marked draft), how to join, open roles, elections, and the working form. Anything without a confirmed fact is an empty state or omitted.
+- **Contact**: form, socials from `contacts.ts` (still placeholders), the photo and name removal section. Role emails, location, static map and office hours are omitted until you supply them.
+
+**Build order (commits on the branch):** shared pieces (form kit and submit adapter, filter chips, fixtures), then Events, Gallery with lightbox, Resources and Clubs, Get Involved and Contact. `PlaceholderPage` and the scaffold stay until Phase 9 (Story, News, Shop still use them). Per-route Open Graph, `Event` structured data and sitemap are Phase 10; Phase 8 keeps the data they need.
+
+### Decisions
+
+1. **Where do form submissions go?** (Get Involved interest form and Contact form; no backend in v1, and a new dependency or third party is yours to decide.)
+   Recommendation: one `submitForm` adapter in `src/lib/forms/` that POSTs JSON to a configurable endpoint (`VITE_FORM_ENDPOINT`), no npm dependency. Behind it, a Cloudflare Pages Function in the repo (`functions/api/`) that validates and emails the FETSA inbox, since the PRD's host is Cloudflare Pages: no third-party form vendor holds student data. Spam control is a hidden honeypot plus a minimum-fill-time check, no CAPTCHA and no cookie. Honest limit: the function needs your Cloudflare account and a real destination mailbox, so it is proven only at deploy (Phase 10). In Phase 8 the forms are proven end to end (validation, sending, success, failure, retry) against a dev-only mock endpoint; a production build without an endpoint shows a designed "form not open yet" note pointing to the email, and `check:placeholders` fails until it is set.
+   Alternative: a hosted form service (Formspree, Web3Forms or similar): works the moment you create an account and paste a key, but a third party stores the students' names and messages, it adds a privacy line to disclose, and free tiers have limits. A `mailto:` link is the no-service fallback, but it has no success or error state, so it does not meet the exit criterion.
+   Answer: _
+
+2. **Form fields and the reply channel.**
+   Recommendation: Get Involved as the PRD says (name, programme, year of study, interest area, message) plus a required email, because without a reply channel the form is a dead end; message optional. Programme is free text (no invented programme list), year of study is Year 1 to 5 plus "Other", interest areas are Join, Volunteer, Run for office, Start a club, Other (not the draft pillars). Contact: name, email, topic (General, Photo removal, Cabinet records, Other), message. A one-line notice under each form says who receives it and that it is used only to reply.
+   Alternative: email optional, with a phone or WhatsApp field instead. More inclusive for students without email, but it collects a phone number.
+   Answer: _
+
+3. **Lightbox approach and bundle cost.**
+   Recommendation: hand-built on the native `<dialog>` (`showModal` gives the focus trap, Escape and focus restore), arrow keys, pointer-event swipe on touch, a hand-written FLIP open from the thumbnail with `motion/mini` (already in the bundle, as in Phase 7's year switch), Lenis paused while open. Loaded by dynamic import on first open, so it is not in the Gallery's first-visit weight. My estimate (measured at build, not yet known): about 4 to 5KB gzip for the lightbox and about 5KB for the page. Headroom today is 18.6KB for a placeholder route and 11.6KB against the largest real route, so Gallery should land near 166 to 168KB of the 180KB budget.
+   Alternative: a library (yet-another-react-lightbox or PhotoSwipe). Less code to own and more features (zoom), but a new dependency; I expect roughly 10 to 15KB gzip (an estimate from memory, not measured), which would take Gallery to about 175 to 180KB and use most of the headroom Phases 9 and 10 need.
+   Answer: _
+
+4. **Gallery layout.**
+   Recommendation: justified rows (flex rows sized from each photo's width and height, so reading and tab order follow the data and nothing shifts), grouped under year and event headings.
+   Alternative: CSS-columns masonry. Looks looser but reads and tabs down the columns rather than across, and heights are less predictable.
+   Answer: _
+
+5. **Events with no photo (Freshers' Gala, FETSA Dinner).** The open item asks for designed no-photo states, but those two events are not in the data and have no dates.
+   Recommendation: do not add them. Prove the `NoPhoto` fallback on the Events page and an event detail with a dev-only fixture event, and add the two events when you give me real dates.
+   Alternative: add them now as undated "annual" events. That needs a data-model change (`date` is required) and a claim you have not confirmed, so I do not recommend it.
+   Answer: _
+
+6. **Resource files and university links.**
+   Recommendation: small files (about 2MB or less each, since students pay for data) live in `public/resources/` and are committed; larger ones use an external `url`. No file is committed without your say-so. "Useful university links" is omitted until you give me the links.
+   Alternative: all files external (Drive or the university site): keeps the repo light, but links can break and the size shown can drift from the real file.
+   Answer: _
+
+7. **Get Involved facts that do not exist yet.** Membership process, open roles, election cycle.
+   Recommendation: show each section's heading with a designed empty state in your voice ("No roles are listed yet. Tell us what you would like to do in the form."; "Election dates have not been announced."), and omit the membership how-to until you tell me how someone joins. The empty states say only what is true: nothing is listed, not that nothing exists.
+   Alternative: omit the three sections entirely until facts arrive. Shorter page, but the PRD's structure disappears and the form has less context.
+   Answer: _
+
+8. **Photo removal by contact email.** (Open item: Photo consent.)
+   Recommendation: a "Photos and names" block on Contact that says how to ask for removal (email, or the form with the Photo removal topic, naming the photo or the page), plus an "Ask to remove this photo" link in each lightbox that opens an email prefilled with the photo's slug. When a request comes in, the photo's `consent` in the manifest goes to `pending` and the images are rebuilt. The block makes no promise of a response time unless you choose one.
+   Alternative: the same block with a stated target (for example "within 7 days"). It reassures people, but it is a commitment someone must keep, so it is your call.
+   Answer: _
+
+9. **Contact content that does not exist.** Role emails, faculty building location, static map image, office hours.
+   Recommendation: omit all four, and build the section so each appears from a data edit when supplied. Only the general email and socials show, still placeholders, so `check:placeholders` keeps failing until they are real.
+   Alternative: show a "Find us" empty state with no address. Honest, but adds a block that says nothing.
+   Answer: _
+
+**Not decisions (will follow the PRD):** every page keeps one h1 and the Phase 7 section pattern; forms use `Field`, `Input`, `Select`, `Textarea` with inline errors announced to screen readers and never colour-only; all pages checked at 360, 768 and 1440px in the in-app browser; exit is `npm run verify`.
