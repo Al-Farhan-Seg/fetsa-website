@@ -13,6 +13,8 @@ interface ShareActionsProps {
   title: string
   /** The label of the native share button, for example "Share this post". */
   nativeLabel: string
+  /** The heading level: 3 under an h2, 2 where the section has no heading of its own. */
+  headingAs?: 'h2' | 'h3'
 }
 
 /**
@@ -20,7 +22,7 @@ interface ShareActionsProps {
  * (the place event pages are most likely to be shared). No script, no tracking. Used by event
  * detail and news articles.
  */
-export function ShareActions({ title, nativeLabel }: ShareActionsProps) {
+export function ShareActions({ title, nativeLabel, headingAs: Heading = 'h3' }: ShareActionsProps) {
   const copy = getEventsCopy().detail
   const pageUrl = window.location.href
   const [copied, setCopied] = useState(false)
@@ -46,7 +48,7 @@ export function ShareActions({ title, nativeLabel }: ShareActionsProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="font-display text-h3">{copy.share}</h3>
+      <Heading className="font-display text-h3">{copy.share}</Heading>
       <div className="flex flex-wrap gap-3">
         {canShare && (
           <Button

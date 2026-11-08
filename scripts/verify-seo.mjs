@@ -4,7 +4,7 @@
 // the structured data builders with synthetic records (an event with a venue, a cabinet year, a
 // news post), which the real data does not have yet. Needs dist/ (run after build).
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'

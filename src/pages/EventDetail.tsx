@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Photo } from '@/components/ui/Photo'
 import { Tag } from '@/components/ui/Tag'
 import { TextLink } from '@/components/ui/TextLink'
+import { useNearViewport } from '@/hooks/useNearViewport'
 import { getEvent } from '@/lib/content/events'
 import { getEventsCopy } from '@/lib/content/pages'
 import { getPhoto } from '@/lib/content/photos'
@@ -45,6 +46,9 @@ export default function EventDetailPage() {
   const { slug } = useParams()
   const copy = getEventsCopy().detail
   const event = slug === undefined ? undefined : getEvent(slug)
+  // The photo grid waits until it is near the screen: on a phone it would otherwise compete with
+  // the cover photo for the first seconds of bandwidth.
+  const [galleryRef, galleryNear] = useNearViewport<HTMLDivElement>()
 
   if (!event) {
     return (
@@ -118,7 +122,7 @@ export default function EventDetailPage() {
           {about.length === 0 && event.status === 'past' && (
             <div className="mt-8">
               <Suspense fallback={<div className="min-h-24" />}>
-                <ShareActions title={event.title} nativeLabel={copy.shareNative} />
+                <ShareActions title={event.title} nativeLabel={copy.shareNative} headingAs="h2" />
               </Suspense>
             </div>
           )}
@@ -149,9 +153,15 @@ export default function EventDetailPage() {
                   : 'flex flex-col gap-block lg:col-span-3'
               }
             >
-              {event.status !== 'past' && <CalendarActions event={event} />}
+              {event.status !== 'past' && (
+                <CalendarActions event={event} headingAs={about.length > 0 ? 'h3' : 'h2'} />
+              )}
               <Suspense fallback={<div className="min-h-24" />}>
-                <ShareActions title={event.title} nativeLabel={copy.shareNative} />
+                <ShareActions
+                  title={event.title}
+                  nativeLabel={copy.shareNative}
+                  headingAs={about.length > 0 ? 'h3' : 'h2'}
+                />
               </Suspense>
             </div>
           </div>
@@ -161,7 +171,7 @@ export default function EventDetailPage() {
       {about.length === 0 && event.status === 'past' && !cover && (
         <Section surface="paper" rhythm="tight" aria-label={copy.actions}>
           <Suspense fallback={<div className="min-h-24" />}>
-            <ShareActions title={event.title} nativeLabel={copy.shareNative} />
+            <ShareActions title={event.title} nativeLabel={copy.shareNative} headingAs="h2" />
           </Suspense>
         </Section>
       )}
@@ -169,9 +179,13 @@ export default function EventDetailPage() {
       {groups.length > 0 && (
         <Section surface="obsidian" aria-labelledby="photos-title">
           <SectionHeader id="photos-title" title={copy.photos} />
-          <Suspense fallback={<div className="min-h-dvh" />}>
-            <PhotoGallery groups={groups} showTitles={false} />
-          </Suspense>
+          <div ref={galleryRef} className="min-h-dvh">
+            {galleryNear && (
+              <Suspense fallback={null}>
+                <PhotoGallery groups={groups} showTitles={false} />
+              </Suspense>
+            )}
+          </div>
         </Section>
       )}
 

@@ -43,7 +43,8 @@ const titles = Object.fromEntries(
 )
 // Home's h1 is the hero headline (Phase 6): the short name, then the full name, from the data file.
 const site = readFileSync('src/data/site.ts', 'utf8')
-titles['/'] = `${site.match(/name:\s*'([^']+)'/)?.[1] ?? 'FETSA'} ${site.match(/fullName:\s*'([^']+)'/)?.[1] ?? ''}`.trim()
+titles['/'] =
+  `${site.match(/name:\s*'([^']+)'/)?.[1] ?? 'FETSA'} ${site.match(/fullName:\s*'([^']+)'/)?.[1] ?? ''}`.trim()
 const linkable = Object.keys(titles).filter((path) => !path.includes(':') && path !== '*')
 
 const server = spawn(

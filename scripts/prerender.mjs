@@ -45,7 +45,19 @@ if (!existsSync(shellPath)) {
 // The shell, kept in memory: the home page is written over it at the end.
 // A rerun over an already prerendered folder (the verify scripts do that) starts clean: the tags
 // this script adds sit between two comments and are removed first.
-const shell = readFileSync(shellPath, 'utf8').replace(/\n *<!-- seo -->[\s\S]*?<!-- \/seo -->/, '')
+let shell = readFileSync(shellPath, 'utf8').replace(/\n *<!-- seo -->[\s\S]*?<!-- \/seo -->/, '')
+
+// The one stylesheet the shell links is about 11KB: inlined, it stops blocking the first paint on
+// a request of its own (the CSP allows inline styles). A rerun finds it already inlined.
+const sheet = /<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/.exec(shell)
+if (sheet) {
+  const css = readFileSync(join(dist, sheet[1]), 'utf8')
+  if (css.length > 80_000) {
+    console.error(`${sheet[1]} is ${css.length} bytes: too big to inline, split it instead.`)
+    process.exit(1)
+  }
+  shell = shell.replace(sheet[0], () => `<style>${css}</style>`)
+}
 if (
   !shell.includes('<title>') ||
   !shell.includes('</head>') ||
@@ -85,6 +97,44 @@ const entries = seo.buildSeoEntries({ siteUrl })
 const { OG_WIDTH, OG_HEIGHT } = seo
 
 const absolute = (path) => (siteUrl ? `${siteUrl}${path}` : path)
+
+// Each page's own chunks (and the chunks those import), read from the Vite manifest, are preloaded
+// from its HTML, so the browser fetches them beside the entry instead of one round trip after it.
+const manifestPath = join(dist, '.vite', 'manifest.json')
+const manifest = existsSync(manifestPath)
+  ? JSON.parse(readFileSync(manifestPath, 'utf8'))
+  : undefined
+const pageFile = (id) =>
+  `src/pages/${
+    id === 'leadership-year'
+      ? 'Leadership'
+      : id
+          .split('-')
+          .map((part) => part[0].toUpperCase() + part.slice(1))
+          .join('')
+  }.tsx`
+const inShell = new Set(
+  [...shell.matchAll(/(?:href|src)="(\/assets\/[^"]+\.js)"/g)].map((match) => match[1]),
+)
+function preloadsFor(routeId) {
+  if (!manifest) return []
+  const key = pageFile(routeId)
+  if (!manifest[key]) {
+    console.error(
+      `No chunk for ${key} in the manifest: a page was renamed or the route id does not match it.`,
+    )
+    process.exit(1)
+  }
+  const seen = new Set()
+  const walk = (name) => {
+    const chunk = manifest[name]
+    if (!chunk || seen.has(name)) return
+    seen.add(name)
+    for (const next of chunk.imports ?? []) walk(next)
+  }
+  walk(key)
+  return [...seen].map((name) => `/${manifest[name].file}`).filter((file) => !inShell.has(file))
+}
 
 const links = routes
   .filter((route) => !route.path.includes(':') && route.path !== '*')
@@ -131,6 +181,9 @@ function headTags(entry) {
     `<meta name="twitter:image" content="${esc(image)}" />`,
     `<meta name="twitter:image:alt" content="${esc(entry.og.alt)}" />`,
   )
+  for (const file of preloadsFor(entry.routeId)) {
+    tags.push(`<link rel="modulepreload" crossorigin href="${file}" />`)
+  }
   for (const block of entry.jsonLd) {
     tags.push(`<script type="application/ld+json">${jsonForScript(block)}</script>`)
   }

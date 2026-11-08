@@ -60,11 +60,16 @@ for (const size of sizes) {
   await page.waitForTimeout(2500)
   await page.getByRole('button', { name: 'Run scroll test' }).click()
   await page.waitForFunction(
-    () => /^(PASS|MARGINAL|FAIL)/.test(document.querySelector('[data-fps-meter]')?.children[1]?.textContent ?? ''),
+    () =>
+      /^(PASS|MARGINAL|FAIL)/.test(
+        document.querySelector('[data-fps-meter]')?.children[1]?.textContent ?? '',
+      ),
     null,
     { timeout: 120000 },
   )
-  const line = await page.evaluate(() => document.querySelector('[data-fps-meter]')?.children[1]?.children[0]?.textContent)
+  const line = await page.evaluate(
+    () => document.querySelector('[data-fps-meter]')?.children[1]?.children[0]?.textContent,
+  )
   console.log(`${size.name} ${String(size.width)}px, ${String(throttle)}x CPU:`, line)
   if (!line?.startsWith('PASS')) failed = true
   if (problems.length > 0) {

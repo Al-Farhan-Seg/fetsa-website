@@ -94,7 +94,7 @@ export default function NewsArticlePage() {
           ))}
           <div className="mt-6 border-t border-line pt-8">
             <Suspense fallback={<div className="min-h-24" />}>
-              <ShareActions title={item.title} nativeLabel={copy.shareNative} />
+              <ShareActions title={item.title} nativeLabel={copy.shareNative} headingAs="h2" />
             </Suspense>
           </div>
         </article>

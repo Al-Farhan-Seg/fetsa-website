@@ -32,6 +32,8 @@ export interface OgImage {
 }
 
 export interface SeoEntry {
+  /** The route table id this address belongs to, which names its page chunk. */
+  routeId: RouteId
   /** URL path. `/404.html` is the file served for unknown addresses. */
   path: string
   title: string
@@ -157,6 +159,7 @@ function staticEntry(ctx: SeoContext, id: keyof typeof seoCopy.pages): SeoEntry 
   const isHome = id === 'home'
   const title = isHome ? seoCopy.homeTitle : titleOf(route.title)
   return {
+    routeId: id,
     path: route.path,
     title,
     description,
@@ -180,6 +183,7 @@ export function buildSeoEntries(ctx: SeoContext, data: SeoData = seoData): SeoEn
   for (const cabinet of data.cabinets) {
     const description = `The FETSA cabinet for ${String(cabinet.year)}${cabinet.theme ? `: ${cabinet.theme}` : ''}.`
     entries.push({
+      routeId: 'leadership-year',
       path: `/leadership/${String(cabinet.year)}`,
       title: titleOf(`Cabinet ${String(cabinet.year)}`),
       description,
@@ -202,6 +206,7 @@ export function buildSeoEntries(ctx: SeoContext, data: SeoData = seoData): SeoEn
       `${event.title}: a FETSA event on ${dated}${event.venue ? ` at ${event.venue}` : ''}.`
     const og = coverOg('events', event.slug, event.cover, event.title, dated)
     entries.push({
+      routeId: 'event-detail',
       path: `/events/${event.slug}`,
       title: titleOf(event.title),
       description,
@@ -231,6 +236,7 @@ export function buildSeoEntries(ctx: SeoContext, data: SeoData = seoData): SeoEn
   for (const item of data.news) {
     const dated = formatDate(item.date)
     entries.push({
+      routeId: 'news-article',
       path: `/news/${item.slug}`,
       title: titleOf(item.title),
       description: item.excerpt,
@@ -254,6 +260,7 @@ export function buildSeoEntries(ctx: SeoContext, data: SeoData = seoData): SeoEn
   }
 
   entries.push({
+    routeId: 'not-found',
     path: '/404.html',
     title: titleOf(routeTitle('not-found')),
     description: seoCopy.notFound,
