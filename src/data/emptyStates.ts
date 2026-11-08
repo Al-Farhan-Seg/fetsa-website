@@ -39,6 +39,11 @@ export const emptyStates = {
     description: 'Handbooks, past papers and forms will be listed here with their file sizes.',
     stampLabel: 'No files yet',
   },
+  noMatches: {
+    title: 'Nothing matches that',
+    description: 'Try another filter, or show everything.',
+    stampLabel: 'No matches',
+  },
   gallery: {
     title: 'No photos here yet',
     description: 'Photos will be added here once they are cleared for the web.',
@@ -51,7 +56,8 @@ export const emptyStates = {
   },
   pillars: {
     title: 'What FETSA does is not written up yet',
-    description: 'This section will be filled in once the association has confirmed its focus areas.',
+    description:
+      'This section will be filled in once the association has confirmed its focus areas.',
     stampLabel: 'Not written yet',
   },
 } as const satisfies Record<string, EmptyStateCopy>

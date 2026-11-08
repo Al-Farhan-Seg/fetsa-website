@@ -124,3 +124,145 @@ export const leadershipCopy = {
   detailsLabel: 'Details',
   contribute: { action: 'Get in touch', href: '/contact' },
 } as const
+
+/**
+ * Copy for the supporting pages (Phase 8). Same voice rules. Anything that states how FETSA works
+ * (the Get Involved invitation, the photo removal process) is a DRAFT until the chairman confirms
+ * it. Nothing here states a number, a date, a name, a venue or a time.
+ */
+
+export const eventsCopy = {
+  hero: { lead: 'What is on at the faculty, and what has already happened.' },
+  upcoming: { title: 'Upcoming' },
+  archive: { title: 'Archive', lead: 'Past events, newest first.' },
+  filters: {
+    year: 'Year',
+    category: 'Category',
+    all: 'All',
+    clear: 'Show all events',
+  },
+  detail: {
+    back: 'All events',
+    notFoundTitle: 'Event not found',
+    notFoundLead: 'There is no event at this address. It may have moved or been mistyped.',
+    about: 'About this event',
+    noDetailsTitle: 'No write-up yet',
+    noDetailsDescription: 'Nothing more has been recorded about this event.',
+    photos: 'Photos',
+    actions: 'Take it with you',
+    addToCalendar: 'Add to calendar',
+    downloadIcs: 'Download .ics file',
+    googleCalendar: 'Google Calendar',
+    share: 'Share',
+    shareNative: 'Share this event',
+    copyLink: 'Copy link',
+    linkCopied: 'Link copied',
+    whatsapp: 'Send on WhatsApp',
+    allDay: 'Calendar entries are all-day: no start time is listed for this event.',
+  },
+} as const
+
+export const galleryCopy = {
+  hero: {
+    lead: 'Photos from FETSA events. Every photo here is cleared for the web. If you are in one and want it gone, say so.',
+  },
+  filters: { label: 'Show photos from', all: 'All' },
+  /** Heading for frames that belong to no listed event. */
+  yearHeading: 'Photos from',
+  lightbox: {
+    label: 'Photo viewer',
+    close: 'Close',
+    previous: 'Previous photo',
+    next: 'Next photo',
+    remove: 'Ask to remove this photo',
+    viewLarger: 'View larger',
+  },
+} as const
+
+export const resourcesCopy = {
+  hero: { lead: 'Handbooks, past papers and forms. The file size is shown before you download.' },
+  filters: { label: 'Category', all: 'All', search: 'Search files', searchHint: 'Search by title' },
+  download: 'Download',
+  updated: 'Updated',
+} as const
+
+export const clubsCopy = {
+  hero: { lead: 'The clubs and committees under FETSA.' },
+  filters: { label: 'Type', all: 'All' },
+  /** Filter labels for the three kinds the PRD names; any other category shows as written. */
+  categoryLabels: {
+    club: 'Club',
+    committee: 'Committee',
+    society: 'Departmental society',
+  } as Readonly<Record<string, string>>,
+  detailsLabel: 'Details',
+  contactLabel: 'Contact',
+  startAClub: {
+    title: 'Want to start a club?',
+    lead: 'Tell us what it would be about and who is keen.',
+    action: 'Start a club',
+    href: '/get-involved?interest=start-a-club#interest',
+  },
+} as const
+
+export const getInvolvedCopy = {
+  hero: { lead: 'Join, volunteer, stand for office or start a club.' },
+  why: {
+    // DRAFT: an invitation, not a claim about how FETSA works.
+    title: 'Why take part',
+    body: 'FETSA is run by students, for students. It goes as far as the people who give it their time, whether that is an afternoon at an event or a seat on the cabinet.',
+  },
+  roles: {
+    title: 'Open roles',
+    emptyTitle: 'No roles are listed yet',
+    emptyDescription: 'Tell us what you would like to do in the form below.',
+    stampLabel: 'No roles listed',
+  },
+  elections: {
+    title: 'Elections',
+    emptyTitle: 'Election dates have not been announced',
+    emptyDescription: 'They will be listed here when they are.',
+    stampLabel: 'No dates yet',
+  },
+  form: {
+    id: 'interest',
+    title: 'Tell us what you are keen on',
+    lead: 'A few details and we will reply.',
+    submit: 'Send',
+    notice: 'This goes to the people who run the FETSA inbox and is used only to reply to you.',
+  },
+} as const
+
+export const contactCopy = {
+  hero: { lead: 'Questions, corrections and requests. Write to us.' },
+  form: {
+    title: 'Send a message',
+    lead: 'Say what you need and we will reply by email.',
+    submit: 'Send message',
+    notice: 'This goes to the people who run the FETSA inbox and is used only to reply to you.',
+  },
+  channels: { title: 'Find us', emailLabel: 'Email', socialsLabel: 'Online' },
+  photos: {
+    // DRAFT (decision 8): how a removal request works. It promises no response time.
+    title: 'Photos and names',
+    body: 'Photos on this site are shown with consent. If you are in one, or your name is listed, and you want it removed, tell us which photo or page. Use the form with the topic "Photo removal", or email us. We take it down and rebuild the site without it.',
+    galleryLink: 'Each photo in the gallery also has a link that starts the request for you.',
+  },
+} as const
+
+export const formStates = {
+  sending: 'Sending',
+  successTitle: 'Sent. Thank you.',
+  successBody: 'We have your message and will reply by email.',
+  again: 'Send another',
+  errorTitle: 'That did not send',
+  errorNetwork:
+    'The connection dropped before it arrived. Your answers are still here. Check your connection and try again.',
+  errorServer:
+    'Something went wrong on our side. Your answers are still here. Try again in a moment.',
+  errorInvalid: 'The form was not accepted. Check the highlighted fields and try again.',
+  retry: 'Try again',
+  closedTitle: 'This form is not open yet',
+  closedBody: 'Messages cannot be sent from here yet. Write to us by email instead.',
+  fixErrors: 'Check the highlighted fields.',
+} as const

@@ -1,8 +1,9 @@
 import type { GalleryItem } from '@/types/content'
 
 /**
- * Frames curated from the photo manifest, all consent-cleared ICT Fest 2025. Seeded with eight for
- * the Home strip (Phase 7 decision 6); the Gallery page (Phase 8) reorders and extends it. No
+ * Frames curated from the photo manifest, all consent-cleared ICT Fest 2025. The first eight are
+ * the Home strip's (Phase 7 decision 6, `getGalleryItems(8)`); the rest complete the event's 14 for
+ * the Gallery page. No
  * captions: nothing is claimed beyond what the photo's alt text describes.
  */
 const frame = (photo: string): GalleryItem => ({
@@ -21,4 +22,10 @@ export const gallery: readonly GalleryItem[] = [
   frame('ict-fest-2025-audience-laughing'),
   frame('ict-fest-2025-competitors-waiting'),
   frame('ict-fest-2025-team-writing'),
+  frame('ict-fest-2025-certificates-at-trophy-table'),
+  frame('ict-fest-2025-award-handshake'),
+  frame('ict-fest-2025-certificate-handover'),
+  frame('ict-fest-2025-plaque-handover'),
+  frame('ict-fest-2025-audience-closeup'),
+  frame('ict-fest-2025-competitors-reading'),
 ]

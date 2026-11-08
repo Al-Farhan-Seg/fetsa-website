@@ -13,7 +13,7 @@ import { getPhoto } from '@/lib/content/photos'
  * while the gallery data is empty.
  */
 export function GalleryStrip() {
-  const items = getGalleryItems()
+  const items = getGalleryItems(8)
   if (items.length === 0) return null
   const copy = getHomeCopy().gallery
 

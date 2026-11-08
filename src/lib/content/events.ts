@@ -1,9 +1,15 @@
-import { events } from '@/data/events'
+import { events as realEvents } from '@/data/events'
+import { eventsFixture } from '@/data/fixtures/events.fixture'
 import { todayIso, yearOf } from '@/lib/utils/date'
 import type { EventItem, EventStatus, EventView } from '@/types/content'
 
+import { fixtureOn } from './fixture'
 import { getPhoto } from './photos'
 import { assertUnique } from './validate'
+
+// Dev only: `?fixture=events` swaps in synthetic events (see fixture.ts). Literal false in production.
+const events: readonly EventItem[] =
+  import.meta.env.DEV && fixtureOn('events') ? eventsFixture : realEvents
 
 assertUnique(
   'event slug',
