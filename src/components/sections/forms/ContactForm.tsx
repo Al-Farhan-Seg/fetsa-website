@@ -15,19 +15,25 @@ interface ContactFormProps {
   initialTopic?: string
   /** The slug of a photo the visitor wants removed; it goes into the message. */
   photo?: string
+  /** The name of a product the visitor is asking about; it goes into the message. */
+  product?: string
 }
 
 /** The Contact form: name, email, topic, message. */
-export function ContactForm({ initialTopic = '', photo }: ContactFormProps) {
+export function ContactForm({ initialTopic = '', photo, product }: ContactFormProps) {
   const copy = getContactCopy().form
   const initial = useMemo<ContactValues>(
     () => ({
       name: '',
       email: '',
       topic: contactTopics.some((topic) => topic.value === initialTopic) ? initialTopic : 'general',
-      message: photo ? `Please remove this photo from the site: ${photo}\n` : '',
+      message: photo
+        ? `Please remove this photo from the site: ${photo}\n`
+        : product
+          ? `I would like to ask about: ${product}\n`
+          : '',
     }),
-    [initialTopic, photo],
+    [initialTopic, photo, product],
   )
   const form = useFormController('contact', initial, validateContact)
   const { values, errors, set } = form

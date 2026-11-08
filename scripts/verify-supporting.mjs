@@ -1,4 +1,4 @@
-// Phase 8 checks for the supporting pages, in headless Chromium against the dev server (the forms
+// Phase 8 and 9 checks for the supporting pages, in headless Chromium against the dev server (the forms
 // mock and the content fixtures exist only there):
 //   lightbox   opens from a thumbnail, focus moves in and is trapped, arrows and swipes move (and
 //              wrap), Escape and a click on empty space close, focus returns to the thumbnail, the
@@ -8,6 +8,9 @@
 //   fixtures   Events (filters, calendar file, no calendar on a past event), Clubs (filter,
 //              expand in place), Resources (search, size before the download)
 //   empty      Events, Clubs and Resources with no data show a designed empty state with a way on
+//   phase 9    Our Story (pinned stage, one beat at a time, the spine drawing, phone and reduced
+//              motion as a plain list, Draft labels), News (empty, fixture, filter, article, share,
+//              related), Shop (empty, notify form, fixture catalogue, order link into Contact)
 //   axe        WCAG 2.2 A/AA on every page and state, at 360 and 1440px
 //
 //   npm run verify:supporting
@@ -463,6 +466,192 @@ try {
     await context.close()
   }
 
+  // ---- Phase 9: Our Story, News, Shop
+  {
+    // Story, desktop with motion: the stage is pinned, one beat shows at a time, the spine draws.
+    const { context, page, problems } = await newPage(browser)
+    await go(page, '/story')
+    const beatCount = await page.locator('main ol > li').count()
+    check(beatCount === 4, 'story: every beat is in the page', `found ${beatCount}`)
+    check(
+      (await page
+        .locator('main section[data-surface=obsidian]')
+        .evaluate((el) => getComputedStyle(el).position)) === 'sticky',
+      'story: desktop stage is pinned (sticky)',
+    )
+    const atProgress = async (fraction) => {
+      await page.evaluate((f) => {
+        const track = document.getElementById('story-timeline').nextElementSibling
+        const top = track.getBoundingClientRect().top + window.scrollY
+        window.scrollTo(0, top + (track.offsetHeight - window.innerHeight) * f)
+      }, fraction)
+      await page.waitForTimeout(1500)
+      return page.evaluate(() => ({
+        opacities: [...document.querySelectorAll('main ol > li')].map((li) =>
+          Number(getComputedStyle(li).opacity),
+        ),
+        drawn: (() => {
+          const path = document.querySelector('main svg path')
+          const total = path.getTotalLength()
+          const visible = Number.parseFloat(getComputedStyle(path).strokeDasharray)
+          return total > 0 && Number.isFinite(visible) ? Math.min(1, visible / total) : 0
+        })(),
+      }))
+    }
+    const start = await atProgress(0)
+    check(
+      start.opacities[0] > 0.9 && start.opacities.slice(1).every((o) => o < 0.1),
+      'story: first beat alone at the start',
+      JSON.stringify(start),
+    )
+    const mid = await atProgress(0.34)
+    check(
+      mid.opacities[1] > 0.9 && mid.opacities[0] < 0.1 && mid.drawn > 0.2 && mid.drawn < 0.5,
+      'story: second beat and a third of the spine at a third of the way',
+      JSON.stringify(mid),
+    )
+    const end = await atProgress(1)
+    check(
+      end.opacities[3] > 0.9 && end.opacities.slice(0, 3).every((o) => o < 0.1) && end.drawn > 0.95,
+      'story: last beat and the full spine at the end',
+      JSON.stringify(end),
+    )
+    check(
+      (await page.locator('main img[alt*="balloon"], main img[alt*="banner"]').count()) >= 5,
+      'story: the five archive photographs load with alt text',
+    )
+    const drafts = await page.getByText('Draft', { exact: true }).count()
+    check(drafts === 3, 'story: unconfirmed beats are labelled Draft', String(drafts))
+    check((await page.getByText('Date to confirm').count()) >= 3, 'story: unknown dates say so')
+    check(problems.length === 0, 'story: no console errors', problems.join('\n       '))
+    await context.close()
+  }
+  for (const [tag, options] of [
+    ['phone', { viewport: { width: 360, height: 800 } }],
+    ['reduced motion', { reducedMotion: 'reduce' }],
+  ]) {
+    const { context, page, problems } = await newPage(browser, options)
+    await go(page, '/story')
+    await scrollThrough(page)
+    check(
+      (await page
+        .locator('main section[data-surface=obsidian]')
+        .evaluate((el) => getComputedStyle(el).position)) !== 'sticky',
+      `story (${tag}): no pinned stage`,
+    )
+    const visible = await page.evaluate(() =>
+      [...document.querySelectorAll('main ol > li h2')].map((h) => {
+        const r = h.getBoundingClientRect()
+        return r.width > 0 && r.height > 0 ? Number(getComputedStyle(h.parentElement).opacity) : 0
+      }),
+    )
+    check(
+      visible.length === 4 && visible.every((o) => o > 0.9),
+      `story (${tag}): every beat is readable`,
+      JSON.stringify(visible),
+    )
+    const bar = await page.locator('div.fixed.top-0 div.bg-ember').count()
+    if (tag === 'reduced motion') check(bar === 0, 'story (reduced motion): no progress line')
+    else check(bar === 1, 'story (phone): progress line is drawn')
+    check(problems.length === 0, `story (${tag}): no console errors`, problems.join('\n       '))
+    await context.close()
+  }
+
+  {
+    const { context, page, problems } = await newPage(browser)
+    await go(page, '/news')
+    check(
+      (await page.getByRole('heading', { name: 'No news yet' }).count()) === 1,
+      'news: empty state when there are no posts',
+    )
+    await go(page, '/news/no-such-post')
+    check(
+      (await text(page, 'h1')).includes('Post not found') &&
+        (await page.getByRole('link', { name: 'All news' }).count()) === 1,
+      'news: an unknown post says so and links back',
+    )
+    await go(page, '/news?fixture=news')
+    await scrollThrough(page)
+    check(
+      (await page.locator('main a[href^="/news/"]').count()) === 4,
+      'news fixture: lead and list link to posts',
+    )
+    check(
+      (await page.getByRole('group', { name: 'Category' }).count()) === 1,
+      'news fixture: category filter appears with two categories',
+    )
+    await page.getByRole('button', { name: 'Academics', exact: true }).click()
+    await page.waitForTimeout(500)
+    check(
+      (await page.locator('main section').last().locator('li').count()) === 2,
+      'news fixture: filter narrows the list',
+    )
+    await go(page, '/news/sample-post-one?fixture=news')
+    const measure = await page
+      .locator('article.max-w-prose')
+      .evaluate((el) => el.getBoundingClientRect().width)
+    check(
+      measure <= 700,
+      'news article: reading column is no wider than about 70 characters',
+      String(measure),
+    )
+    check(
+      (await page.getByRole('button', { name: 'Copy link' }).count()) === 1 &&
+        (await page.getByRole('link', { name: 'Send on WhatsApp' }).count()) === 1,
+      'news article: share actions',
+    )
+    check(
+      (await page.locator('main section').last().locator('a[href^="/news/"]').count()) === 3,
+      'news article: three related posts',
+    )
+    check(problems.length === 0, 'news: no console errors', problems.join('\n       '))
+    await context.close()
+  }
+
+  {
+    const { context, page, problems } = await newPage(browser)
+    await go(page, '/shop')
+    check(
+      (await page.getByRole('heading', { name: 'Nothing in the shop yet' }).count()) === 1,
+      'shop: empty state when nothing is listed',
+    )
+    check(!/coming soon/i.test(await page.content()), 'shop: never says "coming soon"')
+    await page.getByRole('button', { name: 'Tell me', exact: true }).click()
+    await page.waitForTimeout(300)
+    check(
+      (await page.locator('[aria-invalid="true"]').count()) === 1,
+      'shop notify: empty submit shows an inline error',
+    )
+    await page.locator('input[name=email]').fill('student@example.com')
+    await page.getByRole('button', { name: 'Tell me', exact: true }).click()
+    await page.locator('[role=status]', { hasText: 'Noted' }).waitFor({ timeout: 6000 })
+    check(true, 'shop notify: success is announced')
+    await go(page, '/shop?fixture=products')
+    check((await page.locator('main ul > li').count()) === 3, 'shop fixture: three products')
+    check((await page.getByText('UGX 10,000').count()) === 1, 'shop fixture: price in UGX')
+    check(
+      (await page.getByText('Not available now').count()) === 1 &&
+        (await page.getByRole('link', { name: 'Ask about this' }).count()) === 2,
+      'shop fixture: an unavailable product has no order action',
+    )
+    check(
+      (await page.locator('a[href="/events/ict-fest-2025"]').count()) === 1,
+      'shop fixture: links to the event it was made for',
+    )
+    const order = page.getByRole('link', { name: 'Ask about this' }).first()
+    await order.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(600)
+    await order.click()
+    await page.waitForSelector('textarea[name=message]')
+    check(
+      (await page.locator('select[name=topic]').inputValue()) === 'merchandise' &&
+        (await page.locator('textarea[name=message]').inputValue()).includes('Sample product one'),
+      'shop: ordering opens Contact with the topic and the product named',
+    )
+    check(problems.length === 0, 'shop: no console errors', problems.join('\n       '))
+    await context.close()
+  }
+
   // ---- axe on every page and state
   const states = [
     '/events',
@@ -476,6 +665,13 @@ try {
     '/resources?fixture=resources',
     '/get-involved',
     '/contact',
+    '/story',
+    '/news',
+    '/news?fixture=news',
+    '/news/sample-post-one?fixture=news',
+    '/news/no-such-post',
+    '/shop',
+    '/shop?fixture=products',
   ]
   for (const width of WIDTHS) {
     const { context, page, problems } = await newPage(browser, { viewport: { width, height: 800 } })

@@ -2,7 +2,7 @@ import { storyBeats } from '@/data/story'
 import type { PhotoRecord } from '@/types/photo'
 import type { StoryBeat } from '@/types/content'
 
-import { getArchivePhoto } from './photos'
+import { getArchivePhoto } from './archivePhotos'
 import { assertUnique } from './validate'
 
 assertUnique(

@@ -5,7 +5,7 @@ import { ScrollProgress } from '@/components/motion/ScrollProgress'
 import { SplitHeading } from '@/components/motion/SplitHeading'
 import { StoryTimeline } from '@/components/motion/StoryTimeline'
 import { ButtonLink } from '@/components/ui/ButtonLink'
-import { getStoryCopy } from '@/lib/content/pages'
+import { getStoryCopy } from '@/lib/content/storyCopy'
 import { getRoute } from '@/lib/content/routes'
 import { getStoryBeats } from '@/lib/content/story'
 

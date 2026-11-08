@@ -115,10 +115,7 @@ const slimSlugs = ['runtime', 'archive'].flatMap((name) => {
   return JSON.parse(readFileSync(path, 'utf8')).photos.map((p) => p.slug)
 })
 const fullSlugs = manifest.photos.map((p) => p.slug)
-if (
-  slimSlugs.length !== fullSlugs.length ||
-  fullSlugs.some((slug) => !slimSlugs.includes(slug))
-)
+if (slimSlugs.length !== fullSlugs.length || fullSlugs.some((slug) => !slimSlugs.includes(slug)))
   fail('runtime.json and archive.json do not match manifest.json: run `npm run images`')
 for (const photo of manifest.photos) {
   if (!photo.alt?.trim()) fail(`${photo.slug}: alt text is empty`)

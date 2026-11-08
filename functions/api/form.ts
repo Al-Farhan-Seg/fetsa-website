@@ -17,9 +17,11 @@ import {
   labelOf,
   validateContact,
   validateInterest,
+  validateNotify,
   yearsOfStudy,
   type ContactValues,
   type InterestValues,
+  type NotifyValues,
 } from '../../src/lib/forms/schema'
 
 interface Env {
@@ -62,7 +64,14 @@ const utf8Base64 = (text: string) => {
   return btoa(binary)
 }
 
-function compose(kind: 'interest' | 'contact', values: Record<string, string>) {
+function compose(kind: 'interest' | 'contact' | 'notify', values: Record<string, string>) {
+  if (kind === 'notify') {
+    const v = values as unknown as NotifyValues
+    return {
+      subject: 'Shop notify request',
+      lines: [`Email: ${v.email}`, '', 'Asked to be told when merchandise is listed.'],
+    }
+  }
   if (kind === 'interest') {
     const v = values as unknown as InterestValues
     return {
@@ -110,13 +119,15 @@ export const onRequestPost = async ({
 
   const kind = body.kind
   const values = asStrings(body.values)
-  if ((kind !== 'interest' && kind !== 'contact') || !values)
+  if ((kind !== 'interest' && kind !== 'contact' && kind !== 'notify') || !values)
     return json(400, { error: 'bad-shape' })
 
   const errors =
     kind === 'interest'
       ? validateInterest(values as unknown as InterestValues)
-      : validateContact(values as unknown as ContactValues)
+      : kind === 'notify'
+        ? validateNotify(values as unknown as NotifyValues)
+        : validateContact(values as unknown as ContactValues)
   if (Object.keys(errors).length > 0) return json(400, { error: 'invalid', fields: errors })
 
   // Bots: a filled honeypot or an impossibly fast fill gets "sent" and nothing else.

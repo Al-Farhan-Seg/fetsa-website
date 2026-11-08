@@ -17,7 +17,7 @@ registerDrawSVG()
 
 /** How much scrolling one beat gets, as a share of the stage's height. */
 const SCROLL_PER_BEAT = 0.85
-/** A node is lit once the line has reached it, and dim before. */
+/** A node's dot is lit once the line has reached it, and dim before. The label never dims: it is text. */
 const NODE_DIM = 0.35
 
 interface StoryTimelineProps {
@@ -57,7 +57,7 @@ export function StoryTimeline({ beats, labelledBy }: StoryTimelineProps) {
       if (!sequence || !trackEl || !stageEl || !spineEl || !svgEl || !pathEl || !listEl) return
 
       const panels = Array.from(listEl.children) as HTMLElement[]
-      const nodes = Array.from(spineEl.querySelectorAll<HTMLElement>('[data-node]'))
+      const nodes = Array.from(spineEl.querySelectorAll<HTMLElement>('[data-dot]'))
 
       // DrawSVG measures a real path, so the SVG is sized in pixels, not stretched.
       const measure = () => {
@@ -155,11 +155,10 @@ export function StoryTimeline({ beats, labelledBy }: StoryTimelineProps) {
               {beats.map((beat, index) => (
                 <div
                   key={beat.id}
-                  data-node=""
                   className="absolute left-0 flex -translate-y-1/2 items-center gap-4"
                   style={{ top: `${String((index / Math.max(1, count - 1)) * 100)}%` }}
                 >
-                  <span aria-hidden className="size-3 rounded-pill bg-spark" />
+                  <span aria-hidden data-dot="" className="size-3 rounded-pill bg-spark" />
                   <span className="font-mono text-label text-muted">{beat.marker}</span>
                 </div>
               ))}
@@ -167,10 +166,7 @@ export function StoryTimeline({ beats, labelledBy }: StoryTimelineProps) {
           </div>
           <ol ref={list} className="col-span-9 grid">
             {beats.map((beat, index) => (
-              <li
-                key={beat.id}
-                className={cn('col-start-1 row-start-1', index > 0 && 'opacity-0')}
-              >
+              <li key={beat.id} className={cn('col-start-1 row-start-1', index > 0 && 'opacity-0')}>
                 <StoryBeatContent beat={beat} number={index + 1} staged />
               </li>
             ))}

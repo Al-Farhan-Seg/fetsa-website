@@ -14,6 +14,9 @@ interface FormFrameProps<K extends FormKind> {
   submitLabel: string
   /** One line under the fields: who receives this and what it is used for. */
   notice: string
+  /** Replaces the default success message, for a form that does not promise a reply. */
+  successTitle?: string
+  successBody?: string
   children: ReactNode
 }
 
@@ -27,6 +30,8 @@ export function FormFrame<K extends FormKind>({
   controller,
   submitLabel,
   notice,
+  successTitle,
+  successBody,
   children,
 }: FormFrameProps<K>) {
   const text = getFormStates()
@@ -76,8 +81,8 @@ export function FormFrame<K extends FormKind>({
         className="flex flex-col items-start gap-4 rounded-md border border-edge p-6 outline-offset-3 focus-visible:outline-2 focus-visible:outline-ring"
       >
         <CircleCheck aria-hidden className="size-8 text-spark" />
-        <p className="font-display text-h3 text-balance">{text.successTitle}</p>
-        <p className="text-body text-muted">{text.successBody}</p>
+        <p className="font-display text-h3 text-balance">{successTitle ?? text.successTitle}</p>
+        <p className="text-body text-muted">{successBody ?? text.successBody}</p>
         <Button variant="secondary" onClick={controller.reset}>
           {text.again}
         </Button>

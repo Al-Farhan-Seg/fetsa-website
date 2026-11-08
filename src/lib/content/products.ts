@@ -1,7 +1,13 @@
-import { products } from '@/data/products'
+import { productsFixture } from '@/data/fixtures/products.fixture'
+import { products as realProducts } from '@/data/products'
 import type { Product } from '@/types/content'
 
+import { fixtureOn } from './fixture'
 import { assertUnique } from './validate'
+
+// Dev only: `?fixture=products` swaps in synthetic products (see fixture.ts). Literal false in production.
+const products: readonly Product[] =
+  import.meta.env.DEV && fixtureOn('products') ? productsFixture : realProducts
 
 assertUnique(
   'product id',
