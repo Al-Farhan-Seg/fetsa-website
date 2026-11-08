@@ -1,15 +1,15 @@
-import manifest from '@/assets/images/photos/manifest.json'
+import runtimeFile from '@/assets/images/photos/runtime.json'
 import type { PhotoRecord } from '@/types/photo'
 
-// The JSON import types `class` as a plain string; check it once so the rest of the code can trust it.
-function toRecord(entry: (typeof manifest.photos)[number]): PhotoRecord {
-  if (entry.class !== 'keep' && entry.class !== 'archive') {
-    throw new Error(`Photo ${entry.slug} has an unknown class: ${entry.class}`)
-  }
-  return { ...entry, class: entry.class }
-}
+import { toRecord } from './photoRecord'
 
-const photos: readonly PhotoRecord[] = manifest.photos.map(toRecord)
+/**
+ * `npm run images` writes the full manifest (`manifest.json`, the gate's input, never imported
+ * here) and two slim files the browser reads: `runtime.json` for the site's photos (this module)
+ * and `archive.json` for the Our Story photos (`archivePhotos.ts`, imported by Story alone, so no
+ * other page downloads them).
+ */
+const photos: readonly PhotoRecord[] = runtimeFile.photos.map(toRecord)
 
 // Hashed URLs for every WebP in the folder, keyed by absolute path.
 const urls = import.meta.glob<string>('/src/assets/images/photos/*.webp', {

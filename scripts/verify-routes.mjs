@@ -46,6 +46,11 @@ const pagesSource = readFileSync('src/data/pages.ts', 'utf8')
 const eventDetail = routes.find((route) => route.url.startsWith('/events/'))
 if (eventDetail)
   eventDetail.title = pagesSource.match(/notFoundTitle:\s*'([^']+)'/)?.[1] ?? 'Event not found'
+// News article (Phase 9): no post exists yet, so an address shows "Post not found".
+const newsArticle = routes.find((route) => route.url.startsWith('/news/'))
+if (newsArticle)
+  newsArticle.title =
+    pagesSource.match(/article:\s*\{[\s\S]*?notFoundTitle:\s*'([^']+)'/)?.[1] ?? 'Post not found'
 for (const match of readFileSync('src/data/events.ts', 'utf8').matchAll(
   /slug:\s*'([^']+)',\s*title:\s*'([^']+)'/g,
 ))

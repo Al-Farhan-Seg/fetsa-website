@@ -141,3 +141,22 @@ export interface EmptyStateCopy {
   description: string
   stampLabel: string
 }
+
+/** One beat of the Our Story timeline. Add a confirmed date by editing the beat, nothing else. */
+export interface StoryBeat {
+  id: string
+  /** A year when one is confirmed. It also drives the year count-up. */
+  year?: number
+  /** What the marker says: the date, or what is still missing ("Date to confirm"). */
+  marker: string
+  title: string
+  body: string
+  /** A line that says what is not known yet. */
+  open?: string
+  /** What sits beside the text: the seal's mark, or archive photographs. */
+  visual?: 'seal' | 'photos'
+  /** Slugs from `archive.json`, for `visual: 'photos'`. */
+  photos?: readonly string[]
+  /** False until someone at FETSA has confirmed the beat. Unconfirmed beats are labelled. */
+  confirmed: boolean
+}

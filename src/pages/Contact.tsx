@@ -21,6 +21,7 @@ export default function ContactPage() {
   const copy = getContactCopy()
   const [params] = useSearchParams()
   const photo = params.get('photo') ?? ''
+  const product = (params.get('product') ?? '').slice(0, 100)
 
   return (
     <>
@@ -49,6 +50,7 @@ export default function ContactPage() {
             <ContactForm
               initialTopic={params.get('topic') ?? ''}
               {...(SLUG.test(photo) ? { photo } : {})}
+              {...(product ? { product } : {})}
             />
           </div>
         </div>

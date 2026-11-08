@@ -4,7 +4,7 @@
  * No imports: the function bundles this file by relative path.
  */
 
-export type FormKind = 'interest' | 'contact'
+export type FormKind = 'interest' | 'contact' | 'notify'
 
 export interface Choice {
   value: string
@@ -33,6 +33,7 @@ export const contactTopics: readonly Choice[] = [
   { value: 'general', label: 'General' },
   { value: 'photo-removal', label: 'Photo removal' },
   { value: 'cabinet-records', label: 'Cabinet records' },
+  { value: 'merchandise', label: 'Merchandise' },
   { value: 'other', label: 'Something else' },
 ]
 
@@ -52,9 +53,15 @@ export interface ContactValues {
   message: string
 }
 
+/** The Shop's "tell me when there is something" form: an address and nothing else. */
+export interface NotifyValues {
+  email: string
+}
+
 export interface FormValues {
   interest: InterestValues
   contact: ContactValues
+  notify: NotifyValues
 }
 export type FieldErrors<T> = Partial<Record<keyof T, string>>
 
@@ -140,6 +147,10 @@ export function validateContact(values: ContactValues): FieldErrors<ContactValue
       `Keep your message under ${String(limits.message)} characters.`,
     ),
   })
+}
+
+export function validateNotify(values: NotifyValues): FieldErrors<NotifyValues> {
+  return compact<NotifyValues>({ email: checkEmail(values.email) })
 }
 
 /** The label for a stored choice value, falling back to the value itself. */

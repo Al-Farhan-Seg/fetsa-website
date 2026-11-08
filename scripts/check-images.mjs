@@ -103,7 +103,20 @@ for (const file of shipped) {
 }
 
 // 2. The generated manifest against the files on disk.
-const listed = new Set([manifestPath])
+const listed = new Set([manifestPath, `${PHOTO_DIR}/runtime.json`, `${PHOTO_DIR}/archive.json`])
+
+// The slim files the browser reads must describe the same photos as the full manifest.
+const slimSlugs = ['runtime', 'archive'].flatMap((name) => {
+  const path = join(root, PHOTO_DIR, `${name}.json`)
+  if (!existsSync(path)) {
+    fail(`${PHOTO_DIR}/${name}.json is missing: run \`npm run images\``)
+    return []
+  }
+  return JSON.parse(readFileSync(path, 'utf8')).photos.map((p) => p.slug)
+})
+const fullSlugs = manifest.photos.map((p) => p.slug)
+if (slimSlugs.length !== fullSlugs.length || fullSlugs.some((slug) => !slimSlugs.includes(slug)))
+  fail('runtime.json and archive.json do not match manifest.json: run `npm run images`')
 for (const photo of manifest.photos) {
   if (!photo.alt?.trim()) fail(`${photo.slug}: alt text is empty`)
   if (!photo.blur?.startsWith('data:image/webp;base64,'))

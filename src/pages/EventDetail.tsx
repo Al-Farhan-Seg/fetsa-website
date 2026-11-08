@@ -5,7 +5,7 @@ import { Section } from '@/components/layout/Section'
 import { SectionHeader } from '@/components/layout/SectionHeader'
 import { Reveal } from '@/components/motion/Reveal'
 import { SplitHeading } from '@/components/motion/SplitHeading'
-import { CalendarActions, ShareActions } from '@/components/sections/events/EventActions'
+import { CalendarActions } from '@/components/sections/events/EventActions'
 import type { GalleryGroup } from '@/components/sections/gallery/PhotoGallery'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -22,6 +22,11 @@ import type { EventStatus } from '@/types/content'
 // first visit stays inside the JS budget.
 const PhotoGallery = lazy(() =>
   import('@/components/sections/gallery/PhotoGallery').then((m) => ({ default: m.PhotoGallery })),
+)
+
+// Sharing sits below the details, so it loads after the page too.
+const ShareActions = lazy(() =>
+  import('@/components/ui/ShareActions').then((m) => ({ default: m.ShareActions })),
 )
 
 const statusLabels: Record<EventStatus, string> = {
@@ -112,7 +117,9 @@ export default function EventDetailPage() {
           </Reveal>
           {about.length === 0 && event.status === 'past' && (
             <div className="mt-8">
-              <ShareActions event={event} />
+              <Suspense fallback={<div className="min-h-24" />}>
+                <ShareActions title={event.title} nativeLabel={copy.shareNative} />
+              </Suspense>
             </div>
           )}
         </Section>
@@ -143,7 +150,9 @@ export default function EventDetailPage() {
               }
             >
               {event.status !== 'past' && <CalendarActions event={event} />}
-              <ShareActions event={event} />
+              <Suspense fallback={<div className="min-h-24" />}>
+                <ShareActions title={event.title} nativeLabel={copy.shareNative} />
+              </Suspense>
             </div>
           </div>
         </Section>
@@ -151,7 +160,9 @@ export default function EventDetailPage() {
 
       {about.length === 0 && event.status === 'past' && !cover && (
         <Section surface="paper" rhythm="tight" aria-label={copy.actions}>
-          <ShareActions event={event} />
+          <Suspense fallback={<div className="min-h-24" />}>
+            <ShareActions title={event.title} nativeLabel={copy.shareNative} />
+          </Suspense>
         </Section>
       )}
 

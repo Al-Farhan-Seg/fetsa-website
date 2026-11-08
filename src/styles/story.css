@@ -1,0 +1,7 @@
+/*
+ * Geometry of the Our Story timeline. On desktop the spine is as tall as the stage allows: 32rem,
+ * or a little over half the viewport on a short laptop.
+ */
+@utility story-spine-height {
+  height: min(32rem, 56svh);
+}
