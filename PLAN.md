@@ -213,3 +213,7 @@ Real contacts and footer lines (`check:placeholders` lists them), the domain and
 ### 2026-11-08, later: decision 8 (wipe gate) outcome
 
 Answer to 8: you closed one Django process; the machine was still not fully quiet (Chrome and one Django process left). Eight single-sample runs at 4x CPU: 3 pass, 5 fail, worst route 861, 936, 980, 1001, 1027, 1044, 1108, 1130ms (median about 1.01s, `/` in six of eight). 1x always passed (719 to 766ms). Per decision 4's fallback, `verify:shell` now gates on the median of three measurements per route, ceiling unchanged at 1.0s. Four runs of that: 861, 924, 966 pass, 1031ms (`/`) fail. Better, not deterministic: `/` sits at 0.86 to 1.03s on this machine. Not a Phase 10 regression (`main` was 1.08 to 1.25s). If you want it green every time, the next lever is Home's deferred chunk; say so and I will take it.
+
+### 2026-11-08, later: decision 9 (Firefox and WebKit) outcome
+
+Answer to 9: yes. Downloaded Firefox 157 (123.8MiB) and WebKit 27.2 (60.2MiB) from Playwright's CDN. `npm run verify:browsers`: Chromium, Firefox and WebKit all pass on 14 routes at 360 and 1440 (no console errors, failed requests, sideways overflow, missing h1 or wrong titles). This is the engine, not a real iPhone or Samsung Internet: those stay in your device pass.
