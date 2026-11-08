@@ -8,7 +8,7 @@ Last cleanup: 2026-10-17. The plans, decisions and results of Phases 0 to 4 now 
 
 ## Status — 2026-11-08
 
-Phases 0 to 7 are merged into `main`; Phase 8 is done on `phase/8-supporting-pages`, pushed, merge waits for your go-ahead. JS budget now: entry 110.8KB gzip; first visit Events 179.0KB, Event detail 179.7KB, Gallery 178.6KB (the largest three), Clubs 172.2KB, About 172.1KB, Home 163.9KB, against the 180KB target. **Headroom is now under 2KB on the photo pages**: see Open items. Everything a route can reach is at most 216.7KB against the 250KB ceiling. `npm run verify` now also runs `verify:supporting` (lightbox, forms, filters, calendar file, empty states, axe on every Phase 8 page and state at 360 and 1440px) and covers 57 route checks.
+Phases 0 to 8 are merged into `main` (Phase 8: 2abf19f, 2026-11-08). Phase 9 is being planned on `phase/9-story-news-shop`. JS budget now: entry 110.8KB gzip; first visit Events 179.0KB, Event detail 179.7KB, Gallery 178.6KB (the largest three), Clubs 172.2KB, About 172.1KB, Home 163.9KB, against the 180KB target. **Headroom is now under 2KB on the photo pages**: see Open items. Everything a route can reach is at most 216.7KB against the 250KB ceiling. `npm run verify` now also runs `verify:supporting` (lightbox, forms, filters, calendar file, empty states, axe on every Phase 8 page and state at 360 and 1440px) and covers 57 route checks.
 
 | Phase | Name | State |
 | --- | --- | --- |
@@ -21,8 +21,8 @@ Phases 0 to 7 are merged into `main`; Phase 8 is done on `phase/8-supporting-pag
 | 5 | Data layer | **Done**, merged into `main` |
 | 6 | Hero sequence (high risk) | **Done**, merged into `main` (f045e8a, 2026-11-07). Real-phone run pending (see Open items) |
 | 7 | Core pages | **Done**, merged into `main` (c519ac2). Pillar copy is still a draft |
-| 8 | Supporting pages | **Done** on `phase/8-supporting-pages`, pushed; merge waits for your go-ahead. Forms are proven against a dev mock only (see Open items) |
-| 9 | Story, News, Shop | **Next**, in a fresh session (prompt in Next) |
+| 8 | Supporting pages | **Done**, merged into `main` (2abf19f). Forms are proven against a dev mock only (see Open items) |
+| 9 | Story, News, Shop | **Plan awaiting answers** (last entry), on `phase/9-story-news-shop` |
 | 10 | Hardening and launch | |
 
 Scope and exit criteria per phase: `docs/PRD.md`, "Build Phases & Milestones". The working agreement is one phase per session: a phase closes with `npm run verify`, a push and results here, then the next phase starts in a new session.
@@ -220,3 +220,44 @@ Deviations, for your attention:
 
 Verification: typecheck, lint (0 warnings), build, all gates, `check:bundle` ok, 57 route checks, style guide, `verify:supporting` (lightbox in both motion modes: open from a thumbnail, focus in and trapped, arrows and swipe wrap, Escape and an empty-space click close, focus returns, page unlocks; forms: errors, bad email, sending, success, server and network failure with answers kept, honeypot sends nothing, prefill; Events filters and calendar file dates; Clubs filter and expand; Resources search and size before download; empty states; axe 0 violations on 11 pages and states at 360 and 1440px), motion leak checks (hero run too) and shell checks (wipe worst 716ms at 1x, 860ms at 4x CPU): `npm run verify` exits 0. The impeccable detector reports no findings. The Function's validation was smoke-tested in Node (bad shapes, invalid fields, honeypot and fast-fill dropped, no email sent); the email step itself was not run. Screenshots of Events (empty and fixture), event detail, Gallery, the lightbox, Clubs, Resources, Get Involved and Contact at 360 and 1440px, and reduced motion, were read. Lighthouse was not run this phase.
 
+---
+
+## 2026-11-08 Phase 9: Story, News, Shop (plan)
+
+Status: awaiting answers. Branch `phase/9-story-news-shop` cut from `main` (2abf19f, Phase 8 merged at your word). Superpowers and impeccable are both loaded; `shape` was run per page below (no DESIGN.md exists; PRODUCT.md and the PRD stand in). Nothing is built.
+
+**What the data allows.** Our Story, News and Shop have no content of their own: `news.ts` and `products.ts` are empty, there is no confirmed FOSA to FETSA date, and the 5 "archive" photos are not archive: they are ICT Fest 2025 group frames (12 April 2025) with the old FOSSA balloons and banner behind the people. They show the FOSA decor, not the FOSA era, so no caption may say otherwise. Every page is built to the PRD in full, proven with dev-only fixtures, and ships real data only where it exists.
+
+**Per page (shape).**
+- **Our Story** (`/story`, Experience mode): a vertical timeline as a data list (`src/data/story.ts`: marker, title, body, optional photo, `confirmed` flag), so a confirmed date is a data edit. A scroll-drawn spine (DrawSVG) with beat panels; on desktop one pinned sequence (CSS sticky plus a scrubbed spine, the technique of the hero and pillars), on phones stacked panels with progress reveals, under reduced motion a plain static list. A thin rust progress line at the top. Beats without a confirmed date show a mono marker "Date to confirm", never a guessed year; year counters only where a year exists.
+- **News** (`/news`, `/news/:slug`, Read mode): index with a featured lead and a reverse-chronological list (category filter only from 2+ categories, reusing `FilterBar`); article at about 70ch with author and date, read-progress line, share (reuse of the Events share buttons), and related items from 2+ posts. Light motion only. An unknown slug renders a branded "no such post" state.
+- **Shop** (`/shop`, Persuade mode, quiet): a branded empty state, plus the real catalogue built behind it (product card, price in UGX, variants, order action, link to the event it belongs to), shown only through `?fixture=products` in dev.
+
+### Decisions
+
+1. **How the photo manifest is split to win back first-visit headroom.** Measured now (production build, gzip): entry 110.8KB; first visit Event detail 179.7KB, Events 179.0KB, Gallery 178.6KB. The photo manifest is 5.46KB gzip and ships whole with every photo page: 1.63KB of it is the 5 Our Story photos, 0.71KB is variant file names, byte sizes and quality that the runtime does not use, and 3.29KB is the 19 blur placeholders (24px).
+   Recommendation: three changes, in `scripts/images/convert.py` and `src/lib/content/photos.ts`: (a) write the archive photos to their own `manifest.archive.json`, loaded only by Story; (b) emit a slim runtime manifest (the full one stays as the gate input for `check:images`); (c) re-run `npm run images` with the blur at 16px instead of 24px (measured in a scratch script on the real photos: 3.29KB becomes 1.91KB; the sources and Pillow are on this machine). My estimate, to be measured after the change: about 3KB off every photo page, so Event detail about 176.7KB, Events about 176.0KB, Gallery about 175.6KB. Needs your look at the 16px blur on the Gallery, since it is a visible change to the loading state.
+   Alternative: (a) and (b) only (about 1.8KB, no image rebuild, no visible change). Or replace blurs with one average colour per photo (about 3KB saved, but it drops the PRD's "blurred placeholders").
+   Answer: _
+
+2. **What Our Story says.** The only facts on record (PRODUCT.md, your answers of 2026-10-17): the faculty was the Faculty of Science and its students' body was FOSA; it became the Faculty of Engineering and Technology and the association FETSA; the seal is a gear ring, a lightbulb with a USB-symbol filament and a ribbon; ICT Fest 2025 happened on 12 April 2025. What drove the rename, its date, the meaning of the seal and where FETSA is heading are not known.
+   Recommendation: four beats. Then (Faculty of Science, FOSA; marker "Date to confirm"). The change (the rename; marker "Date to confirm"; what drove it is left out). The mark (the seal as drawn, with its meaning left as an open line, "What it stands for is being confirmed"). Now (ICT Fest 2025, 12 April 2025, with the 5 frames captioned truthfully as ICT Fest 2025, the old decor in view). A closing open panel, "This story is still being written", with a link to Contact (topic "Cabinet records") for people who hold the history. The "where it is heading" beat is omitted. Every line on the page is marked a draft until you confirm it.
+   Alternative: ship Story as one designed empty panel ("Our story is being written") plus the call to contribute, and build the timeline only when dates arrive. Nothing to confirm, but the second most animated page is then blank.
+   Answer: _
+
+3. **News: empty state or one real post.**
+   Recommendation: ship the empty state ("No news yet", existing copy) with the index and the article layout fully built and proven by `?fixture=news`. The only real post I could write is an ICT Fest 2025 recap, and its summary, venue and results were left out of Phase 8 because they are not confirmed, so a post would be invented.
+   Alternative: you give me one real post (title, date, category, body) and it ships as the lead item: a data edit in `news.ts`, no code.
+   Answer: _
+
+4. **Shop wording and the order action.** PRD open question: it is not confirmed that FETSA sells anything. The PRD says "coming soon", which promises merchandise.
+   Recommendation: say "No merchandise is listed yet" (existing `shop` copy), never "coming soon". When products exist, the order action opens Contact with the topic "Merchandise" and the product named (a prefilled WhatsApp message needs a real number; `contacts.ts` is still placeholders). No product, price or size is invented.
+   Alternative: use the PRD's "coming soon" wording on the assumption merchandise is planned. Better looking, but a claim you have not made.
+   Answer: _
+
+5. **The Shop notify action.** It collects an email address, so it needs the form endpoint (Open items: the Cloudflare Function is not connected yet).
+   Recommendation: a one-field "Tell me when there is something" form on the existing form kit and the same `VITE_FORM_ENDPOINT` function (a new `notify` kind in `src/lib/forms/schema.ts` and `functions/api/form.ts`). No new dependency, no third party, nothing stored: the function emails the FETSA inbox, as for the other forms. A line under it says the address is used only for that. Until the endpoint exists the production build shows the same "not open yet" note as the other forms.
+   Alternative: no capture at all; the empty state links to the socials and Contact instead. Nothing to collect or disclose, but the PRD's notify action is dropped. A mailing-list service (Mailchimp or similar) is the third option; I do not recommend it, for the same reason as Phase 8 decision 1.
+   Answer: _
+
+**Not decisions (will follow the PRD):** one pinned sequence per page (Story only); the scaffold (`PlaceholderPage`, `src/data/scaffold.ts`, `src/lib/content/scaffold.ts`) is deleted when the last real page lands; `verify:supporting` grows to cover Story, News and Shop (states, axe at 360 and 1440px, reduced motion); every page seen in the in-app browser at 360, 768 and 1440px; exit is `npm run verify`, a push and results here, then the Phase 10 start prompt. `check:pillars` is not touched (no pillar copy).
