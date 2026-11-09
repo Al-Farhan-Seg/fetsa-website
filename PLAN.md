@@ -253,3 +253,9 @@ Answer: _
 ### What I can still do on request
 
 Take Home's deferred chunk for the wipe gate (a above); build the static first screen (11); run Lighthouse on the live URL after you deploy; update the Open items table at the next cleanup.
+
+## 2026-11-09 Remove the CI workflow
+
+Status: done
+
+`.github/workflows/ci.yml` was added in Phase 10 as part of decision 6 and was not raised as its own decision. Al-Farhan asked for it to be removed. Lint, typecheck and build stay available as npm scripts.
