@@ -39,7 +39,7 @@ export default function GalleryPage() {
         </p>
       </Section>
       <Section surface="obsidian" aria-label="Photos">
-        <PhotoGallery groups={groups} />
+        <PhotoGallery groups={groups} eagerCount={3} />
       </Section>
     </>
   )

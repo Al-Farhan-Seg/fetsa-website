@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react'
+import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react'
 import { matchRoutes, Route, Routes, useLocation, type Location } from 'react-router-dom'
 
 import { PageShell } from '@/components/layout/PageShell'
@@ -73,8 +73,27 @@ const renderPage = (shown: Location) => (
   </main>
 )
 
+/**
+ * Keeps the tab title in step with the page. The title text lives in `lib/seo/entries.ts`, loaded
+ * on demand so the first visit does not carry the event and news data; the prerendered HTML
+ * already holds the right title for a first load.
+ */
+function useDocumentTitle(pathname: string) {
+  useEffect(() => {
+    let current = true
+    void import('@/lib/seo/entries').then(({ titleForPath }) => {
+      const title = titleForPath(pathname)
+      if (current && title) document.title = title
+    })
+    return () => {
+      current = false
+    }
+  }, [pathname])
+}
+
 export function App() {
   const location = useLocation()
+  useDocumentTitle(location.pathname)
   return (
     <PageShell value={location} keyOf={pathnameOf} beforeSwap={preloadRoute}>
       {renderPage}

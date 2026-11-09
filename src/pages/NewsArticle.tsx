@@ -11,6 +11,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink'
 import { Photo } from '@/components/ui/Photo'
 import { Tag } from '@/components/ui/Tag'
 import { TextLink } from '@/components/ui/TextLink'
+import { photoSizes } from '@/data/photoSizes'
 import { getNewsItem, getRelatedNews } from '@/lib/content/news'
 import { getNewsCopy } from '@/lib/content/newsCopy'
 import { getPhoto } from '@/lib/content/photos'
@@ -78,12 +79,7 @@ export default function NewsArticlePage() {
       <Section surface="paper" aria-label={item.title}>
         {cover && (
           <Reveal variant="scale" className="mb-block rounded-md">
-            <Photo
-              photo={cover}
-              sizes="(min-width: 1280px) 1200px, 100vw"
-              aspect="landscape"
-              priority
-            />
+            <Photo photo={cover} sizes={photoSizes.newsCover} aspect="landscape" priority />
           </Reveal>
         )}
         <article className="mx-auto flex max-w-prose flex-col gap-6">
@@ -94,7 +90,7 @@ export default function NewsArticlePage() {
           ))}
           <div className="mt-6 border-t border-line pt-8">
             <Suspense fallback={<div className="min-h-24" />}>
-              <ShareActions title={item.title} nativeLabel={copy.shareNative} />
+              <ShareActions title={item.title} nativeLabel={copy.shareNative} headingAs="h2" />
             </Suspense>
           </div>
         </article>

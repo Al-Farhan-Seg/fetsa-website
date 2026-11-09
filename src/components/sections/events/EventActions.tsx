@@ -22,12 +22,19 @@ function downloadIcs(event: EventView, pageUrl: string) {
 }
 
 /** Add to calendar: an `.ics` download and a Google Calendar link. Only for events still to come. */
-export function CalendarActions({ event }: { event: EventView }) {
+export function CalendarActions({
+  event,
+  headingAs: Heading = 'h3',
+}: {
+  event: EventView
+  /** 3 under an h2, 2 where the section has no heading of its own. */
+  headingAs?: 'h2' | 'h3'
+}) {
   const copy = getEventsCopy().detail
   const pageUrl = window.location.href
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="font-display text-h3">{copy.addToCalendar}</h3>
+      <Heading className="font-display text-h3">{copy.addToCalendar}</Heading>
       <div className="flex flex-wrap gap-3">
         <Button
           variant="secondary"

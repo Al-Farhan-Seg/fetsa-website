@@ -32,6 +32,29 @@ if (!endpointSet) {
   found.push('VITE_FORM_ENDPOINT is not set: the Get Involved and Contact forms cannot send')
 }
 
+// Phase 10: canonical links, the sitemap and structured data need the real domain, and the site
+// ships noindex until VITE_INDEXABLE=true (after the chairman's sign-off).
+const setting = (name) =>
+  (process.env[name] ?? '').trim() ||
+  ['.env.production', '.env']
+    .map((file) =>
+      existsSync(file)
+        ? new RegExp(String.raw`^${name}=(\S+)`, 'm').exec(readFileSync(file, 'utf8'))?.[1]
+        : undefined,
+    )
+    .find(Boolean) ||
+  ''
+if (setting('VITE_SITE_URL') === '') {
+  found.push(
+    'VITE_SITE_URL is not set: no canonical links, structured data or sitemap without the domain',
+  )
+}
+if (setting('VITE_INDEXABLE') !== 'true') {
+  found.push(
+    'VITE_INDEXABLE is not "true": the site ships noindex (set it once the chairman has signed off)',
+  )
+}
+
 if (found.length > 0) {
   console.error(
     `${found.length} placeholder entr${found.length === 1 ? 'y' : 'ies'} still in the data or setup:`,

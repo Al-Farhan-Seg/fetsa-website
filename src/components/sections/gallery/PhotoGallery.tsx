@@ -5,6 +5,7 @@ import type { LightboxFrame } from '@/components/motion/Lightbox'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterBar } from '@/components/ui/FilterBar'
 import { Photo } from '@/components/ui/Photo'
+import { photoSizes } from '@/data/photoSizes'
 import { getEmptyState } from '@/lib/content/emptyStates'
 import { getGalleryCopy } from '@/lib/content/pages'
 import { getPhotoRemovalHref } from '@/lib/content/site'
@@ -31,6 +32,8 @@ interface PhotoGalleryProps {
   headingLevel?: 2 | 3
   /** Hide group titles when there is one group whose title the page already says. */
   showTitles?: boolean
+  /** How many photos at the start load at once with high priority (the page's first screen). */
+  eagerCount?: number
 }
 
 // The lightbox is its own chunk: it loads when a photo is first opened (or when the grid is
@@ -54,7 +57,12 @@ const ROW_REM = 14
  * lift to colour on hover (the Home strip's treatment, since many frames carry the old FOSSA
  * decor); the lightbox shows them in colour.
  */
-export function PhotoGallery({ groups, headingLevel = 2, showTitles = true }: PhotoGalleryProps) {
+export function PhotoGallery({
+  groups,
+  headingLevel = 2,
+  showTitles = true,
+  eagerCount = 0,
+}: PhotoGalleryProps) {
   const copy = getGalleryCopy()
   const [selected, setSelected] = useState<string | null>(null)
   const [open, setOpen] = useState<number | null>(null)
@@ -146,9 +154,11 @@ export function PhotoGallery({ groups, headingLevel = 2, showTitles = true }: Ph
                     >
                       <Photo
                         photo={frame.photo}
-                        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                        sizes={photoSizes.galleryGrid}
                         aspect="native"
                         overlay="duotone"
+                        priority={position < eagerCount}
+                        defer={position >= eagerCount}
                         className="rounded-md"
                       />
                     </button>

@@ -1,3 +1,4 @@
+import { useNearViewport } from '@/hooks/useNearViewport'
 import { getPhotoUrl } from '@/lib/content/photos'
 import { cn } from '@/lib/utils/cn'
 import type { PhotoRecord } from '@/types/photo'
@@ -20,6 +21,12 @@ interface PhotoProps {
   overlay?: PhotoOverlay
   /** Above-the-fold images load at once and with high priority; everything else is lazy. */
   priority?: boolean
+  /**
+   * Fetch the file only when the frame is within 300px of the screen, not at the browser's own
+   * (much longer) lazy distance. For long grids on a phone, where it saves most of the photo bytes
+   * of a visit that never scrolls that far. The frame keeps its shape and blur meanwhile.
+   */
+  defer?: boolean
   className?: string
 }
 
@@ -41,14 +48,18 @@ export function Photo({
   aspect = 'native',
   overlay = 'none',
   priority = false,
+  defer = false,
   className,
 }: PhotoProps) {
+  const [frameRef, near] = useNearViewport<HTMLDivElement>('300px')
+  const show = !defer || near
   const { sm, md, lg } = photo.variants
   const [x = 0.5, y = 0.5] = photo.focal
   const srcSet = [sm, md, lg].map((v) => `${getPhotoUrl(v.file)} ${String(v.width)}w`).join(', ')
 
   return (
     <div
+      ref={frameRef}
       className={cn(
         'relative isolate overflow-hidden bg-cover bg-center',
         aspectClasses[aspect],
@@ -56,22 +67,26 @@ export function Photo({
       )}
       style={{ backgroundImage: `url(${photo.blur})` }}
     >
-      <img
-        src={getPhotoUrl(md.file)}
-        srcSet={srcSet}
-        sizes={sizes}
-        alt={photo.alt}
-        width={lg.width}
-        height={lg.height}
-        loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
-        decoding="async"
-        style={{ objectPosition: `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%` }}
-        className={cn(
-          'size-full object-cover motion-safe:transition-transform motion-safe:dur-slow motion-safe:ease-out motion-safe:group-hover/card:scale-105',
-          overlay === 'duotone' && 'grayscale motion-safe:group-hover/card:grayscale-0',
-        )}
-      />
+      {show && (
+        <img
+          src={getPhotoUrl(md.file)}
+          srcSet={srcSet}
+          sizes={sizes}
+          alt={photo.alt}
+          width={lg.width}
+          height={lg.height}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding="async"
+          style={{ objectPosition: `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%` }}
+          className={cn(
+            'size-full object-cover motion-safe:transition-transform motion-safe:dur-slow motion-safe:ease-out motion-safe:group-hover/card:scale-105',
+            overlay === 'duotone' && 'grayscale motion-safe:group-hover/card:grayscale-0',
+          )}
+        />
+      )}
+      {/* Until the file is fetched, the alt text still names the frame for a screen reader. */}
+      {!show && <span className="sr-only">{photo.alt}</span>}
       {overlay !== 'none' && (
         <span aria-hidden className={cn('absolute inset-0', overlays[overlay])} />
       )}
